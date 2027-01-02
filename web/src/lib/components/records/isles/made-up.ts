@@ -7,8 +7,10 @@ import type { AssetsPage, KindId, ListRow } from '#lib/wealth/records.ts';
 import type { LiquidityId } from '#lib/wealth/tags.ts';
 import type { IslesPage } from './front.svelte.ts';
 
+// the address is taken first: written as one, a build for the browser would make it a picture's or a font's
+const here = import.meta.url;
 const read = (file: string): unknown =>
-	JSON.parse(readFileSync(new URL(`../../../../../../backend/tests/golden/${file}`, import.meta.url), 'utf8'));
+	JSON.parse(readFileSync(new URL(`../../../../../../backend/tests/golden/${file}`, here), 'utf8'));
 type Extra = Pick<AssetsPage, 'trail' | 'tags' | 'change'> & {
 	groups: (Pick<AssetsPage['groups'][number], 'id' | 'trail'> & { rows: Partial<ListRow>[] })[];
 };

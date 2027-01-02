@@ -2,8 +2,17 @@
  * is y = 0 and the front faces +z. An island's top covers exactly `Math.PI * r * r` and a stone's `w * w`, so what is
  * owned and what is owed can be compared by eye. Every shape is drawn from its seed, so it never moves between visits. */
 import type * as THREE from 'three';
-import { PLOT, SQUARE, coatOf, drawHome, houseGarden, siteOf, tree } from './homes.ts';
-import type { Coat, Form, Point, Site } from './homes.ts';
+import type { HomeWhat } from '#lib/wealth/what.ts';
+import { benchOf } from '#lib/pictures/bench.ts';
+import type { Bench, Corner2 as Point } from '#lib/pictures/bench.ts';
+import { isHome } from '#lib/pictures/homes-form.ts';
+import { paintsOf } from '#lib/pictures/paints.ts';
+import type { Paints } from '#lib/pictures/paints.ts';
+import { garden, home } from '#lib/pictures/solid/homes.ts';
+import type { HomeCut } from '#lib/pictures/solid/homes.ts';
+import { heapsOf, measured, pouredOut, sizedOnce, sizeOf, type Size } from '#lib/pictures/solid/things.ts';
+import { lookOf, shownOf, whatOf } from '#lib/pictures/tone.ts';
+import type { Look } from '#lib/pictures/types.ts';
 import { PI, TAU, areaOf, close, heightOver, round, sew, solidOf, spreadOf } from './shapes.ts';
 import type { Corner, Triangle } from './shapes.ts';
 import type {
@@ -408,15 +417,12 @@ export function chain(s: Stuff, o: { links?: number; pitch?: number }): { node: 
 	return { node: b.done('chain'), h: links * pitch };
 }
 
-/* ---------- Property: the homes in their streets ---------- */
-
-/** How high each form stands for the way homes are placed, in storeys of its plot. */
-const TALL: Record<Form, number> = { house: 4.9, flats: 6.6, tower: 11.8, villa: 2.6, frame: 8.2, cottage: 2.8 };
-/** The forms of those after the family house, in turn. */
-const NEXT = ['flats', 'tower', 'villa'] as const;
+/* ---------- Property: homes that are what they are (MA-503) ---------- */
 
 /** Over this many, the small ones share one mesh. */
 const MANY = 40;
+/** Over this many, each of those is no more than its outline and its one light. */
+const CROWD = 100;
 
 /** What takes up room on the land, seen from above and from the front. */
 interface Taken {
@@ -425,18 +431,79 @@ interface Taken {
 	w: number;
 	d: number;
 	h: number;
-	/** The way to the family house's door: kept clear, though a tree may stand before it. */
-	way?: boolean;
 	tree?: boolean;
 }
 
+/** One home and the room it takes. */
 interface Plot extends Taken {
-	/** Its scale: `PLOT` times this is its ground. */
-	s: number;
-	form: Form;
-	/** Drawn in full, with a yard; else a cottage. */
+	what: HomeWhat;
+	look: Look;
+	/** Its scale, and how far its own middle is from where its maker stood it. */
+	k: number;
+	cx: number;
+	cz: number;
+	/** Drawn whole, with what grows round it. */
 	full: boolean;
 }
+
+/** How much of a home is drawn: what the island grows round it is never its own. */
+const cutOf = (full: boolean, count: number): HomeCut => (full ? 'bare' : count > CROWD ? 'speck' : 'few');
+
+/** A home's sizes as this island draws it: a home without its garden and one cut down cover less than the whole picture. */
+export const builtOf = (s: Stuff, what: HomeWhat, look: Look, cut: HomeCut): Size => {
+	const { country } = look;
+	const full = shownOf(what, look);
+	return sizedOnce(JSON.stringify(['home', what, country, cut, full]), () =>
+		measured(s, ({ poured, lit }) => {
+			const p = benchOf(s, poured, lit, new s.T.Matrix4());
+			home(p, paintsOf(s, 'c1'), { country, full, s, die: () => 0.5 }, what, cut);
+		})
+	);
+};
+
+/** What each home is, and how large: the area of its front is true to its amount, whatever its shape. Then one scale for
+ * all, so that together they take their share of the land and none stands too tall. */
+function plotsOf(s: Stuff, things: readonly WorldThing[], r: number, hidden: boolean): Plot[] {
+	const count = things.length;
+	const whole = count > MANY ? 1 : count > 9 ? 4 : 9;
+	const share = count > 9 ? 0.36 : count > 1 ? 0.46 : 0.4;
+	const list = things.map((thing, i) => {
+		const asked = whatOf('property', thing);
+		const what: HomeWhat = isHome(asked) ? asked : 'house';
+		const look = lookOf(thing, hidden);
+		const built = builtOf(s, what, look, cutOf(i < whole, count));
+		/* One drawn whole needs the room of its garden too. */
+		const size = i < whole ? sizeOf(s, what, { country: look.country }) : built;
+		return { what, look, size, k: Math.sqrt(Math.max(thing.part, 0.0004) / built.face) };
+	});
+	const ground = list.reduce((sum, { k, size }) => sum + k * k * (size.w * 1.12) * (size.d * 1.15), 0) || 1;
+	const tallest = Math.max(0, ...list.map(({ k, size }) => k * Math.max(size.h, size.w * 0.92))) || 1;
+	const unit = Math.min(Math.sqrt((share * PI * r * r) / ground), (1.28 * r) / tallest);
+	return list.map(({ what, look, size, k: own }, i) => {
+		const k = own * unit;
+		return {
+			what,
+			look,
+			k,
+			x: 0,
+			z: 0,
+			w: size.w * k * 1.08,
+			d: size.d * k * 1.1,
+			h: size.h * k,
+			cx: ((size.x0 + size.x1) / 2) * k,
+			cz: ((size.z0 + size.z1) / 2) * k,
+			full: i < whole
+		};
+	});
+}
+
+/** The corners of a square, going round. */
+const SQUARE = [
+	[-1, -1],
+	[1, -1],
+	[1, 1],
+	[-1, 1]
+] as const;
 
 /** Where it is looked at from: the front, and a little to either side, which counts for less. */
 const LOOKS = [
@@ -463,101 +530,100 @@ function clash(one: Taken, other: Taken, first: boolean): number {
 			bad += look.weight * 5 * hides * Math.max(1, (other.w / w) * 0.5) * (first ? 5 : 1);
 		} else {
 			const gone = (side * Math.max(0, Math.min(h, other.h - rise))) / (w * h);
-			bad += look.weight * 11 * gone * gone;
+			bad += look.weight * 80 * gone * gone;
 		}
 	}
 	return bad;
 }
 
-interface Plan {
-	plots: Plot[];
-	taken: Taken[];
+/** How many of its four corners are on the land, where only a part of its width and of its depth is counted. */
+function cornersOn(
+	land: IsleModel,
+	{ x, z, w, d }: Pick<Taken, 'x' | 'z' | 'w' | 'd'>,
+	wide: number,
+	deep: number,
+	margin: number
+): number {
+	return SQUARE.filter(([cx, cz]) => land.inside(x + (cx * w * wide) / 2, z + (cz * d * deep) / 2, margin)).length;
 }
 
-/** Shares the land out. Some lists fit badly (a few homes all of one size, say), and one would stand over the edge: then
- * every plot is made smaller by the same part, so that they stay true to each other, until all of them fit. */
-function plan(things: readonly WorldThing[], land: IsleModel, die: () => number): Plan {
-	const count = things.length;
-	let share = count > 9 || count < 2 ? 0.46 : 0.52;
-	let made = planAt(share, things, land, die);
-	while (share > 0.2 && !made.plots.every((plot) => cornersOn(land, plot, 0.92, 0) === 4)) {
-		share *= 0.9;
-		made = planAt(share, things, land, die);
-	}
-	return made;
-}
-
-/** How many of a plot's four corners are on the land; `of` is how much of the plot is built on. */
-function cornersOn(land: IsleModel, { x, z, w, d }: Taken, of: number, margin: number): number {
-	return SQUARE.filter(([cx, cz]) => land.inside(x + (cx * w * of) / 2, z + (cz * d * of) / 2, margin)).length;
-}
-
-/** With `share` of the land for plots: each home's plot is true to its amount, the largest a little left of the middle,
- * and each next one where, seen from the front, it hides least and is hidden least. */
-function planAt(share: number, things: readonly WorldThing[], land: IsleModel, die: () => number): Plan {
+/** Finds each home its place: the first a little left of the middle, and each next one where, seen from the front, it
+ * hides least and is hidden least. Answers all that now takes up room. */
+function settle(plots: readonly Plot[], land: IsleModel, die: () => number): Taken[] {
 	const { r } = land;
-	const count = things.length;
-	const full = count > 100 ? 3 : count > MANY ? 4 : count > 9 ? 5 : count > 6 ? 6 : 9;
-	const sizes = things.map(({ part }) => Math.sqrt(Math.max(0, part)));
-	const sum = sizes.reduce((all, size) => all + size * size, 0) || 1;
-	const unit = Math.sqrt((share * PI * r * r) / sum / (PLOT[0] * PLOT[1]));
-	const taken: Taken[] = [];
 
-	/** The first: as far left of the middle as it fits. The house is narrower than its plot, and may come nearer the rim. */
-	function begin(plot: Plot): Point {
-		const [of, margin] = plot.form === 'house' ? [0.92, 0] : [1, 0.06 * r];
-		let out = count > 1 ? 1 : 0;
-		while (out > 0 && cornersOn(land, { ...plot, x: -0.25 * r * out, z: 0.1 * r * out }, of, margin) < 4) out -= 0.1;
-		return [-0.25 * r * Math.max(0, out), 0.1 * r * Math.max(0, out)];
+	/** As far left of the middle as it fits. */
+	function begin({ w, d }: Plot): Point {
+		let out = plots.length > 1 ? 1 : 0;
+		while (out > 0 && cornersOn(land, { x: -0.28 * r * out, z: -0.06 * r * out, w, d }, 0.86, 0.9, 0.05 * r) < 4)
+			out -= 0.1;
+		return [-0.28 * r * Math.max(0, out), -0.06 * r * Math.max(0, out)];
 	}
-
-	function settle(plot: Plot, others: readonly Taken[]): Point {
+	/** `most` is how many of its corners may stand over the rim: more than one only when there is no other place. */
+	function best(plot: Plot, others: readonly Taken[], most = 1): Point {
 		const { w, d, h } = plot;
-		let best: { x: number; z: number; bad: number } = { x: 0, z: 0, bad: Infinity };
+		let found: { at: Point; bad: number } | null = null;
 		for (let i = 0; i < 17; i++)
 			for (let j = 0; j < 40; j++) {
 				const a = ((j + (i % 2) / 2) / 40) * TAU;
 				const l = (0.1 + i * 0.055) * r;
 				const [x, z] = [Math.cos(a) * l, Math.sin(a) * l];
-				let bad = 9 * (4 - cornersOn(land, { ...plot, x, z }, 0.95, 0.045 * r));
-				if (bad > 20) continue;
+				const over = 4 - cornersOn(land, { x, z, w, d }, 0.95, 0.95, 0.045 * r);
+				if (over > most) continue;
 				/* Near the middle, and the tall ones to the back; a grain of chance settles a tie. */
-				bad += (0.25 * l) / r + (((2.2 * z) / r) * h) / r + die() * 0.02;
+				let bad = 14 * over + (0.25 * l) / r + (((2.2 * z) / r) * h) / r + die() * 0.02;
 				/* A clash only ever adds, so a place is given up as soon as it is worse than the best. */
-				for (let nth = 0; nth < others.length && bad < best.bad; nth++)
+				const limit = found?.bad ?? Infinity;
+				for (let nth = 0; nth < others.length && bad < limit; nth++)
 					bad += clash({ x, z, w, d, h }, round(others, nth), nth === 0);
-				if (bad < best.bad) best = { x, z, bad };
+				if (bad < limit) found = { at: [x, z], bad };
 			}
-		return [best.x, best.z];
+		if (found) return found.at;
+		return most < 3 ? best(plot, others, 3) : [0, 0];
 	}
 
-	const plots = things.map((thing, i): Plot => {
-		const s = Math.max(round(sizes, i), 0.02) * unit;
-		const own = i < full;
-		const form = !own ? 'cottage' : thing.built === false ? 'frame' : i === 0 ? 'house' : round(NEXT, i - 1);
-		const plot: Plot = { x: 0, z: 0, w: PLOT[0] * s, d: PLOT[1] * s, h: TALL[form] * s, s, form, full: own };
-		[plot.x, plot.z] = i === 0 ? begin(plot) : settle(plot, taken);
+	const taken: Taken[] = [];
+	plots.forEach((plot, i) => {
+		[plot.x, plot.z] = i ? best(plot, taken) : begin(plot);
 		taken.push(plot);
-		if (form === 'house')
-			taken.push({
-				x: plot.x + 0.45 * s,
-				z: plot.z + plot.d / 2 + 0.5 * s,
-				w: 1.7 * s,
-				d: 1.2 * s,
-				h: 0.9 * s,
-				way: true
-			});
-		return plot;
+		const { x, z, w, d, h } = plot;
+		/* The way to the first one's door is kept clear. */
+		if (!i) taken.push({ x, z: z + d / 2 + 0.15 * w, w: w * 0.66, d: w * 0.3, h: 0.16 * h });
 	});
 	/* A few are each tried again with the others in place, so that a later one can settle them better. */
-	if (count < 13)
+	if (plots.length <= MANY)
 		for (let again = 0; again < 3; again++)
 			for (const plot of plots.slice(1))
-				[plot.x, plot.z] = settle(
+				[plot.x, plot.z] = best(
 					plot,
 					taken.filter((other) => other !== plot)
 				);
-	return { plots, taken };
+	return taken;
+}
+
+/** True when every home stands on the land, one corner of its plot over the rim at most, and none on another's ground: a
+ * tenth of it is no more than a step. */
+function fits(plots: readonly Plot[], land: IsleModel): boolean {
+	const overlap = (one: Plot, other: Plot): number => {
+		const across = (one.w + other.w) * 0.46 - Math.abs(one.x - other.x);
+		const deep = (one.d + other.d) * 0.46 - Math.abs(one.z - other.z);
+		return across > 0 && deep > 0 ? (across * deep) / Math.min(one.w * one.d, other.w * other.d) : 0;
+	};
+	return plots.every(
+		(one, i) =>
+			cornersOn(land, one, 0.92, 0.92, 0) >= 3 && plots.slice(i + 1).every((other) => overlap(one, other) < 0.1)
+	);
+}
+
+/** Each home with its place. Some lists find no good one (nine homes being built, say), and would stand on each other:
+ * then all are made smaller by the same part, so that they stay true to each other, until they fit. */
+function layOut(plots: readonly Plot[], land: IsleModel, die: () => number): Taken[] {
+	let taken = settle(plots, land, die);
+	for (let tries = 0; tries < 8 && plots.length <= MANY && !fits(plots, land); tries++) {
+		for (const plot of plots) for (const size of ['k', 'w', 'd', 'h', 'cx', 'cz'] as const) plot[size] *= 0.93;
+		taken = settle(plots, land, die);
+	}
+	return taken;
 }
 
 /** Good places for a tree, as parts of the way out, and its height: behind and beside, the tallest first. */
@@ -574,17 +640,46 @@ const GROVE: readonly Vec3[] = [
 	[-0.62, 0.6, 0.28]
 ];
 
+/** A tree's leaves, as balls: where, and how large. */
+const LEAVES = [
+	[0, 2.15, 0, 0.8],
+	[0.62, 1.78, 0.12, 0.52],
+	[-0.6, 1.72, 0.06, 0.56],
+	[0.08, 1.7, -0.52, 0.5],
+	[0.05, 1.68, 0.5, 0.46]
+] as const;
+
+/** A garden tree `h` high, with two boughs; `tint`, 0 to 1, from deep to fresh. */
+function tree(p: Bench, c: Paints, h: number, die: () => number, tint: number): void {
+	const col = c.tone.clone().lerp(c.line, 0.3).lerp(c.tone, tint);
+	const top = tint < 0.5 ? c.tone.clone().lerp(c.lit, 0.45 + tint) : c.lit.clone().lerp(c.pale, tint * 0.4);
+	const own = p.sub([0, 0, 0], die() * 6, h / 3);
+	own
+		.drum(0.16, 0.09, 1.5, { col: c.line, sides: 6 })
+		.bar([0, 0.95, 0], [0.42, 1.6, 0.1], 0.09, { col: c.line })
+		.bar([0, 0.8, 0], [-0.4, 1.5, -0.06], 0.08, { col: c.line });
+	for (const [x, y, z, r] of LEAVES)
+		own.ball(r * (0.94 + die() * 0.14), {
+			at: [x, y, z],
+			turn: [die() * 3, die() * 3, 0],
+			scale: [1, 0.88, 1],
+			col,
+			top,
+			rough: 0.04
+		});
+}
+
 /** Trees where there is room and never in front of a home, then a few bushes along the rim. */
-function plant(ground: Site, c: Coat, land: IsleModel, taken: Taken[], count: number, die: () => number): void {
+function plant(p: Bench, c: Paints, land: IsleModel, taken: Taken[], count: number, die: () => number): void {
 	const { r } = land;
 	const inTheWay = (x: number, z: number, w: number) => (other: Taken) => {
 		const dx = Math.abs(x - other.x);
 		const dz = z - other.z;
 		if (other.tree) return Math.hypot(dx, dz) < (w + other.w) * 0.8;
 		if (dx < other.w * 0.4 + w * 0.7 && Math.abs(dz) < other.d * 0.4 + w * 0.7) return true;
-		return !other.way && dz > 0 && dx < other.w * 0.42 + w * 0.6;
+		return dz > 0 && dx < other.w * 0.42 + w * 0.6;
 	};
-	let want = count > MANY ? 2 : count > 9 ? 3 : 6;
+	let want = count > CROWD ? 0 : count > MANY ? 2 : count > 9 ? 3 : 6;
 	for (let tries = 0; want && tries < 260; tries++) {
 		const a = PI + die() * PI + (die() - 0.5) * 1.5;
 		const l = 0.5 + die() * 0.38;
@@ -592,7 +687,7 @@ function plant(ground: Site, c: Coat, land: IsleModel, taken: Taken[], count: nu
 		const [x, z, h] = [fx * r, fz * r, fh * r];
 		const w = h * 0.36;
 		if (!land.inside(x, z, w * 0.4) || taken.some(inTheWay(x, z, w))) continue;
-		tree(ground.within([x, 0, z]), c, h, die, want % 2 ? die() * 0.45 : 0.55 + die() * 0.45);
+		tree(p.sub([x, 0, z]), c, h, die, want % 2 ? die() * 0.45 : 0.55 + die() * 0.45);
 		taken.push({ x, z, w, d: w, h, tree: true });
 		want--;
 	}
@@ -602,63 +697,85 @@ function plant(ground: Site, c: Coat, land: IsleModel, taken: Taken[], count: nu
 		const [x, z] = [Math.cos(a) * out, Math.sin(a) * out];
 		const w = (0.025 + die() * 0.03) * r;
 		const clear = taken.every((q) => Math.abs(x - q.x) >= q.w / 2 + w || Math.abs(z - q.z) >= q.d / 2 + w);
-		if (clear) ground.ball(w, { at: [x, w * 0.5, z], scale: [1.15, 0.8, 1], col: c.roof, top: c.lit, rough: 0.05 });
+		if (clear) p.ball(w, { at: [x, w * 0.5, z], scale: [1.15, 0.8, 1], col: c.tone, top: c.lit, rough: 0.05 });
 	}
 }
 
-/** Property. The largest is the family house, the rest take their form from their place in the list, and one not built
- * yet stands in its scaffolding under a crane. About half of the land is plots, shared out by amount. */
-export const property: KindMaker = (s, { things, r, tone, seed = 'home' }) => {
+/** The paving under a block, its corners cut off, `w` by `d`. */
+function paving(w: number, d: number): Point[] {
+	const [x, z] = [w / 2, d / 2];
+	const cut = Math.min(x, z) * 0.22;
+	return [
+		[cut - x, -z],
+		[x - cut, -z],
+		[x, cut - z],
+		[x, z - cut],
+		[x - cut, z],
+		[cut - x, z],
+		[-x, z - cut],
+		[-x, cut - z]
+	];
+}
+
+/** The least height over its ground that the camera leaves an island of homes, so that it frames one the same whatever
+ * stands on it: higher while they are all one size. It is a point with nothing drawn at it. */
+function headroom(s: Stuff, things: readonly WorldThing[], r: number): THREE.Object3D {
 	const { T } = s;
+	const even = things.length > 1 && things.every(({ part }) => part === 1);
+	const point = new Float32Array([0, (even ? 1.302 : 0.996) * r, 0]);
+	const geometry = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(point, 3));
+	return Object.assign(new T.Object3D(), { name: 'room', geometry });
+}
+
+/** Property. Each home is its record's own form in its own country, the size of its front true to its amount, and one not
+ * built yet stands in its scaffolding. What grows round a home is the island's, and stays when the home is lifted. */
+export const property: KindMaker = (s, { things, r, tone, seed = 'home', hidden = false }) => {
+	const { T } = s;
+	const count = things.length;
 	const die = s.dice(`property ${seed}`);
 	const land = isle(s, { tone, r, seed });
-	const c = coatOf(s, tone);
+	const c = paintsOf(s, tone);
+	const plots = plotsOf(s, things, r, hidden);
+	const taken = layOut(plots, land, die);
+
 	const node = new T.Group();
 	node.name = 'property';
-	node.add(land.node);
-	const { plots, taken } = plan(things, land, die);
-
-	const earth = s.build();
-	const ground = siteOf(T, earth, new T.Matrix4());
-	const bed = s.build();
+	const earth = heapsOf(s);
+	const ground = benchOf(s, earth.poured, earth.lit, new T.Matrix4());
+	const bed = heapsOf(s);
 	const models: Record<string, ThingModel> = {};
-	const cut = 0.45;
-	const [X, Z] = [PLOT[0] / 2, PLOT[1] / 2];
-	const lawn: Point[] = [
-		[cut - X, -Z],
-		[X - cut, -Z],
-		[X, cut - Z],
-		[X, Z - cut],
-		[X - cut, Z],
-		[cut - X, Z],
-		[-X, Z - cut],
-		[-X, cut - Z]
-	];
-	things.forEach((thing, i) => {
-		const { x, z, s: scale, form, full } = round(plots, i);
-		const mine = s.dice(form + thing.id);
+	things.forEach(({ id }, i) => {
+		const plot = round(plots, i);
+		const { what, k, full } = plot;
+		const mine = s.dice(what + id);
 		const turn = i ? (mine() - 0.5) * 0.16 : 0;
-		const at: Vec3 = [x, 0, z];
-		const yard = ground.within(at, turn, scale);
-		if (full && form !== 'house') yard.lay(lawn, 0.03, { col: c.pale.clone().lerp(c.lit, 0.42) });
-		const low = !full && things.length > MANY;
-		const own = low ? bed : s.build();
-		const matrix = new T.Matrix4();
-		const p = siteOf(T, own, matrix);
-		const h = drawHome({ p: low ? p.within(at, turn, scale) : p, c, s, die: mine }, form, low, thing.built !== false);
-		if (form === 'house') houseGarden({ p: yard, c, s, die: mine });
-		let home: THREE.Object3D | null = null;
-		if (!low) {
-			home = own.done(form);
-			home.position.set(x, 0, z);
-			home.rotation.y = turn;
-			home.scale.setScalar(scale);
-			node.add(home);
+		const at: Vec3 = [plot.x - plot.cx, 0, plot.z - plot.cz];
+		const look = { ...plot.look, s, die: s.dice(`${what}|${id}`) };
+
+		if (full) {
+			const yard = ground.sub(at, turn);
+			if (what === 'flat' || what === 'building')
+				yard.lay(paving(plot.w, plot.d), 0.004 * r, {
+					at: [plot.cx, 0, plot.cz],
+					col: c.pale.clone().lerp(c.lit, 0.42)
+				});
+			garden(yard.sub([0, 0, 0], 0, k), c, { ...look, die: mine }, what);
 		}
-		models[thing.id] = { at, h: h * scale, r: (full ? 2.4 : 1.9) * scale, node: home };
+		const own = full || count <= MANY ? heapsOf(s) : null;
+		const heaps = own ?? bed;
+		const bench = benchOf(s, heaps.poured, heaps.lit, new T.Matrix4());
+		home(own ? bench.sub([0, 0, 0], 0, k) : bench.sub(at, turn, k), c, look, what, cutOf(full, count));
+		let model: THREE.Object3D | null = null;
+		if (own) {
+			model = pouredOut(s, own, what);
+			model.position.set(...at);
+			model.rotation.y = turn;
+			node.add(model);
+		}
+		models[id] = { at: [plot.x, 0, plot.z], h: plot.h, r: plot.w / 2, node: model };
 	});
-	plant(ground, c, land, taken, things.length, die);
-	node.add(earth.done('garden'));
-	if (things.length > MANY) node.add(bed.done('bed'));
+	plant(ground, c, land, taken, count, die);
+	node.add(land.node, pouredOut(s, earth, 'garden'), headroom(s, things, r));
+	if (count > MANY) node.add(pouredOut(s, bed, 'bed'));
 	return { node, hooks: land.hooks, things: models };
 };

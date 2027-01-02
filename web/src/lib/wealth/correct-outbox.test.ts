@@ -326,6 +326,7 @@ describe('MA-459: each refusal said plainly', () => {
 		expect(say(400, 'does_not_fit_kind', 'event.17.day')).toContain('two balances cannot share a day');
 		expect(say(400, 'does_not_fit_kind', 'opened')).toContain('cannot be after today, or after the maturity');
 		expect(say(400, 'does_not_fit_kind', 'maturity_date')).toContain('cannot be before the opening day');
+		expect(say(400, 'does_not_fit_kind', 'form')).toContain('a house, a flat, a villa or a plot');
 		expect(say(400, 'does_not_fit_kind')).toContain('MyPaisa does not take this value');
 	});
 

@@ -1291,6 +1291,215 @@
         ]
       }
     ],
+    "time": {
+      "flows": [
+        {
+          "at": 0.0,
+          "day": "2025-01-06",
+          "way": "in"
+        },
+        {
+          "at": 0.5098,
+          "day": "2026-01-05",
+          "way": "in"
+        },
+        {
+          "at": 0.6863,
+          "day": "2026-05-11",
+          "way": "out"
+        },
+        {
+          "at": 0.8053,
+          "day": "2026-08-04",
+          "way": "in"
+        }
+      ],
+      "here": 2,
+      "shows": "gain",
+      "stops": [
+        {
+          "at": 0.6289,
+          "day": "2026-03-31",
+          "done": true,
+          "fig": {
+            "amount": "5200",
+            "currency": "GBP"
+          },
+          "id": "value:0",
+          "label": "Tue 31 Mar 2026",
+          "lights": [
+            "at:2026-03-31"
+          ],
+          "line": 1.0,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "5500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "300",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Loss",
+              "tone": "down"
+            }
+          ],
+          "short": "Mar 2026",
+          "size": 0.6667,
+          "text": [
+            {
+              "fig": {
+                "amount": "5500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had lost "
+            },
+            {
+              "fig": {
+                "amount": "300",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.7563,
+          "day": "2026-06-30",
+          "done": true,
+          "fig": {
+            "amount": "5400",
+            "currency": "GBP"
+          },
+          "id": "value:1",
+          "label": "Tue 30 Jun 2026",
+          "lights": [
+            "at:2026-06-30"
+          ],
+          "line": 0.9722,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "5250",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "150",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jun 2026",
+          "size": 0.6923,
+          "text": [
+            {
+              "fig": {
+                "amount": "5250",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "150",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.9706,
+          "day": "2026-11-30",
+          "done": true,
+          "fig": {
+            "amount": "6000",
+            "currency": "GBP"
+          },
+          "id": "value:2",
+          "label": "Mon 30 Nov 2026",
+          "lights": [
+            "at:2026-11-30",
+            "now",
+            "in",
+            "gain"
+          ],
+          "line": 0.9603,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "5762",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "238",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Nov 2026",
+          "size": 0.7692,
+          "text": [
+            {
+              "fig": {
+                "amount": "5762",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " is in, so it has gained "
+            },
+            {
+              "fig": {
+                "amount": "238",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "today": 1.0
+    },
     "today": "2026-12-21"
   },
   "sections": [
@@ -2960,6 +3169,10 @@
               "amount": "4200",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5385
           }
         },
         {
@@ -2997,6 +3210,10 @@
               "amount": "4380",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5615
           }
         },
         {
@@ -3034,6 +3251,10 @@
               "amount": "4560",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5846
           }
         },
         {
@@ -3071,6 +3292,10 @@
               "amount": "4740",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6077
           }
         },
         {
@@ -3108,6 +3333,10 @@
               "amount": "4920",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6308
           }
         },
         {
@@ -3145,6 +3374,10 @@
               "amount": "5100",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6538
           }
         },
         {
@@ -3182,6 +3415,10 @@
               "amount": "5280",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6769
           }
         },
         {
@@ -3219,6 +3456,10 @@
               "amount": "5460",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.7
           }
         },
         {
@@ -3256,6 +3497,10 @@
               "amount": "5640",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.7231
           }
         },
         {
@@ -3289,6 +3534,10 @@
               "amount": "5820",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.99,
+            "size": 0.7462
           },
           "up": {
             "amount": "57.63",
@@ -3327,6 +3576,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.9603,
+            "size": 0.7692
+          },
           "up": {
             "amount": "237.63",
             "currency": "GBP"
@@ -3363,6 +3616,10 @@
               "amount": "6180",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.9324,
+            "size": 0.7923
           },
           "up": {
             "amount": "417.63",
@@ -3401,6 +3658,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.906,
+            "size": 0.8154
+          },
           "up": {
             "amount": "597.63",
             "currency": "GBP"
@@ -3437,6 +3698,10 @@
               "amount": "6540",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.881,
+            "size": 0.8385
           },
           "up": {
             "amount": "777.63",
@@ -3475,6 +3740,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.8574,
+            "size": 0.8615
+          },
           "up": {
             "amount": "957.63",
             "currency": "GBP"
@@ -3511,6 +3780,10 @@
               "amount": "6900",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.8351,
+            "size": 0.8846
           },
           "up": {
             "amount": "1137.63",
@@ -3549,6 +3822,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.8138,
+            "size": 0.9077
+          },
           "up": {
             "amount": "1317.63",
             "currency": "GBP"
@@ -3585,6 +3862,10 @@
               "amount": "7260",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.7937,
+            "size": 0.9308
           },
           "up": {
             "amount": "1497.63",
@@ -3623,6 +3904,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.7745,
+            "size": 0.9538
+          },
           "up": {
             "amount": "1677.63",
             "currency": "GBP"
@@ -3659,6 +3944,10 @@
               "amount": "7620",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.7562,
+            "size": 0.9769
           },
           "up": {
             "amount": "1857.63",
@@ -3697,6 +3986,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.7387,
+            "size": 1.0
+          },
           "up": {
             "amount": "2037.63",
             "currency": "GBP"
@@ -3720,5 +4013,7 @@
     "note": "Save writes a correction with its audit row. The gain and the return follow it.",
     "recordId": "dealing"
   },
-  "valueNote": "on Mon 30 Nov 2026"
+  "valueNote": "on Mon 30 Nov 2026",
+  "what": "investment_account",
+  "where": "GB"
 }

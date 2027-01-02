@@ -898,8 +898,12 @@
 			{
 				"id": "interest_only",
 				"kind": "mortgage",
+				"what": "mortgage",
+				"where": "GB",
+				"form": "house",
 				"title": "Mortgage",
 				"by": "Willow",
+				"held": "Willow",
 				"tone": "c2",
 				"owners": ["akash", "mashu"],
 				"who": "Joint",
@@ -981,8 +985,11 @@
 			{
 				"id": "below_interest",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Personal loan",
 				"by": "Harbour",
+				"held": "Harbour",
 				"tone": "c3",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -1126,8 +1133,11 @@
 			{
 				"id": "rate_changed",
 				"kind": "home_loan",
+				"what": "home_loan",
+				"where": "IN",
 				"title": "Home loan",
 				"by": "Lotus",
+				"held": "Lotus",
 				"tone": "c5",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -1279,8 +1289,12 @@
 			{
 				"id": "pre_emi",
 				"kind": "home_loan",
+				"what": "home_loan_building",
+				"where": "IN",
+				"form": "building",
 				"title": "Home loan",
 				"by": "Banyan (pre-EMI)",
+				"held": "Banyan",
 				"tone": "c5",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -1340,8 +1354,11 @@
 			{
 				"id": "payoff_sooner",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Personal loan",
 				"by": "Lotus",
+				"held": "Lotus",
 				"tone": "c3",
 				"owners": ["mashu"],
 				"who": "Mashu",
@@ -1366,6 +1383,8 @@
 			{
 				"id": "date_sooner",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Kitchen loan",
 				"tone": "c3",
 				"owners": ["mashu"],
@@ -1390,6 +1409,8 @@
 			{
 				"id": "three_owners",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Roof loan",
 				"tone": "c3",
 				"owners": ["akash", "mashu", "mani"],
@@ -1444,8 +1465,11 @@
 			{
 				"id": "off_its_terms",
 				"kind": "car_loan",
+				"what": "car_loan",
+				"where": "GB",
 				"title": "Car loan",
 				"by": "Banyan",
+				"held": "Banyan",
 				"tone": "c4",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -1501,8 +1525,11 @@
 			{
 				"id": "overpaid",
 				"kind": "car_loan",
+				"what": "car_loan",
+				"where": "GB",
 				"title": "Car loan",
 				"by": "Harbour",
+				"held": "Harbour",
 				"tone": "c4",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -1549,6 +1576,8 @@
 			{
 				"id": "payoff_gone",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Family loan",
 				"tone": "c3",
 				"owners": ["akash"],
@@ -1575,6 +1604,8 @@
 			{
 				"id": "nothing_known",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Old loan",
 				"tone": "c3",
 				"owners": ["akash"],
@@ -1717,6 +1748,8 @@
 			{
 				"id": "date_alone",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Loan from a friend",
 				"tone": "c3",
 				"owners": ["mashu"],
@@ -1858,8 +1891,11 @@
 			{
 				"id": "nothing_left",
 				"kind": "bnpl",
+				"what": "bnpl",
+				"where": "GB",
 				"title": "Sofa plan",
 				"by": "Willow",
+				"held": "Willow",
 				"tone": "c1",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -1868,6 +1904,14 @@
 				"was": 0.0067,
 				"end": {"how": "clear", "say": [{"text": "It was paid off in Oct 2026."}]}
 			}
+		],
+		"types": [
+			{"what": "mortgage", "count": 1, "fig": {"amount": "180000", "currency": "GBP"}},
+			{"what": "personal_loan", "count": 7, "fig": {"amount": "51937", "currency": "GBP"}},
+			{"what": "home_loan", "count": 1, "fig": {"amount": "18448", "currency": "GBP"}},
+			{"what": "home_loan_building", "count": 1, "fig": {"amount": "12707", "currency": "GBP"}},
+			{"what": "car_loan", "count": 2, "fig": {"amount": "9772", "currency": "GBP"}},
+			{"what": "bnpl", "count": 1, "fig": {"amount": "0", "currency": "GBP"}}
 		],
 		"ends": [
 			{"at": 1, "ids": ["payoff_gone"], "gone": 1, "lump": {"amount": "3000", "currency": "GBP"}},

@@ -1,0 +1,41 @@
+{
+ "name": "Cut open",
+ "line": "What you owe is a paper mountain cut into slices, one for each year, and each slice shows how much is the loan and how much is the interest.",
+ "best": "You see how much of every year goes to the lender, and how that part gets thinner until the last slice, where the home is yours.",
+ "gives": "Each year and each payment split into interest and loan, the years you have paid folded flat, and the months your overpayment took away.",
+ "pages": {
+  "mortgage": {
+   "try": [
+    "Watch it open: the years you have paid fold down flat, and the 8 months you saved fall off the end.",
+    "Press the mountain anywhere: that year slides out, with its twelve payments and what they were made of.",
+    "Drag along the mountain: the cut moves with your finger, and the red layer on top, the interest, gets thinner.",
+    "Press 8 months: you see the year of the overpayment that took them away.",
+    "Press Hide amounts: every slice is drawn alike, so no height gives an amount away."
+   ]
+  },
+  "open": {
+   "try": [
+    "Watch the pencil: it draws three lines where this loan could be cut, if its payment, its rate and its end were known.",
+    "Press Add its payment: the block comes apart into slices, only as a sketch. Press it again to write it in the chat.",
+    "Press Add its end: the pencil draws the way down, with a flag at the foot.",
+    "Drag along the block: it opens under your finger, and it is blank inside, because nothing more is on record."
+   ]
+  },
+  "card": {
+   "try": [
+    "Watch the page as it opens: the last statement folds away, and its page turns with a tick on it.",
+    "Drag the page back to the right: the statement stands up again, with the least that had to be paid in gold at its foot.",
+    "Press Next: a pencil outline shows where the next statement will stand. What it asks is not known yet.",
+    "Press the card itself: it nods."
+   ]
+  },
+  "clear": {
+   "try": [
+    "Watch the car as the page opens: it drives down the road, the loan folds flat in front of it, and a tree comes up for each payment.",
+    "Drag back along the road: the car goes back to that payment, and what was still owed then stands up in front of it.",
+    "Press 24 payments, then the arrows: go through them one at a time.",
+    "Press Mashu's, all paid: you see the last payment, and the day it ended."
+   ]
+  }
+ }
+}

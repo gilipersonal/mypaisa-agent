@@ -13,8 +13,11 @@ from mypaisa_agent.domain.isles import (
     IsleSoon,
     IsleStone,
     IsleThing,
+    IsleType,
 )
 from mypaisa_agent.domain.overview import Fig
+
+TODAY = "2026-12-02"
 
 
 def gbp(amount: str) -> Fig:
@@ -45,6 +48,9 @@ PENSION = IsleThing(
     change=ROSE,
     who=("akash", "mashu"),
     where="GB",
+    what="workplace_pension",
+    form="silver",  # no pension has one: here so that every field is filled once
+    held="Willow plc",
 )
 HALF_BUILT = IsleThing(
     id="lake",
@@ -55,8 +61,11 @@ HALF_BUILT = IsleThing(
     note="Bela · being built",
     part=Decimal("0.25"),
     built=False,
+    drawn=Decimal("0.3"),
     who=("mashu",),
     where="IN",
+    what="building",
+    handover="2029-06",
 )
 STONE = IsleStone(
     id="car",
@@ -85,6 +94,10 @@ def isle(kind_of: IsleThing = PENSION) -> Isle:
         who=(IslePart(id="mashu", label="Mashu", fig=gbp("810"), share=Decimal("0.6"), count=2),),
         where=(IslePart(id="GB", label="UK", fig=gbp("1080"), share=Decimal("0.8"), count=1),),
         soon=(IsleSoon(id="locked_in", label="Locked in", fig=gbp("1080"), share=Decimal("0.8"), count=1),),
+        types=(
+            IsleType(what="workplace_pension", count=1, fig=gbp("1080")),
+            IsleType(what="building", count=1, fig=gbp("270")),
+        ),
         href="/assets/kind/pensions",
         things=(kind_of, HALF_BUILT),
     )
@@ -108,7 +121,7 @@ def part_of(member: str = "mashu", label: str = "Mashu") -> IslesOf:
 
 def full_isles() -> Isles:
     """Home's: with the stones."""
-    return Isles(kinds=(isle(),), stones=(STONE,), members=(part_of(),), places=(part_of("GB", "UK"),))
+    return Isles(today=TODAY, kinds=(isle(),), stones=(STONE,), members=(part_of(),), places=(part_of("GB", "UK"),))
 
 
 def asset_isles() -> Isles:

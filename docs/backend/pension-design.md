@@ -147,9 +147,9 @@ class OneValueSection(DomainModel):
     kind: Literal["one_value"]
     title: str            # "How it grew"
     head: str             # "One value so far"
-    text: str             # "so there is no line yet"
-    note: str             # "Send a picture of the provider's own graph, or an older statement. The line, what was paid
-                          #  in and the growth are drawn from it."
+    text: str             # "so there is no growth to show yet"
+    note: str             # "Send a picture of the provider's own graph, or an older statement. What it was worth on other
+                          #  days, what was paid in and the growth are then shown."
     ask: str | None = None  # an admin's button, "Send a picture": opens the chat with this text
 
 class IncomeSection(DomainModel):
@@ -158,7 +158,7 @@ class IncomeSection(DomainModel):
     fig: Fig              # income_year / 12, post " a month"
     now: str              # "Now"
     begins: str           # "From 65"
-    note: str             # "There is no pot, so there is no growth graph and it is not added to what we own. It is
+    note: str             # "There is no pot, so nothing grows here and it is not added to what we own. It is
                           #  listed with the pensions, and counts as income later."
 ```
 

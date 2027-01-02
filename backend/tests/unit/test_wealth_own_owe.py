@@ -77,7 +77,7 @@ def test_ma388_ac2_the_kinds_add_up_to_what_is_owned_round_one_ring() -> None:
         ("property", "Property", "5 homes", 654913, "c1"),
         ("pensions", "Pensions", "5 pensions", 202962, "c2"),
         ("investments", "Investments", "30 funds and shares", 176058, "c4"),
-        ("deposits", "Deposits", "30 fixed terms", 122886, "c5"),
+        ("deposits", "Deposits", "30 deposits", 122886, "c5"),
         ("cash", "Cash", "17 accounts and pots", 21708, "c3"),
     ]
     assert sum(k.fig.amount for k in doc.kinds) == doc.own.amount
@@ -221,7 +221,7 @@ def test_ma388_ac2_each_kinds_note() -> None:
     assert kind_note("pensions", items("pension_arun", "sipp_asha")) == "2, locked until 57"
     assert kind_note("pensions", items("pension_arun", "nps_1")) == "2 pensions"  # 57 and 60
     assert kind_note("investments", items("share_1")) == "1 fund or share"
-    assert kind_note("deposits", items("saver")) == "1 fixed term"
+    assert kind_note("deposits", items("saver")) == "1 deposit"
     assert kind_note("cash", items("cash_2")) == "1 account or pot"
     assert kind_note("cash", items("cash_2", "pot")) == "2 accounts and pots"
 

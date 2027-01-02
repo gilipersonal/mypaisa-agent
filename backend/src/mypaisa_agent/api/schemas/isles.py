@@ -25,11 +25,13 @@ from mypaisa_agent.api.schemas.bits import (
 )
 from mypaisa_agent.api.schemas.wealth import Fig, Wire
 from mypaisa_agent.domain import isles as d
+from mypaisa_agent.domain.bits import AssetWhat, Form
 
 
 class IsleThing(Wire):
-    """A record on its island. Each of `up`, `down`, `built`, `pays`, `gone` and `locked` is left out where there is
-    nothing to say."""
+    """A record on its island. Each of `up`, `down`, `built`, `drawn`, `pays`, `gone`, `locked`, `form`, `held` and
+    `handover` is left out where there is nothing to say; `drawn`, how much of its loan a home being built has drawn, is
+    left out of a viewer's copy too."""
 
     id: str
     name: str
@@ -42,6 +44,7 @@ class IsleThing(Wire):
     up: float | SkipJsonSchema[None] = None
     down: float | SkipJsonSchema[None] = None
     built: Literal[False] | SkipJsonSchema[None] = None
+    drawn: float | SkipJsonSchema[None] = None
     pays: str | SkipJsonSchema[None] = None
     gone: float | SkipJsonSchema[None] = None
     locked: Literal[True] | SkipJsonSchema[None] = None
@@ -49,6 +52,10 @@ class IsleThing(Wire):
     change: Change | SkipJsonSchema[None] = None
     who: list[str]
     where: str
+    what: AssetWhat
+    form: Form | SkipJsonSchema[None] = None
+    held: str | SkipJsonSchema[None] = None
+    handover: str | SkipJsonSchema[None] = None
 
 
 class IslePart(Wire):
@@ -71,6 +78,14 @@ class IsleSoon(Wire):
     count: int
 
 
+class IsleType(Wire):
+    """One finer type on an island: how many of its things are that, and what they come to."""
+
+    what: AssetWhat
+    count: int
+    fig: Fig
+
+
 class Isle(Wire):
     """A kind as an island, with every record it has, the largest first."""
 
@@ -87,6 +102,7 @@ class Isle(Wire):
     who: list[IslePart]
     where: list[IslePart]
     soon: list[IsleSoon]
+    types: list[IsleType]
     href: str
     things: list[IsleThing]
 
@@ -128,9 +144,11 @@ class IslesOf(Wire):
 
 
 class Isles(Wire):
-    """`even` when amounts are hidden, so every one is the same size; `stones` left out on Assets."""
+    """`even` when amounts are hidden, so every one is the same size; `today` the household's day, to every reader;
+    `stones` left out on Assets."""
 
     even: Literal[True] | SkipJsonSchema[None] = None
+    today: str
     kinds: list[Isle]
     stones: list[IsleStone] | SkipJsonSchema[None] = None
     members: list[IslesOf]
@@ -153,6 +171,7 @@ def _thing(t: d.IsleThing) -> IsleThing:
         up=None if t.up is None else place_out(t.up),
         down=None if t.down is None else place_out(t.down),
         built=False if t.built is False else None,
+        drawn=None if t.drawn is None else place_out(t.drawn),
         pays=t.pays,
         gone=None if t.gone is None else place_out(t.gone),
         locked=true_or_none(t.locked),
@@ -160,6 +179,10 @@ def _thing(t: d.IsleThing) -> IsleThing:
         change=changed(t.change),
         who=list(t.who),
         where=t.where,
+        what=t.what,
+        form=t.form,
+        held=t.held,
+        handover=t.handover,
     )
 
 
@@ -185,6 +208,7 @@ def _isle(k: d.Isle) -> Isle:
             IsleSoon(id=s.id, label=s.label, fig=fig_out(s.fig), share=place_out(s.share), count=s.count)
             for s in k.soon
         ],
+        types=[IsleType(what=x.what, count=x.count, fig=fig_out(x.fig)) for x in k.types],
         href=k.href,
         things=[_thing(t) for t in k.things],
     )
@@ -226,6 +250,7 @@ def isles_out(doc: d.Isles | None) -> Isles | None:
         return None
     return Isles(
         even=true_or_none(doc.even),
+        today=doc.today,
         kinds=[_isle(k) for k in doc.kinds],
         stones=None if doc.stones is None else [_stone(s) for s in doc.stones],
         members=[_of(m) for m in doc.members],

@@ -34,6 +34,7 @@ from mypaisa_agent.wealth.ledger import AMOUNT, TARGET, Entry, entries, newest_b
 from mypaisa_agent.wealth.record_words import BEING_BUILT
 from mypaisa_agent.wealth.rounding import WIDE
 from mypaisa_agent.wealth.rows import EDITABLE_CLASSES
+from mypaisa_agent.wealth.valuation import FORM, FORM_SAYS, FORMS
 from mypaisa_agent.wealth.words import CENTS, day_of
 
 ALIASES: Final[Mapping[str, str]] = {"bought": "bought_for", "units": "units_held"}
@@ -98,8 +99,8 @@ class Figure(NamedTuple):
 
 def current_text(kind: FieldType, stands: AttrValue | None) -> str:
     """A figure as a correction sends it: "415000", "4.39", "2026-12-05", "Elm Invest". A rate is written to two
-    places, as every sheet writes it, and one the record lacks is "0", as a loan's sheet says it; anything else the
-    record lacks is ""."""
+    places, as every sheet writes it, and one the record lacks is "0", as the pencil of a rate nobody recorded
+    offers it (MA-505: the sheet itself says it is not on record); anything else the record lacks is ""."""
     match stands:
         case Money():
             return decimal_text(stands.amount)
@@ -191,7 +192,7 @@ def _held_back(spec: KindSpec, state: RecordState, name: str) -> None:
 def value_for(figure: Figure, typed: str, state: RecordState, today: date) -> AttrValue:
     """What `typed` says the figure is, in its stored shape, or a `KindViolation` saying what it has to be: money above
     0 and a rate from 0 to 100, each with two places at most; a day on the calendar; words, trimmed; an account
-    number's digits, or its digits and letters."""
+    number's digits, or its digits and letters; and what a home is, one of its four words in any case (MA-503)."""
     match figure.type:
         case FieldType.MONEY:
             return _amount(typed, state.value.currency)
@@ -199,8 +200,10 @@ def value_for(figure: Figure, typed: str, state: RecordState, today: date) -> At
             return _rate(typed)
         case FieldType.DATE:
             return _day(figure, typed, state, today).isoformat()
+        case _ if figure.name == ACCOUNT_NUMBER:
+            return _account_number(typed, figure.stands)
         case _:
-            return _account_number(typed, figure.stands) if figure.name == ACCOUNT_NUMBER else _words(typed)
+            return _form(typed) if figure.name == FORM else _words(typed)
 
 
 def _number(typed: str, most: int) -> bool:
@@ -256,6 +259,14 @@ def _words(typed: str) -> str:
         msg = "A detail is one line of 1 to 200 characters."
         raise KindViolation(msg)
     return text
+
+
+def _form(typed: str) -> str:
+    """What a home is, as its record keeps it: " Flat" is "flat". Any other word has no picture."""
+    word = typed.strip().lower()
+    if word not in FORMS:
+        raise KindViolation(FORM_SAYS)
+    return word
 
 
 def _account_number(typed: str, held: AttrValue | None) -> str:

@@ -124,6 +124,9 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
+/** Something that lies over the picture. */
+const inside = (hit: string) => ({ closest: (s: string) => (s.includes(hit) ? {} : null) });
+
 describe('a finger on the picture', () => {
 	it('MA-497: sideways, what is in front goes with it px for px, and to the next when it is let go', () => {
 		take();
@@ -155,12 +158,32 @@ describe('a finger on the picture', () => {
 	it('MA-497: a press that went nowhere is a press, but not on a button, nor with another mouse button', () => {
 		take();
 		drag([50, 60], [52, 61], { steps: 1 });
+		host.fire('click');
 		expect(press).toHaveBeenCalledExactlyOnceWith(52, 61);
-		const inside = (hit: string) => ({ closest: (s: string) => (s.includes(hit) ? {} : null) });
 		host.fire('pointerdown', { target: inside('button') });
 		host.fire('pointerup');
+		host.fire('click');
 		host.fire('pointerdown', { pointerType: 'mouse', button: 2 });
 		host.fire('pointerup');
+		host.fire('click');
+		expect(press).toHaveBeenCalledTimes(1);
+	});
+	it('MA-504 QA-h1: a tap is one press, and only its click says it, for what opens under the finger would get that', () => {
+		take();
+		drag([50, 60], [52, 61], { steps: 1 });
+		expect(press).not.toHaveBeenCalled();
+		host.fire('click');
+		host.fire('click');
+		expect(press).toHaveBeenCalledExactlyOnceWith(52, 61);
+		// Safari gave the tap to the button beside it: that one acts, and the picture does not too
+		for (const on of ['button', 'slider']) {
+			drag([50, 60], [50, 60], { steps: 1 });
+			expect(host.fire('click', { target: inside(on) }).preventDefault).not.toHaveBeenCalled();
+		}
+		// a tap with no click is none, and the next finger does not say it
+		drag([50, 60], [50, 60], { steps: 1 });
+		drag([300, 100], [300, 180]);
+		host.fire('click');
 		expect(press).toHaveBeenCalledTimes(1);
 	});
 	it('MA-497: a slider over the picture keeps its own drags', () => {
@@ -208,6 +231,34 @@ describe('a finger on the picture', () => {
 		time += 100;
 		hand.rest(time);
 		expect(Math.abs(turn.v)).toBeLessThan(Math.abs(fast));
+	});
+	it('MA-497 R2-f203: a mouse let go outside the picture turns nothing when it comes back', () => {
+		take();
+		const mouse = { pointerType: 'mouse', clientY: 100 };
+		host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 397 });
+		for (const clientX of [380, 100]) host.fire('pointermove', { ...mouse, buttons: 0, clientX });
+		host.fire('pointerup', { ...mouse, buttons: 0, clientX: 100 });
+		host.fire('click');
+		expect([turn.x, sent, host.classes.has('is-held'), press.mock.calls]).toEqual([0, [], false, []]);
+		// one that was turning it already puts it down where it had it: no throw, and no press
+		host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 300 });
+		host.fire('pointermove', { ...mouse, buttons: 1, clientX: 300 - SLOP - 60 });
+		const at = turn.x;
+		host.fire('pointermove', { ...mouse, buttons: 0, clientX: 10 });
+		expect([turn.x, hand.holds, host.classes.has('is-held')]).toEqual([at, false, false]);
+		expect(sent).toEqual([[0, 640]]);
+		host.fire('pointermove', { ...mouse, buttons: 0, clientX: 390 });
+		expect([turn.x, sent.length]).toEqual([at, 1]);
+	});
+	it('MA-497 R2-f203: caught while it turned and let go outside, it goes to its step', () => {
+		turn.x = 0.4;
+		turn.v = 2;
+		turn.spring(1, 600, time);
+		take();
+		host.fire('pointerdown', { pointerType: 'mouse', buttons: 1 });
+		expect(turn.moving).toBe(false);
+		host.fire('pointermove', { pointerType: 'mouse', buttons: 0, clientX: 90 });
+		expect(sent).toHaveLength(1);
 	});
 	it('MA-497: with nothing to turn it hears nothing', () => {
 		take(0);

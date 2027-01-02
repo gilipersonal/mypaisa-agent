@@ -136,6 +136,8 @@ export function openSky(o: SkyOptions): OpenSky {
 	const all: One[] = o.isles.map((isle) => {
 		const node = document.createElement('div');
 		node.className = 'debt-sky-one';
+		// by which the search finds where its picture is to land (MA-502)
+		node.setAttribute('data-isle', isle.id);
 		const lamp = document.createElement('i');
 		lamp.className = 'debt-sky-lamp';
 		node.append(lamp);
@@ -200,8 +202,8 @@ export function openSky(o: SkyOptions): OpenSky {
 	}
 	function make(one: One): LiveIsle {
 		if (one.live) return one.live;
-		const { what, tone, nth } = one.isle;
-		one.live = o.live({ what, tone, nth }, { size: square, night });
+		const { what, tone, nth, where, form, repaid } = one.isle;
+		one.live = o.live({ what, tone, nth, where, form, repaid }, { size: square, night });
 		one.live.node.setAttribute('aria-hidden', 'true');
 		one.node.append(one.live.node);
 		box.insertBefore(one.node, reach);

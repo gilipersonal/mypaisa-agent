@@ -137,12 +137,16 @@ scripts/local/stack.sh seed
 `seed` runs `scripts/seed.sh local`, which writes household-v5 into the household `household` through the write service
 (MA-27's), as the system: every write says `system:migration` and `via: migration` and leaves its audit row. It writes
 the household's growth settings, the day's rates (one `FX#<day>` item: the pound's rate to the rupee, the dollar and
-the euro, from the file's `fx`; MA-388), the 26 kinds (`backend/src/mypaisa_agent/seed/kinds.json`; each asset kind
-also at version 2, which adds an optional `valued` day, MA-388; the workplace pension, the NPS, property and property
-under construction also at version 3, which adds `undated_value` and `undated_note`, MA-217), the members (each stamped with when it joined,
+the euro, from the file's `fx`; MA-388), the 27 kinds, each with every version it has had
+(`backend/src/mypaisa_agent/seed/kinds.json`; the newest is property's version 5, which adds `form`, whether it is a
+house, a flat, a villa or a plot, MA-503), the members (each stamped with when it joined,
 `joined_at`), and each asset and debt as a record with its dated events, then checks that every record holds the file's figure on the file's
 date. It writes only what is missing and never rewrites: a second run writes nothing, a run stopped part way finishes on
-the next, and a record that differs from the file is refused. A reseed is `stack.sh reset`, `stack.sh up`, then
+the next, and a record that differs from the file is refused. A table seeded before its kinds had a new version
+(MA-503) is the exception: a seed over it is refused at its first property, before an upgrade and after one.
+`scripts/seed.sh upgrade local|dev` adds the missing versions and moves its properties to the newest, changing no
+figure; it is a dry run unless `--write`, and dev's records and the owner's are his alone to move. On the laptop it
+needs `MYPAISA_DYNAMODB_ENDPOINT=http://127.0.0.1:8000`, the stack's own. A reseed is `stack.sh reset`, `stack.sh up`, then
 `stack.sh seed`; nothing is wiped any other way. It prints counts and key paths only, never a figure or a name: what it
 wrote and found, and what of the file it left out and why (worked out by code, or another story's, such as the budget's).
 

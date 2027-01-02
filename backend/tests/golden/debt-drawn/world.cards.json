@@ -333,6 +333,8 @@
 			{
 				"id": "part",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "Travel card",
 				"tone": "owed",
 				"owners": ["mashu"],
@@ -347,6 +349,8 @@
 			{
 				"id": "owed",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "Everyday card",
 				"tone": "owed",
 				"owners": ["akash"],
@@ -361,6 +365,8 @@
 			{
 				"id": "owed_no_statement",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "Shop card",
 				"tone": "owed",
 				"owners": ["akash"],
@@ -374,6 +380,8 @@
 			{
 				"id": "spent_since",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "Willow card",
 				"tone": "owed",
 				"owners": ["akash"],
@@ -388,6 +396,8 @@
 			{
 				"id": "cleared_on_a_day",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "Harbour card",
 				"tone": "owed",
 				"owners": ["akash"],
@@ -401,6 +411,8 @@
 			{
 				"id": "no_statement",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "New card",
 				"tone": "owed",
 				"owners": ["akash"],
@@ -413,6 +425,8 @@
 			{
 				"id": "credit",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "Lotus card",
 				"tone": "owed",
 				"owners": ["mashu"],
@@ -422,6 +436,7 @@
 				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]}
 			}
 		],
+		"types": [{"what": "credit_card", "count": 7, "fig": {"amount": "1800", "currency": "GBP"}}],
 		"months": [{"less": {"amount": "1800", "currency": "GBP"}}],
 		"loans": 0
 	}

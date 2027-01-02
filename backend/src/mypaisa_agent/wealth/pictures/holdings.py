@@ -45,7 +45,7 @@ NEXT: Final = "next"  # the sheet's event for a payment that is due
 ANSWERS: Final[Mapping[str, str]] = {"Worth": "value", "Gain": "gain", "Loss": "gain"}
 
 LINE_NOTE: Final = PicNote(
-    label="How the line is drawn",
+    label="How each month is worked out",
     title="Only the last value is on record",
     text=said(
         "Each payment is grown at the one yearly rate that brings them all to today\u2019s value. "
@@ -57,7 +57,7 @@ LINE_NOTE: Final = PicNote(
 # ---------- what the two share ----------
 
 
-def _moved(v: View) -> Moved | None:
+def moved_of(v: View) -> Moved | None:
     """What went in and what came of it, on a closed record too, which has no trail."""
     return read_moved(v.r.holding, v.r.events, v.r.growth, v.r.today)
 
@@ -74,7 +74,7 @@ def _price_word(v: View) -> str:
     return "NAV" if _noun(v) == "units" else "Price"
 
 
-def _went_in(v: View, m: Moved) -> tuple[Fig, tuple[Bit, ...]]:
+def went_in(v: View, m: Moved) -> tuple[Fig, tuple[Bit, ...]]:
     """What was put in, and what the page says of when: the fund's own figure, or its trail's first step."""
     if (paid := stat_of(v, "paid")) is not None and paid.fig is not None:
         return paid.fig, said(paid.note)
@@ -86,7 +86,7 @@ def _put_facts(v: View, m: Moved | None) -> tuple[PicFact, ...]:
     """What went in and what came of it; neither when it is not on record, and no gain when nothing moved."""
     if m is None:
         return ()
-    fig, when = _went_in(v, m)
+    fig, when = went_in(v, m)
     source = v.s.sources.of_field("invested")
     put = PicFact(id="put", label="Put in", fig=fig, sub=when, lights=("put",), source=source)
     moved = of_record(m.gain, m.put_in, m.left, v.s.ccy)
@@ -164,7 +164,7 @@ def _gain_said(v: View, m: Moved | None) -> tuple[Bit, ...]:
     return said(*(x for x in pieces if x != ""), ".")
 
 
-def _value_said(v: View) -> tuple[Bit, ...]:
+def value_said(v: View) -> tuple[Bit, ...]:
     value, priced = whole(v.s.value, v.s.ccy), price_of(v.s.holding)
     if priced is None:
         return said("No price is on record. It is valued at ", value, ".")
@@ -206,7 +206,7 @@ def holding(v: View) -> Made | None:
     units = number_attr(v.s.holding, "units_held")
     if units is None or units <= 0:
         return None
-    ccy, noun, m, priced = v.s.ccy, _noun(v), _moved(v), price_of(v.s.holding)
+    ccy, noun, m, priced = v.s.ccy, _noun(v), moved_of(v), price_of(v.s.holding)
     price = WIDE.divide(v.s.value, units) if priced is None else priced[1]
     paid = None if m is None or m.put_in <= 0 or m.left > 0 else WIDE.divide(m.put_in, units)
     w = v.what_if
@@ -233,7 +233,7 @@ def holding(v: View) -> Made | None:
         says=(
             PicSay(key="put", text=_put_said(v, m, paid)),
             PicSay(key="gain", text=(*_gain_said(v, m), *_over_said(v, price, paid))),
-            PicSay(key="value", text=_value_said(v)),
+            PicSay(key="value", text=value_said(v)),
             PicSay(key="price", text=_price_said(v)),
             _whose_say(v),
         ),
@@ -248,7 +248,7 @@ def holding(v: View) -> Made | None:
 def _put_said(v: View, m: Moved | None, paid: Decimal | None) -> tuple[Bit, ...]:
     if m is None:
         return said(whole(v.s.value, v.s.ccy), " is what it is worth. What went in is not on record.")
-    fig, when = _went_in(v, m)
+    fig, when = went_in(v, m)
     told = said(fig, " went in")
     if when:
         told = (*told, *said(", "), *when)
@@ -306,7 +306,7 @@ def plan(v: View) -> Made | None:
     months = _months(v)
     if not months:
         return None
-    ccy, m, w = v.s.ccy, _moved(v), v.what_if
+    ccy, m, w = v.s.ccy, moved_of(v), v.what_if
 
     def tried(s: WhatIfStop) -> Decimal:
         return next((_amount(o.fig) for o in s.outs if ANSWERS.get(o.label) == "value"), ZERO)
@@ -338,7 +338,7 @@ def plan(v: View) -> Made | None:
         says=(
             PicSay(key="put", text=_paid_said(v, m)),
             PicSay(key="gain", text=_gain_said(v, m)),
-            PicSay(key="value", text=_value_said(v)),
+            PicSay(key="value", text=value_said(v)),
             _whose_say(v),
             *(
                 PicSay(key=f"month:{i}", text=_month_said(x, is_last=i == len(draw.months) - 1))
@@ -357,7 +357,7 @@ def plan(v: View) -> Made | None:
 def _paid_said(v: View, m: Moved | None) -> tuple[Bit, ...]:
     if m is None:
         return said("What went in is not on record.")
-    fig, when = _went_in(v, m)
+    fig, when = went_in(v, m)
     return (*said(fig, " went in: "), *when, *said("."))
 
 

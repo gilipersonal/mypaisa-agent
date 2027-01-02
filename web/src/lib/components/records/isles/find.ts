@@ -17,6 +17,8 @@ export interface Asked {
 	word?: Choice | undefined;
 	/** A step of How it got here (MA-469), of every kind or of one. */
 	step?: { way: TrailWay; of?: KindId | undefined } | undefined;
+	/** These alone, by their ids: what the search found (MA-502). */
+	only?: ReadonlySet<string> | undefined;
 }
 
 /** A record on its island, with its row in the document's lists, where it has one. */
@@ -26,8 +28,8 @@ export interface Rec {
 	row?: ListRow | undefined;
 }
 
-export const asksFor = ({ who, where, word, step }: Asked): boolean =>
-	who !== undefined || where !== undefined || word !== undefined || step !== undefined;
+export const asksFor = ({ who, where, word, step, only }: Asked): boolean =>
+	[who, where, word, step, only].some((x) => x !== undefined);
 
 /** Every record on the islands, by its id. */
 export function recordsOf(isles: Isles, groups: readonly ListGroup[]): ReadonlyMap<string, Rec> {
@@ -44,8 +46,9 @@ function carries({ thing, row }: Rec, word: Choice): boolean {
 	return words.includes(tags.nature) || words.includes(tags.liquidity);
 }
 
-export function fits(rec: Rec, { who, where, word, step }: Asked): boolean {
+export function fits(rec: Rec, { who, where, word, step, only }: Asked): boolean {
 	return (
+		(only === undefined || only.has(rec.thing.id)) &&
 		(who === undefined || rec.thing.who.includes(who)) &&
 		(where === undefined || rec.thing.where === where) &&
 		(word === undefined || carries(rec, word)) &&
@@ -67,9 +70,9 @@ export const fitting = (isle: Isle, records: ReadonlyMap<string, Rec>, asked: As
  * was asked. Two asked together have no figure of their own, and none is made up here. */
 export function figOf(isle: Isle, asked: Asked, some: number): Fig | undefined {
 	if (some === isle.things.length) return isle.fig;
-	const { who, where, word, step } = asked;
-	const only = [who, where, word, step].filter((x) => x !== undefined).length === 1;
-	if (!only) return undefined;
+	const { who, where, word, step, only } = asked;
+	const one = [who, where, word, step, only].filter((x) => x !== undefined).length === 1;
+	if (!one) return undefined;
 	if (who !== undefined) return isle.who.find((p) => p.id === who)?.fig;
 	if (where !== undefined) return isle.where.find((p) => p.id === where)?.fig;
 	if (word === undefined) return undefined;

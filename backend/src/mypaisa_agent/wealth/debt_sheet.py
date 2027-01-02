@@ -26,6 +26,8 @@ from mypaisa_agent.domain.asset_sheet import (
     History,
     HistoryFrom,
     HistoryRow,
+    KeyDetail,
+    KeyDetailsSection,
     LegendItem,
     LineChart,
     SingleSection,
@@ -33,7 +35,7 @@ from mypaisa_agent.domain.asset_sheet import (
 )
 from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, RecChip, Stat
 from mypaisa_agent.domain.debt_sheet import BarsSection, BarYear, DebtSection, DebtSheet, WhatIf, WhatIfsSection
-from mypaisa_agent.domain.home import Holding, Reader
+from mypaisa_agent.domain.home import Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.kinds import Side
 from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency
@@ -75,6 +77,7 @@ from mypaisa_agent.wealth.debts import (
     number_word,
     ordinal,
     over_of,
+    overpaid_in,
     paid_in_full,
     paid_since,
     parts,
@@ -83,6 +86,7 @@ from mypaisa_agent.wealth.debts import (
     payoff_gone,
     rate_digits,
     rate_text,
+    regular_of,
     uncapital,
 )
 from mypaisa_agent.wealth.deposits import add_months, months_from
@@ -92,7 +96,7 @@ from mypaisa_agent.wealth.loans import Payment, payment_for, schedule
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import beside_fig
 from mypaisa_agent.wealth.record_words import kind_word
-from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, ratio, sum_of
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, text_attr
 from mypaisa_agent.wealth.totals import assets_of
 from mypaisa_agent.wealth.words import day_of, list_words, plural
@@ -108,8 +112,11 @@ LAKH = Decimal(100_000)
 SMALL_STEP = Decimal(5000)
 FIVE = Decimal(5)
 FOUR_STATS = 4
+ONE_BALANCE = "One balance on record"  # the note of a loan its terms give no line of
 PLANNED_PAYOFF = "the planned payoff"
 RAN = "a month, while it ran"  # the payment of a loan that is over
+OF_INTEREST = frozenset({"interest", "paid"})  # what a loan's sheet says of its interest, known only with a rate
+UNRATED = " No rate is on record, so no interest is counted."
 RATE_SAVES = (
     "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the "
     "{what} stays as recorded."
@@ -168,14 +175,14 @@ def linked_ids(d: Debt) -> list[str]:
     return [x.strip() for x in (d.text("linked") or "").split(",") if x.strip()]
 
 
-def asset_under(a: AssetFigures, d: Debt) -> Holding | None:
+def asset_under(h: HouseholdFigures, d: Debt) -> Holding | None:
     """The asset a debt is held against: the first of those it is linked to, or a mortgage's home."""
     ids = linked_ids(d)
     return next(
         (
-            h
-            for h in assets_of(a.figures)
-            if h.record.record_id in ids or (d.kind == MORTGAGE_KIND and h.record.record_id == "home")
+            x
+            for x in assets_of(h)
+            if x.record.record_id in ids or (d.kind == MORTGAGE_KIND and x.record.record_id == "home")
         ),
         None,
     )
@@ -183,7 +190,7 @@ def asset_under(a: AssetFigures, d: Debt) -> Holding | None:
 
 def on_words(c: SheetCtx, d: Debt) -> str:
     """The asset a loan is on, in words: "On the Pune flat", "On Flat, Pune" (`onWords`)."""
-    linked = asset_under(c.a, d)
+    linked = asset_under(c.a.figures, d)
     if linked is None:
         return ""
     return "On the Pune flat" if linked.record.record_id == "pune" else f"On {name_of(linked)}"
@@ -194,6 +201,32 @@ def joined(*items: str) -> str:
 
 
 # ---------- a loan with its terms: its balance against its plan ----------
+
+
+def left_over(d: Debt, loan: Loan) -> bool:
+    """Whether its payments leave a sum its end date asks for at once: it ends then by money still to be found, and not
+    because it was paid sooner than its plan."""
+    if d.ends is None or not loan.amortises:
+        return False
+
+    def pay(month: str) -> Decimal:
+        return payment_in(d, month)
+
+    rest = schedule(d.balance, d.fraction, pay, loan.next, None, d.ends[:MONTH_TEXT])
+    if not rest:  # nothing is left to pay
+        return False
+    last = rest[-1]
+    return WIDE.subtract(WIDE.add(last.interest, last.principal), payment_in(d, last.month)) >= ONE
+
+
+def interest_paid(d: Debt, loan: Loan) -> Decimal:
+    """The interest in the payments on record. Where they lead to the balance it is all that was paid less what is
+    repaid, each as it is shown, as the loan's drawing and the list of its payments have them."""
+    paid = loan.as_paid
+    if d.principal is None or not paid or abs(WIDE.subtract(paid[-1].balance, d.balance)) > ONE:
+        return loan.interest_paid
+    came_to = js_round(sum_of([WIDE.add(p.interest, p.principal) for p in paid]))
+    return max(WIDE.subtract(came_to, WIDE.subtract(js_round(d.principal), js_round(d.balance))), ZERO)
 
 
 def balance_chart(d: Debt, loan: Loan, today: str) -> LineChart:
@@ -600,7 +633,7 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR
         sections.append(
             SingleSection(
                 kind="single",
-                title="One balance on record",
+                title=ONE_BALANCE,
                 text="A line needs two. The chart starts with the next statement.",
             )
         )
@@ -642,13 +675,11 @@ def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
     lumps: dict[str, list[tuple[str, Decimal]]] = {}
     for day, amount in d.overpaid:
         lumps.setdefault(day[:7], []).append((day, amount))
+    over = overpaid_in(d)
     paid: list[tuple[str, str, Decimal]] = []
     for p in loan.as_paid:
-        whole = WIDE.add(p.interest, p.principal)
-        for day, amount in lumps.get(p.month, ()):
-            whole = WIDE.subtract(whole, amount)
-            paid.append((day, "Overpaid", amount))
-        paid.append((end_day(d, p.month), word, whole))
+        paid += [(day, "Overpaid", amount) for day, amount in lumps.get(p.month, ())]
+        paid.append((end_day(d, p.month), word, regular_of(p, over.get(p.month, ZERO))))
     paid.sort(key=lambda x: x[0], reverse=True)
     n = plural(len(loan.as_paid), "EMI" if word == "EMI" else "payment")
 
@@ -682,7 +713,7 @@ def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
         said=came_to,
         worked=HistoryFrom(
             title=f"Worked out from the loan{APOSTROPHE}s terms",
-            text=(Bit(fig=fig(d.principal or ZERO, d.ccy), strong=True), Bit(text=f" at {terms}")),
+            text=(Bit(fig=fig(d.principal or ZERO, d.ccy), strong=True), Bit(text=f" {terms}")),
         ),
     )
 
@@ -690,7 +721,8 @@ def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
 def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR0915 - the stub's own  # noqa: PLR0915 - the stub's own
     """A loan with its principal and first payment on record (`loanSections`): its balance against its plan, its
     terms, and for a rupee loan its years and its what-ifs; its events and files. A payment it shows is its own month's,
-    since a loan's payment may change (MA-482)."""
+    since a loan's payment may change (MA-482). With no rate on record it says none, and nothing of its interest: "0%"
+    is a rate somebody recorded (MA-505)."""
     if d.first_payment is None or d.principal is None:
         return undated_sections(c, d)
     loan = loan_of(c.today, d)
@@ -701,8 +733,9 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
     years = int(js_round(WIDE.divide(Decimal(term), Decimal(12))))
     first_day = end_day(d, loan.first)
     ends = end_day(d, loan.last_month)
-    rate = d.rate or ZERO
-    aside_words = "tap the rate to correct it" if c.admin else "as recorded"
+    rated = d.rate is not None
+    at_rate = "" if d.rate is None else f"at {rate_text(d.rate)} "
+    aside_words = "tap the rate to correct it" if c.admin and rated else "as recorded"
     over, taken = over_of(c.today, d), loan.by_payoff and d.planned_payoff != loan.last_month
     fixed = FIXED_UNTIL.get(d.id) if over is None else None
     near = ends <= f"{int(c.today[:4]) + NEAR_YEARS}{c.today[4:]}"
@@ -726,14 +759,17 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             if over
             else f"on the {ordinal(payment_day_of(d))}{beside_text(c, pay, d.ccy)} · {autopay_words(d)}",
         ),
-        Stat(
-            id="rate",
-            label="Rate",
-            text=rate_text(rate),
-            note=f"fixed until {day_label(fixed, with_year=True)}" if fixed else ("a year" if inr else "fixed"),
-            edit=rate_edit(d, "EMI") if c.admin else None,
-        ),
     ]
+    if d.rate is not None:
+        stats.append(
+            Stat(
+                id="rate",
+                label="Rate",
+                text=rate_text(d.rate),
+                note=f"fixed until {day_label(fixed, with_year=True)}" if fixed else ("a year" if inr else "fixed"),
+                edit=rate_edit(d, "EMI") if c.admin else None,
+            )
+        )
     ends_shown = () if end.stat is None else (end.stat,)
     if over is not None or loan.open:
         stats += ends_shown
@@ -751,7 +787,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 id="interest",
                 label="Interest left",
                 fig=fig(loan.interest_left, d.ccy),
-                note=f"at {rate_text(rate)} throughout",
+                note=f"{at_rate}throughout",
             ),
         ]
     elif inr:
@@ -761,12 +797,12 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 id="interest",
                 label="Interest left",
                 fig=fig(loan.interest_left, d.ccy),
-                note=f"at {rate_text(rate)}{beside_text(c, loan.interest_left, d.ccy)}",
+                note=f"{at_rate.rstrip()}{beside_text(c, loan.interest_left, d.ccy)}",
             ),
             Stat(
                 id="paid",
                 label="Interest paid",
-                fig=fig(loan.interest_paid, d.ccy),
+                fig=fig(interest_paid(d, loan), d.ccy),
                 note=f"since {month_year(first_day)}",
             ),
             Stat(
@@ -801,8 +837,11 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 note=f"a month, from {month_year(f'{add_months(loan.last_month, 1)}-01')}",
             ),
         ]
+    if not rated:
+        stats = [s for s in stats if s.id not in OF_INTEREST]
     overpaid = d.overpaid[0] if d.overpaid else None
-    borrowed = f"Of {money(d.principal, d.ccy)} borrowed at {rate_text(rate)} over {plural(years, 'year')}"
+    terms = f"{at_rate}over {plural(years, 'year')}"
+    borrowed = f"Of {money(d.principal, d.ccy)} borrowed {terms}"
     if inr:
         line = (
             f"{borrowed}, EMIs from {day_label(first_day, with_year=True)}. {made} EMIs paid, "
@@ -820,8 +859,10 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
     if over is not None:
         line = f"{line} {over.text}."
     chips = [end.chip]
-    # one that ends after its plan is not on it (MA-480), and one with no end but a taken one is neither
-    if loan.ahead >= 0 and over is None and not loan.open and not taken:
+    # one that ends after its plan is not on it (MA-480), one with no end but a taken one is neither, and one
+    # that its end date clears of a sum still to be found is not ahead of it
+    owing = left_over(d, loan)
+    if loan.ahead >= 0 and over is None and not loan.open and not taken and not owing:
         on_plan = f"{plural(loan.ahead, 'month')} ahead of plan" if loan.ahead > 0 else "On its original plan"
         chips.insert(0, RecChip(tone="add", icon="circle-check", text=on_plan))
     next_day = end_day(d, loan.next)
@@ -878,8 +919,10 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 id="overpaid",
                 icon="arrow-down-to-line",
                 title=f"Overpaid · {day_label(overpaid[0], with_year=True)}",
-                note=f"shortened the term by {plural(loan.ahead, 'month')}; saves "
-                f"{money(loan.saved, d.ccy)} in interest",
+                note="all of it came off the loan"
+                if owing
+                else f"shortened the term by {plural(loan.ahead, 'month')}"
+                f"{f'; saves {money(loan.saved, d.ccy)} in interest' if rated else ''}",
                 fig=fig(overpaid[1], d.ccy),
             )
         )
@@ -899,19 +942,15 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
         DatedRow(
             id="first",
             icon="flag",
-            title=f"Borrowed · first EMI {day_label(first_day, with_year=True)}"
-            if inr
-            else f"First payment · {day_label(first_day, with_year=True)}",
-            note=f"at {rate_text(rate)} over {plural(years, 'year')}"
-            if inr
-            else f"{plural(years, 'year')} at {rate_text(rate)}",
+            title=f"Borrowed · first {'EMI' if inr else 'payment'} {day_label(first_day, with_year=True)}",
+            note=terms if inr or not rated else f"{plural(years, 'year')} {at_rate}".rstrip(),
             fig=fig(d.principal, d.ccy),
         )
     )
     fixed_note = (
-        f" Interest left counts {rate_text(rate)} after the fixed rate ends, since the lender{APOSTROPHE}s variable "
+        f" Interest left counts {rate_text(d.rate)} after the fixed rate ends, since the lender{APOSTROPHE}s variable "
         "rate is not known yet."
-        if fixed
+        if fixed and d.rate is not None
         else ""
     )
     stats_note: str | None
@@ -934,7 +973,12 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
     elif fixed:
         stats_note = (
             "The payment and the end date are worked out from the terms, so they are not edited themselves."
-            f"{fixed_note}"
+            f"{fixed_note if rated else UNRATED}"
+        )
+    elif not rated:
+        stats_note = (
+            f"The {'EMI' if inr else 'payment'} and the end date are worked out from the terms, so they are not edited "
+            f"themselves.{UNRATED}"
         )
     elif inr:
         stats_note = (
@@ -958,7 +1002,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             note_icon="square-function" if stats_note else None,
         ),
     ]
-    if inr:
+    if inr and rated:  # both are about its interest
         sections.append(by_year(d, loan, c.today))
         ifs = what_ifs(c, d, loan) if over is None else None
         if ifs is not None:
@@ -969,7 +1013,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             title="Events",
             aside=f"{made} EMIs paid" if inr else f"{plural(made, 'payment')} made",
             rows=tuple(events),
-            history=loan_history(d, loan, f"{rate_text(rate)} over {plural(years, 'year')}"),
+            history=loan_history(d, loan, terms),
         )
     )
     if inr:
@@ -1011,13 +1055,16 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
 def card_paid(d: Debt, s: Statement, paid: PaidSince) -> Stat:
     """What of a statement is paid: all of it where the card is clear or its dated payments came to it, with the day
     they did; else what they come to so far. A card with none has no day, and the day it was due is not one. A
-    statement of nothing asked for nothing."""
+    statement of nothing asked for nothing. Of a closed card nothing is still to be paid: only what is on record."""
     if s.balance <= 0:
         return Stat(id="paid", label="Paid", fig=fig(ZERO, d.ccy), note="nothing to pay")
     if d.balance <= 0 or paid.day is not None:
         note = "in full" if paid.day is None else f"in full, {day_label(paid.day)}"
         return Stat(id="paid", label="Paid", fig=fig(s.balance, d.ccy), note=note)
-    note = "so far" if paid.amount > 0 else "not yet"
+    if is_closed(d):
+        note = "on record" if paid.amount > 0 else "none on record"
+    else:
+        note = "so far" if paid.amount > 0 else "not yet"
     return Stat(id="paid", label="Paid", fig=fig(paid.amount, d.ccy), note=note)
 
 
@@ -1132,6 +1179,17 @@ def debt_holding(a: AssetFigures, record_id: str) -> Holding | None:
     )
 
 
+def details_of(c: SheetCtx, d: Debt) -> KeyDetailsSection:
+    """Its key details, and for an admin, on a loan with its terms and no rate, the rate to add: the sheet shows a rate
+    only where one is on record, so the pencil that corrects it is not there (`loan_sections`)."""
+    details = key_details(d.holding, c.admin)
+    if not c.admin or not d.is_loan or d.rate is not None or d.first_payment is None or d.principal is None:
+        return details
+    edit = rate_edit(d, "EMI" if d.ccy == "INR" else "payment")
+    row = KeyDetail(id="rate", label="Rate", value="Not on record", blank=True, edit=edit)
+    return details.model_copy(update={"rows": (*details.rows[:-1], row, details.rows[-1])})
+
+
 def value_word(d: Debt) -> str:
     """What the figure at the top is: a closed debt's is the last anyone recorded, and is not to pay."""
     if is_closed(d) and d.balance > 0:
@@ -1161,7 +1219,7 @@ def compose_debt(a: AssetFigures, reader: Reader, record_id: str, currency: Curr
         value_note=value_word(d),
         line=built.line,
         chips=built.chips,
-        sections=before_files(built.sections, key_details(holding, c.admin)),
+        sections=before_files(built.sections, details_of(c, d)),
         admin=c.admin,
         lock=None if c.admin else lock_line(a.figures),
         ask=f"Ask about {name}",

@@ -1368,6 +1368,25 @@
 	font: 600 var(--dr-nm) / var(--dr-nmh) var(--mp-font);
 	overflow-wrap: anywhere;
 }
+/* a line of them begins and ends with a word: the dot before the first is cut off */
+.dr-terms {
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: -12px;
+	clip-path: inset(0 0 0 12px);
+}
+.dr-terms > span {
+	position: relative;
+	min-width: 0;
+	padding-left: 12px;
+}
+.dr-terms > span::before {
+	content: '·';
+	position: absolute;
+	left: 0;
+	width: 12px;
+	text-align: center;
+}
 .dr-row .am {
 	text-align: right;
 	white-space: nowrap;

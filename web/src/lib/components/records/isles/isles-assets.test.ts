@@ -56,6 +56,21 @@ describe('MA-497: Assets as the turning islands', () => {
 		}
 	});
 
+	it('MA-503: each record on the card has its type’s picture, and its letters or small one where no type was sent', () => {
+		const typed: IslesPage = {
+			...page,
+			isles: {
+				...page.isles,
+				kinds: page.isles.kinds.map((k) => ({ ...k, things: k.things.map((t) => ({ ...t, what: 'etf' as const })) }))
+			}
+		};
+		const rows = (h: string) => count(h, `data-testid="${TestIDs.isleRecord}"`);
+		const h = draw({ kind: 'investments' }, typed);
+		expect(rows(h)).toBeGreaterThan(0);
+		expect(count(h, 'data-what="etf"')).toBe(rows(h));
+		expect(draw({ kind: 'investments' })).not.toContain('data-what=');
+	});
+
 	it('MA-497: every island is said on the card: its figure, how many, its records, and all of them a press away', () => {
 		for (const k of page.isles.kinds) {
 			const said = words(wide({ kind: k.id }));
@@ -64,6 +79,20 @@ describe('MA-497: Assets as the turning islands', () => {
 			if (k.things.length > 5) expect(said).toContain(`Show all ${k.count}`);
 			else expect(said).not.toContain('Show all 5');
 			expect(said).not.toMatch(BROKEN);
+		}
+	});
+
+	it('MA-502 R1-f706 QA-s4: there is a field to look in wherever there is a record, one included, and none with none', () => {
+		const few = (n: number): IslesPage => {
+			const kinds = page.isles.kinds.slice(0, 1).map((k) => ({ ...k, things: k.things.slice(0, n) }));
+			return { ...page, isles: { ...page.isles, kinds } };
+		};
+		for (const [drawn, id] of [
+			[draw, TestIDs.findOpen],
+			[wide, TestIDs.findInput]
+		] as const) {
+			expect([page, few(2), few(1)].map((p) => count(drawn({}, p), `data-testid="${id}"`))).toEqual([1, 1, 1]);
+			expect(count(drawn({}, few(0)), `data-testid="${id}"`)).toBe(0);
 		}
 	});
 

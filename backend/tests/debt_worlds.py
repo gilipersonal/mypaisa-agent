@@ -311,6 +311,75 @@ CARDS: Mapping[str, Owed] = {
     "no_statement": card("New card", 0),
     "owed_no_statement": card("Shop card", 210),
 }
+
+
+def read_on_days(name: str, left: Number, *reads: tuple[str, Number], **attrs: object) -> Owed:
+    """A loan with no terms, its balance read on each of `reads` before today's `left`."""
+    events = tuple(balance(day, str(n)) for day, n in reads)
+    return replace(owing(name, left, **attrs), since=reads[0][0], events=events)  # type: ignore[arg-type]
+
+
+NO_BALANCE = ("2026-12-10", 0, 0, "2027-01-04")  # a statement that asked for nothing
+LAST_BILL = ("2026-11-26", 75, 25, "2026-12-21")  # one whose due day has gone
+TODAYS_BILL = ("2026-12-24", 300, 25, "2027-01-18")
+# The debts a page says too much of most easily (MA-505): closed with money still on record, a payment or a rate that
+# settles nothing, balances read and no terms, a statement for nothing, paid on no recorded day, or dated today.
+HARD: Mapping[str, Owed] = {
+    # closed with a balance: some of its payments made, most of them, and its last in the month it closed
+    "closed_with_balance": closed(
+        on_terms("Personal loan · Banyan", principal=5000, rate=6, pays=200, first="2026-02-10", made=5)
+    ),
+    "closed_mostly_paid": closed(
+        on_terms("Personal loan · Lotus", principal=5000, rate=6, pays=250, first="2025-12-10", made=12)
+    ),
+    "closed_same_month": closed(
+        on_terms("Personal loan · Fern", principal=3000, rate=6, pays=300, first="2026-07-10", made=6)
+    ),
+    # balances read of it and nothing else: closed with one left, paid off, and closed with none
+    "closed_readings": closed(
+        read_on_days("Old loan · Willow", 7400, ("2026-05-04", 9000), ("2026-09-07", 7400)),
+    ),
+    "paid_readings": read_on_days("Old loan · Harbour", 0, ("2026-05-04", 9000), ("2026-09-07", 7400)),
+    "closed_readings_nothing": closed(
+        read_on_days("Old loan · Reed", 0, ("2026-05-04", 9000), ("2026-09-07", 7400)),
+    ),
+    # one figure and nothing else, closed with it and with none of it left
+    "closed_alone": closed(owing("Family loan · Willow", 300)),
+    "nothing_alone": owing("Family loan · Reed", 0),
+    # a rate that says nothing of how it is paid
+    "rate_no_payment": owing("Personal loan · Willow", 5000, rate=6),
+    "rate_readings": read_on_days("Personal loan · Reed", 4100, ("2026-06-01", 5000), ("2026-10-01", 4300), rate=5),
+    # a payment under its interest, with a payoff planned and with none, and one with no rate to set it against
+    "under_interest": owing(
+        "Personal loan · Harbour", 12000, rate=6, payment=40, payment_day=8, planned_payoff="2027-06"
+    ),
+    "under_interest_open": owing("Personal loan · Reed", 12000, rate=6, payment=40, payment_day=8),
+    "no_rate_payoff": owing("Personal loan · Fern", 4000, payment=40, payment_day=8, planned_payoff="2027-06"),
+    # its terms on record but its rate: nothing of its interest is known, and "0%" is nobody's figure
+    "terms_no_rate": on_terms("Personal loan · Oak", principal=3600, rate=None, pays=100, first="2026-01-10", made=12),
+    # behind its first plan: three payments on record where seven have fallen due
+    "behind_plan": on_terms("Personal loan · Holly", principal=2400, rate=6, pays=200, first="2026-06-10", made=3),
+    # a statement for nothing, clear and with something spent since
+    "for_nothing": card("Willow card", 0, statement=NO_BALANCE),
+    "for_nothing_spent": card("Lotus card", 85, statement=NO_BALANCE),
+    # a closed card: with its statement's figure, part of it paid, all of it paid, and a figure with no statement
+    "closed_owing": closed(card("Banyan card", 75, statement=LAST_BILL)),
+    "closed_owing_part": closed(
+        card(
+            "Reed card",
+            75,
+            statement=("2026-11-26", 100, 25, "2026-12-21"),
+            events=(repaid("2026-12-15", 25),),
+        )
+    ),
+    "closed_clear": closed(card("Fern card", 0, statement=LAST_BILL)),
+    "closed_bare": closed(card("Oak card", 40)),
+    # a statement paid, and no day on record that it was
+    "no_day": card("Harbour card", 0, statement=("2026-11-26", 412, 25, "2026-12-21")),
+    # a statement dated today, and one that is paid already
+    "today": card("Holly card", 300, statement=TODAYS_BILL),
+    "today_clear": card("Ivy card", 0, statement=TODAYS_BILL),
+}
 PAYOFFS: Mapping[str, Owed] = {
     "being_built": owing(
         "Home loan · Banyan (Jaipur, pre-EMI)",
@@ -352,6 +421,11 @@ def cards() -> Accounts:
 
 
 @cache
+def hard() -> Accounts:
+    return owing_world(HARD)
+
+
+@cache
 def one() -> Accounts:
     """A household with one debt."""
     return owing_world({"only": owing("Car finance", 4200, "car_loan", payment=175, payment_day=9)})
@@ -370,4 +444,4 @@ def payoffs() -> Accounts:
     return owing_world(PAYOFFS)
 
 
-WORLDS = {"cases": cases, "cards": cards, "one": one, "many": many, "payoffs": payoffs}
+WORLDS = {"cases": cases, "cards": cards, "hard": hard, "one": one, "many": many, "payoffs": payoffs}

@@ -12,6 +12,48 @@ from mypaisa_agent.domain.overview import Fig
 KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
 GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
 
+# What a record is, as its picture says it (MA-503): the door draws that thing and no other. The web holds the same
+# words (`web/src/lib/wealth/what.ts`); `wealth/what.py` says which a record gets.
+AssetWhat = Literal[
+    "house",
+    "flat",
+    "villa",
+    "plot",
+    "building",
+    "savings_account",
+    "cash",
+    "fixed_deposit",
+    "fixed_saver",
+    "mis",
+    "kvp",
+    "ppf",
+    "life_policy",
+    "ulip",
+    "rent_deposit",
+    "share",
+    "mutual_fund",
+    "oeic",
+    "etf",
+    "commodity",
+    "investment_account",
+    "workplace_pension",
+    "sipp",
+    "nps",
+]
+DebtWhat = Literal[
+    "mortgage",
+    "home_loan",
+    "home_loan_building",
+    "car_loan",
+    "personal_loan",
+    "bnpl",
+    "credit_card",
+    "other_loan",
+]
+What = Literal[AssetWhat, DebtWhat]
+# A variation its picture takes: silver where a commodity is that and not gold, and for a loan the home it bought.
+Form = Literal["silver", "house", "flat", "villa", "plot", "building"]
+
 
 class Bit(DomainModel):
     """A piece of a sentence (MA-459): words or an amount, exactly one of them, so no amount sits in a string and

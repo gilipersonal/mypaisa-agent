@@ -1,13 +1,19 @@
 """A record's key details (MA-452, board Web v4 · Key details): the section just above Files on every asset's and every
-debt's sheet, its rows always present and always in one order, each "Not applicable" where the record has none. A
-pension's page lists its own instead, and only those it has (MA-471, `wealth/pension_sheet.py`).
+debt's sheet, the rows below always present and always in one order, each "Not applicable" where the record has none.
+A pension's page lists its own instead, and only those it has (MA-471, `wealth/pension_sheet.py`). A debt has one row
+more, for an admin alone, on a loan with its terms and no rate on record: Rate, just before Read from, with the pencil
+that adds it (`details_of`, `wealth/debt_sheet.py`).
 
 **The rows**, from the record's own fields (kinds' newest versions, `seed/kinds.json`):
 
 1. Account number: `account_number`, shown in full, set in fours for reading ("5566 7700 1234"); the record keeps it
    as it was given, and the edit's `current` is that. It is `private`, so a masked document blanks it
    (`services/masking.py`). It is not `account`, which names the wrapper a record is held in ("ISA").
-2. Held with: `held_with`. 3. Scheme or type: `scheme`. 4. In the names of: `holders`.
+2. Held with: `held_with`.
+3. Scheme or type: `scheme`. On a property that stands, Kind of home comes next, before the names (MA-503): the word its
+   picture is drawn by, House, Flat, Villa or Plot. Where its `form` says none, the line under it says what the word is
+   from, its name or its country.
+4. In the names of: `holders`.
 5. Opened: `opened`, else a property's `bought_on` ("the day it was bought").
 6. Matures or ends: an asset's `maturity_date`, a debt's `ends` (a day, or a month for a BNPL).
 7. Nominee: `nominee`, on an asset only (Arun: "Leave Nominee off debts").
@@ -26,6 +32,8 @@ from mypaisa_agent.domain.home import Holding
 from mypaisa_agent.domain.kinds import FieldType, Side
 from mypaisa_agent.domain.overview import RecordEdit
 from mypaisa_agent.wealth.rows import text_attr
+from mypaisa_agent.wealth.valuation import FORM
+from mypaisa_agent.wealth.what import PROPERTY, home_form
 from mypaisa_agent.wealth.words import MONTH_NAMES, day_label
 
 TITLE = "Key details"
@@ -40,6 +48,11 @@ ACCOUNT_NOTE = (
     "record changes."
 )
 DATE_NOTE = "Save writes a correction with its audit row. Anything worked out from the date follows it."
+FORM_NOTE = (
+    "One word: house, flat, villa or plot. Save writes a correction with its audit row. Nothing else on the record "
+    "changes."
+)
+FROM = {"record": None, "name": "from its name", "country": "from its country"}
 NOTHING_READ = "No document was read for these details."
 BOUGHT_NOTE = "the day it was bought"
 OPENS_NOTE = "opens the kept file"
@@ -120,6 +133,20 @@ def account_row(holding: Holding, admin: bool) -> KeyDetail:  # noqa: FBT001 - a
     )
 
 
+def form_row(holding: Holding, admin: bool) -> KeyDetail:  # noqa: FBT001 - a sheet's own flag
+    """What a home is, as its picture is drawn (MA-503), and what says so when its record does not. A property written
+    before its kind had the field says it too, with no pencil until its record is moved to the version that has."""
+    label = "Kind of home"
+    word, said_by = home_form(holding)
+    return KeyDetail(
+        id=FORM,
+        label=label,
+        value=word.capitalize(),
+        note=FROM[said_by],
+        edit=text_edit(holding, admin, FORM, label, FORM_NOTE),
+    )
+
+
 def opened_row(holding: Holding, admin: bool) -> KeyDetail:  # noqa: FBT001 - a sheet's own flag
     """The day the record opened; a property's, the day it was bought. A kind with neither field has no pencil."""
     label = "Opened"
@@ -185,6 +212,7 @@ def key_details(holding: Holding, admin: bool, files: Sequence[DocumentLink] = (
         account_row(holding, admin),
         text_row(holding, admin, "held_with", "Held with"),
         text_row(holding, admin, "scheme", "Scheme or type"),
+        *([form_row(holding, admin)] if holding.record.kind == PROPERTY else []),
         text_row(holding, admin, "holders", "In the names of"),
         opened_row(holding, admin),
         matures_row(holding, admin),

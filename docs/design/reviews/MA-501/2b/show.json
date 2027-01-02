@@ -1,0 +1,26 @@
+{
+  "name": "One place to look",
+  "line": "One search field that answers with the picture of the thing itself, and then takes you to it.",
+  "best": "The picture you find lifts off the answer, flies to its island and lands there with its card open.",
+  "gives": "Any asset or debt found by name, type, bank, person, country or year, with every type you hold in sight before you type a letter.",
+  "pages": {
+    "assets": {
+      "try": [
+        "Press the search field: every kind you own is there by its picture, with how many and how much.",
+        "Type fd: the safe comes up with all 17 fixed deposits beside it. Then press 2027 to see only those that end that year.",
+        "Type tcs and press Enter: the tower flies to its island and its card opens.",
+        "Press one of the small pictures, such as Life policies, then See them on the picture.",
+        "Press Hide amounts and search again: the list goes by name, so nothing tells which is the largest."
+      ]
+    },
+    "debts": {
+      "try": [
+        "Press the search field: the six kinds of debt are there by their pictures.",
+        "Type house: the mortgage and the home loans come up side by side, with each loan under them.",
+        "Type car, choose Car finance, then press Open its page. Come back and your word is still there.",
+        "Type 2030: every debt that ends that year, under its kind.",
+        "Type deposit: it says that deposits are on Assets and offers to take you there."
+      ]
+    }
+  }
+}

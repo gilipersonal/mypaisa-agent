@@ -167,6 +167,18 @@ def beside_faults(p: Pages) -> Faults:
     yield from said("ready to spend", p.page.total.stats[0].fig, stack[0])
 
 
+def paid_faults(p: Pages) -> Faults:
+    """MA-504: what is paid each month and the interest left are the ones at the head of Debts. Nothing owed has none,
+    and interest nobody knows of is left out where Debts writes 0."""
+    month, interest, _ = p.debts.summary.hero.parts
+    if p.page.outgoing is None:
+        yield from said("nothing owed, and each month", (Decimal(0), p.page.debt), (amount(month.fig), "none"))
+        return
+    yield from said("each month", p.page.outgoing.steps[0].fig, month.fig)
+    there = interest.fig if p.page.outgoing.interest is not None else amount(interest.fig)
+    yield from said("the interest left", p.page.outgoing.interest or Decimal(0), there)
+
+
 def splits_faults(p: Pages) -> Faults:
     """Every split adds up to the total beside it, and what is owned is split as Assets splits it."""
     summary, whole = p.assets.summary, p.page.picks[0]
@@ -265,6 +277,7 @@ def risen(p: Pages) -> Faults:
 
 def faults(p: Pages) -> list[str]:
     found = [*totals_faults(p), *beside_faults(p), *splits_faults(p), *records_faults(p), *page_faults(p), *risen(p)]
+    found += paid_faults(p)
     if p.view == HOUSEHOLD_VIEW:
         found += members_faults(p)
     return found
@@ -352,6 +365,20 @@ def test_ma488_each_members_own_view_is_their_line_in_every_list(currency: Curre
         assert [*line_faults(whole, alone), *theirs_faults(alone)] == []
 
 
+@pytest.mark.parametrize("currency", CURRENCY_ORDER)
+def test_ma504_the_check_sees_a_member_given_their_own_sum_and_not_their_part(currency: Currency) -> None:
+    """Each month is their part of the household's payments, to the unit: the check bites on a figure one unit out."""
+    a = v5_assets()
+    p = read(a, reader_for(a.figures, "akash"), "mashu", currency)
+    assert p.page.outgoing is not None
+    first, *rest = p.page.outgoing.steps
+    out = first.model_copy(update={"fig": first.fig.model_copy(update={"amount": first.fig.amount + 1})})
+    outgoing = p.page.outgoing.model_copy(update={"steps": (out, *rest)})
+    home = p.home.model_copy(update={"page": p.page.model_copy(update={"outgoing": outgoing})})
+    assert list(paid_faults(p)) == []
+    assert len(list(paid_faults(p._replace(home=home)))) == 1
+
+
 # ---------- a household whose sums round awkwardly ----------
 
 
@@ -403,7 +430,7 @@ def random_faults(seed: int) -> list[str]:
         whole = read(a, reader, HOUSEHOLD_VIEW, ccy)
         for view in (HOUSEHOLD_VIEW, *reader.tabs):
             p = whole if view == HOUSEHOLD_VIEW else read(a, reader, view, ccy)
-            found = [*totals_faults(p), *page_faults(p), *risen(p)]
+            found = [*totals_faults(p), *page_faults(p), *risen(p), *paid_faults(p)]
             if view != HOUSEHOLD_VIEW:
                 found += [*line_faults(whole, p), *theirs_faults(p)]
             if in_credit(a, view):  # no arc in the ring, and Home's bar holds what is owed at nothing

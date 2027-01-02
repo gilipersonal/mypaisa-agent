@@ -89,7 +89,7 @@ LATER: Final[Mapping[str, str]] = {
 ANSWERS: Final[Mapping[str, str]] = {"Gain": "gain", "Loss": "gain", "In 10 years": "now", "Of it, growth": "gain"}
 
 
-def _section[S: SheetSection](v: View, kind: type[S]) -> S | None:
+def section_of[S: SheetSection](v: View, kind: type[S]) -> S | None:
     return next((s for s in v.sheet.sections if isinstance(s, kind)), None)
 
 
@@ -167,10 +167,10 @@ def _read_balances(v: View, curve: CurveSection) -> Balances:
 def account(v: View) -> Made | None:
     """The curve's columns; the figures alone for one balance and a known total; None for one figure and nothing else,
     which is its slice."""
-    curve = _section(v, CurveSection)
+    curve = section_of(v, CurveSection)
     if curve is not None:
         return _curved(v, _read_balances(v, curve))
-    went_in = _section(v, WentInSection)
+    went_in = section_of(v, WentInSection)
     return None if went_in is None else _one_balance(v, went_in)
 
 
@@ -457,11 +457,11 @@ def _sums(a: Account) -> tuple[PicSum, ...]:
 
 def pension(v: View) -> Made | None:
     """The graph's columns; the words alone for a pension with one value, or one that pays an income."""
-    if (grew := _section(v, GrewSection)) is not None:
+    if (grew := section_of(v, GrewSection)) is not None:
         return _grown(v, grew)
-    if (one := _section(v, OneValueSection)) is not None:
+    if (one := section_of(v, OneValueSection)) is not None:
         return Made(_one_value(v, one))
-    income = _section(v, IncomeSection)
+    income = section_of(v, IncomeSection)
     return None if income is None else Made(_income(v, income))
 
 
@@ -470,7 +470,7 @@ def _grown(v: View, s: GrewSection) -> Made:
     wide = next(r for r in ranges if r.id == s.start)
     reads = tuple(read for r in ranges for read in _value_reads(r))
     years = _years(wide)
-    later = _later(v)
+    later = later_of(v)
     picture = Picture(
         today=v.r.today,
         rest=ended_first(v, _stretch_said(wide)),
@@ -559,7 +559,9 @@ def _foot_notes(s: GrewSection, wide: GrewRange) -> tuple[PicNote, ...]:
     if not left:
         return ()
     head = left[0].model_copy(update={"text": (left[0].text or "").lstrip()})
-    return (PicNote(label="About the graph", title=s.title, text=tuple(x for x in (head, *left[1:]) if x.text != "")),)
+    return (
+        PicNote(label="About these figures", title=s.title, text=tuple(x for x in (head, *left[1:]) if x.text != "")),
+    )
 
 
 def _stretch_said(r: GrewRange) -> tuple[Bit, ...]:
@@ -682,7 +684,7 @@ def _growth_say(v: View) -> tuple[PicSay, ...]:
     return (PicSay(key="growth", text=said(f"{held[0]}: {held[1]}.")),)
 
 
-def _later(v: View) -> KeyDetail | None:
+def later_of(v: View) -> KeyDetail | None:
     """What the pension may pay later, or come to, by the first of its details that says so."""
     rows = {r.id: r for s in v.sheet.sections if isinstance(s, KeyDetailsSection) for r in s.rows if r.fig is not None}
     return next((rows[i] for i in LATER if i in rows), None)
@@ -721,7 +723,7 @@ def _pension_heights(wide: GrewRange, w: WhatIf) -> list[tuple[Decimal, ...]] | 
 
 def _one_value(v: View, s: OneValueSection) -> Picture:
     """Its one value, and what would draw a line."""
-    later, fig, on = _later(v), v.sheet.value, v.sheet.value_note or ""
+    later, fig, on = later_of(v), v.sheet.value, v.sheet.value_note or ""
     one = f"the one value so far, {s.text}" if ended(v) is None else "the one value on record"
     return Picture(
         today=v.r.today,
@@ -734,7 +736,7 @@ def _one_value(v: View, s: OneValueSection) -> Picture:
             PicFact(id="now", label="Now", fig=fig, sub=said(on), lights=("now",), drawn=True),
             *(() if later is None else (_later_fact(later),)),
         ),
-        asks=() if s.ask is None else (GapAsk(title="Send a picture of its graph", note=s.note, ask=s.ask),),
+        asks=() if s.ask is None else (GapAsk(title="Send a picture of its past values", note=s.note, ask=s.ask),),
     )
 
 
@@ -760,5 +762,5 @@ def _income(v: View, s: IncomeSection) -> Picture:
                 source=v.s.sources.of_field("income_year"),
             ),
         ),
-        notes=(PicNote(label="Why there is no graph", title=s.title, text=said(s.note)),),
+        notes=(PicNote(label="Why it is not in what we own", title=s.title, text=said(s.note)),),
     )

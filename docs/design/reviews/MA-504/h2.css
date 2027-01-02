@@ -1,0 +1,28 @@
+/* MA-504, h2: what the page's parts are made of. Colours are the app's tokens; a field's own colour is --f and what is written on it --on. */
+#rec { container: rec / inline-size; color: var(--mp-ink); font: 400 15px/20px var(--mp-font); font-variant-numeric: tabular-nums; }
+:where(#rec, .sht) :is(p, h2, h3, dl, dd) { margin: 0; padding: 0; }
+:where(#rec, .sht) button { font-family: inherit; color: inherit; }
+:where(#rec, .sht) b { font-weight: 600; }
+#rec :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 10px; }
+.k-c1 { --k: var(--day-1); } .k-c2 { --k: var(--day-2); } .k-c3 { --k: var(--day-3); } .k-c4 { --k: var(--day-4); } .k-c5 { --k: var(--day-5); }
+.i-f, .k-f { --f: var(--k); --on: var(--mp-hero-ink); } .i-f { background-color: var(--f); color: var(--on); }
+/* by night a field is a deeper mix of its own colour, so that what is written on it stays white */
+.t-dark .i-f, .t-dark .k-f { --f: color-mix(in oklab, var(--k) 88%, var(--mp-bg)); }
+.i-navy { --f: var(--mp-hero); --on: var(--mp-hero-ink); background-color: var(--f); color: var(--on); }
+.u-ic { flex: none; display: block; } .u-ic.s { width: 16px; height: 16px; }
+.u-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font: 700 17px/22px var(--mp-font-round); color: inherit; text-decoration: none; white-space: nowrap; }
+.u-link:hover { text-decoration: underline; text-underline-offset: 3px; } .u-link .u-ic { transition: transform 220ms var(--mp-ease); } .u-link:hover .u-ic { transform: translateX(3px); }
+.u-more { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background-color: color-mix(in srgb, currentColor 12%, transparent); color: inherit; font: 600 15px/20px var(--mp-font); cursor: pointer; transition: transform 160ms var(--mp-ease), background-color 160ms; }
+.u-more:hover { background-color: color-mix(in srgb, currentColor 19%, transparent); } .u-more:active { transform: scale(0.97); }
+.u-tip { position: fixed; z-index: 90; box-sizing: border-box; max-width: 270px; margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--mp-ink); color: var(--mp-bg); font: 600 14px/19px var(--mp-font); text-wrap: pretty; }
+/* a record's row, in a sheet */
+.r-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; width: 100%; min-height: 58px; padding: 7px 0; box-sizing: border-box; border: 0; background: transparent; text-align: left; font: 400 16px/21px var(--mp-font); color: inherit; text-decoration: none; }
+.r-row + .r-row { border-top: 1px solid var(--mp-line); } .r-row .nm { font-weight: 600; min-width: 0; overflow-wrap: anywhere; } .r-row .am { text-align: right; font: 800 18px/23px var(--mp-font-round); white-space: nowrap; }
+.r-row :is(.no, .al) { font-size: 14px; line-height: 19px; color: var(--mp-ink-2); min-width: 0; } .r-row .al { text-align: right; white-space: nowrap; } a.r-row:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.r-row.has { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; } .r-row.has .pic { grid-row: 1 / span 2; align-self: center; } .r-row.has .ln { grid-column: 2 / -1; }
+.r-row .ln { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--mp-surface-2); overflow: hidden; margin-top: 4px; } .r-row .ln i { display: block; height: 100%; border-radius: 3px; background: var(--mp-ink); transform-origin: 0 0; }
+.u-body { display: flex; flex-direction: column; } .u-body > * { flex: none; } .u-body p { margin: 0; } .u-h { margin: 18px 0 2px; font: 700 17px/22px var(--mp-font-round); } .u-h:first-child { margin-top: 0; } .u-note { padding-top: 14px; font-size: 15px; line-height: 21px; color: var(--mp-ink-2); text-wrap: pretty; }
+.sht.sht-up.sht-up[data-tone='stone'] { --sht-field: var(--mp-hero); --sht-on: var(--mp-hero-ink); } .t-dark .sht.sht-up.sht-up[data-tone='stone'] { --sht-field: var(--mp-hero-2); }
+#rec .lit { --lit-fs: 14px; --lit-h: 22px; --lit-px: 6px; --lit-r: 7px; } #rec .lit { background-color: var(--lit-fill); } #rec .lit::before { display: none; } #rec .lit > * { animation: none; }
+.i-navy .lit { --lit-fill: var(--mp-hero-lit-up); --lit-on: var(--mp-hero-lit-up-on); }
+.u-calm #rec *, .u-calm .k-over { transition: none !important; }

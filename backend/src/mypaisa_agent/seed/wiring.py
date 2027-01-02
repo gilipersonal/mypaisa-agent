@@ -68,7 +68,8 @@ S3_DEV_DOWN = "AWS's S3 is not answering, or refuses: check the network and the 
 
 
 class Where(Protocol):
-    """Where a run writes: a seed's `SeedTarget` or a claim's `ClaimTarget`, resolved by their guards."""
+    """Where a run writes: a seed's `SeedTarget`, a claim's `ClaimTarget` or an upgrade's `UpgradeTarget`, resolved by
+    their guards."""
 
     @property
     def target(self) -> Target: ...

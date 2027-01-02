@@ -20,12 +20,13 @@ from mypaisa_agent.api.schemas.debt_drawn import debt_drawn_out, debts_drawn_out
 from mypaisa_agent.api.schemas.debts import debt_sheet_out, debts_page_out
 from mypaisa_agent.api.schemas.wealth import Wire
 from mypaisa_agent.domain.assets import AssetFigures
+from mypaisa_agent.domain.debt_drawn import CardDraw
 from mypaisa_agent.domain.debt_sheet import DebtSheet
 from mypaisa_agent.domain.debts import DebtsPage
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Reader
 from mypaisa_agent.services.masking import mask_document
 from mypaisa_agent.wealth.debts_page import compose_debt_page, compose_debts_page
-from tests.debt_worlds import WORLDS
+from tests.debt_worlds import HARD, WORLDS
 from tests.golden.jsondiff import Json, differences
 from tests.golden.seeded import app_for, asking, seeded
 from tests.golden.test_home_page_golden import WRITE, text_of
@@ -48,8 +49,9 @@ DEBTS = (
     "bnpl_1",
     "card",
 )
-# The households drawn whole: every page of the first two, and the page alone of the others.
-WHOLE = ("cases", "cards")
+# The households drawn whole: every page of these, and the page alone of the others. `hard` is what the web's tests of a
+# debt's words are held to (`web/src/lib/components/debts/loan/hard.ts`, MA-505).
+WHOLE = ("cases", "cards", "hard")
 
 
 def held_to(name: str, doc: Json) -> None:
@@ -134,6 +136,54 @@ def test_ma496_a_debt_is_drawn_the_same_whatever_currency_the_page_is_in() -> No
         held = composed()[f"debt.akash.{record_id}.GBP"]
         assert isinstance(held, DebtSheet)
         assert in_rupees.drawn == held.drawn
+
+
+# Each hard debt as its name says it is: how it is drawn, what is left, whether it is closed, how many payments its
+# months hold as made and how many balances were read of it; a card, the day of its statement.
+HARD_IS: dict[str, tuple[str, int, bool, int | str | None, int]] = {
+    "closed_with_balance": ("clear", 4116, True, 5, 0),
+    "closed_mostly_paid": ("clear", 2225, True, 12, 0),
+    "closed_same_month": ("clear", 1268, True, 6, 0),
+    "closed_readings": ("clear", 7400, True, 0, 3),
+    "paid_readings": ("clear", 0, False, 0, 3),
+    "closed_readings_nothing": ("clear", 0, True, 0, 3),
+    "closed_alone": ("clear", 300, True, 0, 0),
+    "nothing_alone": ("clear", 0, False, 0, 0),
+    "rate_no_payment": ("open", 5000, False, 0, 0),
+    "rate_readings": ("open", 4100, False, 0, 3),
+    "under_interest": ("level", 12000, False, 0, 0),
+    "under_interest_open": ("open", 12000, False, 0, 0),
+    "no_rate_payoff": ("repays", 4000, False, 0, 0),
+    "terms_no_rate": ("repays", 2400, False, 0, 2),
+    "behind_plan": ("repays", 1833, False, 3, 0),
+    "for_nothing": ("card", 0, False, "2026-12-10", 0),
+    "for_nothing_spent": ("card", 85, False, "2026-12-10", 0),
+    "closed_owing": ("card", 75, True, "2026-11-26", 0),
+    "closed_owing_part": ("card", 75, True, "2026-11-26", 0),
+    "closed_clear": ("card", 0, True, "2026-11-26", 0),
+    "closed_bare": ("card", 40, True, None, 0),
+    "no_day": ("card", 0, False, "2026-11-26", 0),
+    "today": ("card", 300, False, "2026-12-24", 0),
+    "today_clear": ("card", 0, False, "2026-12-24", 0),
+}
+
+
+def test_ma505_the_hard_debts_the_web_is_tested_on_are_the_servers_own_and_what_their_names_say() -> None:
+    """The web read these from a file of its own, made once by hand from the server's answers, and one had gone stale.
+    They are goldens now, so the words of a page are tested on what the api sends today."""
+    assert HARD_IS.keys() == HARD.keys()
+    found: dict[str, tuple[str, int, bool, int | str | None, int]] = {}
+    for record_id in HARD:
+        sheet = composed()[f"world.hard.{record_id}"]
+        assert isinstance(sheet, DebtSheet)
+        assert sheet.drawn is not None
+        draw, left = sheet.drawn.draw, int(sheet.value.amount)
+        shut = any(c.text.startswith("Closed ") for c in sheet.chips)
+        if isinstance(draw, CardDraw):
+            found[record_id] = ("card", left, shut, draw.statement.day if draw.statement else None, 0)
+        else:
+            found[record_id] = (draw.way, left, shut, sum(y.made for y in draw.years), len(draw.reads))
+    assert found == HARD_IS
 
 
 def test_ma496_the_set_is_whole() -> None:

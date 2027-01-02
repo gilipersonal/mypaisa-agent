@@ -1,29 +1,20 @@
+// MA-471, MA-459, MA-489, MA-501: the graph of a pension and of an investment account: one drawing moved from range to range,
+// the columns at its end, its reading point, and what it gives away with amounts hidden. The records are made up.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { components } from '#lib/api-types.d.ts';
+import { sheetSeam } from '#lib/api/wealth-api.ts';
 import type { GraphCol } from '#lib/wealth/picture.ts';
 import Cases from './graph-cases.svelte';
 import { bareFig, endsOf, inOneRow, keysOf, longFigs, readOf, signOf, toneOf } from './graph-columns.ts';
-import {
-	aheadOf,
-	backOf,
-	curveMove,
-	gone,
-	grewMove,
-	matrixOf,
-	movedTo,
-	pinned,
-	STILL,
-	todayAt,
-	upBy,
-	veiled
-} from './graph-move.ts';
+import { backOf, curveMove, gone, grewMove, matrixOf, movedTo, pinned, STILL, veiled } from './graph-move.ts';
 import { travel } from './graph-travel.ts';
-import { dayShort, linesOn, onTheYear, runDays, runTitle, swatchOf, valuesOf, widestOf } from './graph-rows.ts';
+import { swatchOf, valuesOf, widestOf } from './graph-rows.ts';
 import { account, pension, type HeldSheet } from './graph-samples.ts';
 
-const draw = (sheet: HeldSheet, more: { lit?: string; tried?: number; masked?: boolean } = {}): string =>
+const draw = (sheet: HeldSheet, more: { near?: string; masked?: boolean } = {}): string =>
 	render(Cases, { props: { sheet, ...more } }).body;
 const words = (html: string): string => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 /** What is seen, and what a screen reader hears. */
@@ -73,7 +64,6 @@ describe('MA-489 1a: one drawing, moved from range to range', () => {
 			const up = movedTo(move, { x: 0, y }).y;
 			// down a box 1000 tall, as an svg counts
 			expect((sy ?? 0) * 1000 * (1 - y) + (dy ?? 0)).toBeCloseTo(1000 * (1 - up), 6);
-			expect(upBy(move)(y)).toBeCloseTo(up, 9);
 		}
 		expect(dx).toBe(250);
 		expect(movedTo(move, { x: 0, y: 0.75 }).y).toBe(1);
@@ -97,14 +87,6 @@ describe('MA-489 1a: one drawing, moved from range to range', () => {
 		const high = [0.5, 0.7, 0.9].map((y, i) => ({ x: i / 2, y }));
 		const seen = (all: typeof low) => all.map((p) => movedTo(veiled(STILL, all), p).y.toFixed(6));
 		expect(seen(low)).toEqual(seen(high));
-	});
-
-	it('goes on from today to ten years on', () => {
-		expect(todayAt(valuesOf(grew))).toBeCloseTo(730 / (730 + 3652.5), 6);
-		const way = aheadOf({ x: 0.2, y: 0.5 }, 0.9);
-		expect(way[0]).toEqual({ x: 0.2, y: 0.5 });
-		expect(way.at(-1)?.x).toBeCloseTo(1, 9);
-		expect(way.at(-1)?.y).toBeCloseTo(0.9, 9);
 	});
 });
 
@@ -216,62 +198,41 @@ describe('MA-489 1a: the columns at a graph’s end', () => {
 	});
 });
 
-describe('MA-489 1a: the few rows round a graph', () => {
-	it('say a run, its days and a day in fewer words', () => {
-		expect(runTitle([{ text: ' a month, 18 times' }])).toEqual([{ text: ' × 18 months' }]);
-		expect(runDays('Tue 1 Jul 2025 to Tue 1 Dec 2026')).toBe('Jul 2025 to Dec 2026');
-		expect(runDays('Tue 17 Jun 2025')).toBe('17 Jun 2025');
-		expect(dayShort('Mon 21 Dec 2026')).toBe('21 Dec');
-		expect(dayShort('Tue 1 Jul 2025 to Tue 1 Dec 2026')).toBe('Jul 2025 to Dec 2026');
-		expect(swatchOf({ name: 'Cash in the account' }, 0)).toBe('shc');
-	});
-
-	it('know the widest range, and the days a year ends on', () => {
+describe('MA-489 1a: what a graph is drawn from', () => {
+	it('know the widest range and its values, and the mark of each part inside', () => {
 		expect(widestOf(grew)?.id).toBe('3y');
-		expect(widestOf({ ...grew, ranges: [] })).toBeUndefined();
-		const all = valuesOf(grew);
-		expect(all.filter((p) => onTheYear(p, all.at(-1))).map((p) => p.day.slice(0, 4))).toEqual(['2024', '2025', '2026']);
-	});
-
-	it('drop a scale’s line that would touch the one under it or leave the plot', () => {
-		const ys = [0, 0.1, 0.5, 1].map((at) => ({ label: String(at), at }));
-		expect(linesOn(ys, upBy({ sy: 1, dy: 0 })).map((y) => y.label)).toEqual(['0', '0.5', '1']);
-		expect(linesOn(ys, upBy({ sy: 2, dy: 0 })).map((y) => y.label)).toEqual(['0', '0.1', '0.5']);
+		expect(widestOf({ ranges: [] })).toBeUndefined();
+		expect([valuesOf(grew).length, valuesOf({ ranges: [] })]).toEqual([4, []]);
+		expect([swatchOf({ name: 'Cash in the account' }, 0), swatchOf({ name: 'Fund 6' }, 5)]).toEqual(['shc', 'sh1']);
 	});
 });
 
-describe('MA-489 1a: an account’s graph drawn', () => {
-	it('names each part of an account whole, on as many lines as it takes', () => {
-		const css = readFileSync(fileURLToPath(new URL('../../../styles/picture.css', import.meta.url)), 'utf8');
-		const rule = /\n\.gx-r > \.nm \{([^}]*)\}/.exec(css)?.[1] ?? '';
-		// every other place in a row ends in an ellipsis
-		expect(rule).toContain('white-space: normal');
-		expect(rule).toContain('overflow: visible');
-		expect(draw(account())).toMatch(/class="gx-r r4">(?:(?!<\/span>).)*<span class="nm">/s);
-	});
-
-	it('has a dot a balance, a column a figure, and its three tiles', () => {
-		const text = words(draw(account()));
-		for (const said of [
-			'£10,000',
-			'−£1,000',
-			'▲ £1,000',
-			'Put in',
-			'Withdrawn',
-			'Rose',
-			'Inside this account · 2 parts'
-		])
+describe('MA-501 R1-b1: an account’s graph, as it was picked', () => {
+	it('MA-501 R1-b1: an account has a dot a balance, a column a figure, its ranges and its reading point', () => {
+		const html = draw(account());
+		const text = words(html);
+		for (const said of ['£10,000', '−£1,000', '▲ £1,000', 'Put in', 'Withdrawn', 'Rose', 'Now', '6M', 'All of it.'])
 			expect(text).toContain(said);
-		expect(text).toContain('£500 × 18 months');
-		expect(text).toContain('Jul 2025 to Dec 2026');
-		expect(text).toContain('All 2');
-		expect(text).toContain('All 3');
+		expect(count(html, 'class="gk-dot')).toBe(3);
+		expect(html).toMatch(/role="slider"[^>]*tabindex="0"[^>]*aria-label="Read a recorded balance"/);
+		expect(html).toContain('aria-valuetext="Tue 30 Jun 2026');
 	});
 
-	it('follows the point being read', () => {
-		const html = draw(account(), { lit: 'at:2025-12-31' });
+	it('follows the point being read, and a figure of the band lights its part here', () => {
+		const html = draw(account(), { near: 'at:2025-12-31' });
 		expect(html).toContain('aria-valuenow="2"');
 		expect(words(html)).toContain('▼ £400');
+		expect(draw(account(), { near: 'in' })).toMatch(/class="gc in[^"]* on"/);
+		// it was not pressed here
+		expect(draw(account(), { near: 'in' })).not.toContain('aria-pressed="true" data-key');
+	});
+
+	it('MA-501 R2-f303: the money put in lights here by the name its label has on the page', () => {
+		const html = draw(account(), { near: 'put' });
+		expect(html).toMatch(/class="gc in[^"]* on"/);
+		expect(html).toMatch(/<path class="in[^"]* is-lit"/);
+		const plain = draw(account());
+		expect(plain).not.toMatch(/class="gc in[^"]* on"|<path class="in[^"]* is-lit"/);
 	});
 
 	it('strikes a range that cannot be drawn and says why', () => {
@@ -280,63 +241,70 @@ describe('MA-489 1a: an account’s graph drawn', () => {
 		expect(count(html, 'aria-disabled="true"')).toBe(1);
 	});
 
-	it('opens a long list of what is inside, and no list for a short one', () => {
-		expect(words(draw(account(8)))).toContain('All 8');
-		expect(words(draw(account(5)))).not.toContain('All 5');
+	it('opens on the range the api says', () => {
+		const sheet = account();
+		const html = draw({
+			...sheet,
+			sections: sheet.sections.map((s) => (s.kind === 'curve' ? { ...s, start: '6m' } : s))
+		});
+		expect(words(html)).toContain('Six months.');
+		expect(html).toContain('aria-valuemax="2"');
 	});
 
-	it('stands a balance tried at its own height, and leaves the record’s past where it is', () => {
-		const text = words(draw(account(), { tried: 0 }));
-		expect(text).toContain('▼ £3,000');
-		expect(text).toContain('Fell 10.0%');
-		expect(draw(account(), { tried: 2 })).toContain('height: 100%');
-	});
-});
-
-describe('MA-489 1a: a pension’s graph drawn', () => {
-	it('says what was there, what it is more by and what is there, with its four tiles', () => {
-		const text = words(draw(pension()));
-		for (const said of [
-			'£2,000',
-			'+£6,000',
-			'£8,000',
-			'Newest values',
-			'Each year to 23 Dec',
-			'Yearly growth',
-			'May pay later'
-		])
-			expect(text).toContain(said);
-		expect(text).toContain('−£4,000');
-		expect(text.indexOf('2026 ')).toBeLessThan(text.indexOf('−£4,000'));
-	});
-
-	it('goes on to ten years while a rate is tried', () => {
-		const html = draw(pension(), { tried: 1 });
-		expect(words(html)).toContain('In 10 years');
-		expect(words(html)).toContain('£12,000');
-		expect(html).toContain('gk-ahead');
-	});
-
-	it('leaves out a tile with nothing on record', () => {
-		const sheet = pension();
-		sheet.picture.facts = [];
-		sheet.picture.draw = { kind: 'graph', of: 'pension', reads: sheet.picture.draw.reads };
-		const text = words(draw(sheet));
-		expect(text).not.toMatch(/Yearly growth|May pay later|Each year/);
-		expect(text).toContain('Newest values');
+	it('splits what is there now by what is inside it, where every part is known', () => {
+		expect(count(draw(account(3)), 'class="sh ')).toBe(3);
+		const sheet = account(3);
+		const some = sheet.sections.map((s) =>
+			s.kind === 'inside' ? { ...s, rows: s.rows.map(({ share: _, ...r }, i) => (i ? { ...r, share: 0.3 } : r)) } : s
+		);
+		expect(count(draw({ ...sheet, sections: some }), 'class="sh ')).toBe(0);
 	});
 });
 
-describe('MA-489 1a: a graph with amounts hidden', () => {
+describe('MA-501 R1-b1: a pension’s graph, as it was picked', () => {
+	it('MA-501 R1-b1: a pension says what was there, what it is more by and what is there, by range', () => {
+		const html = draw(pension());
+		for (const said of ['£2,000', '+£6,000', '£8,000', '4 values on record', '3M', '1Y', '3Y'])
+			expect(words(html)).toContain(said);
+		expect(html).toMatch(/role="slider"[^>]*tabindex="0"[^>]*aria-label="Read a value"/);
+		expect(html).toContain('3M: no value on record near then');
+		expect(draw(pension(), { near: 'values' })).toMatch(/class="gk-dot tiny[^"]* is-lit"/);
+	});
+
+	it('MA-501 R2-f303: what was there and what was paid in light their columns, by the names of their labels', () => {
+		const file = new URL('../../../../../../backend/tests/golden/pensions/grew.json', import.meta.url);
+		const wire = JSON.parse(readFileSync(fileURLToPath(file), 'utf8')) as components['schemas']['RecordSheet'];
+		const sheet = sheetSeam(wire) as HeldSheet;
+		const lit = (near?: string) =>
+			[...draw(sheet, near ? { near } : {}).matchAll(/class="gc (\w+)[^"]* on"/g)].map(([, key]) => key);
+		expect([lit('paid'), lit('base'), lit('later'), lit()]).toEqual([['in'], ['then'], [], []]);
+	});
+
+	it('is nothing where the record has no section to draw it from', () => {
+		expect(words(draw({ ...pension(), sections: [] })).trim()).toBe('');
+		expect(words(draw({ ...account(), sections: [] })).trim()).toBe('');
+	});
+
+	it('nothing moves in it under Reduce Motion, and its arrival is for the rest', () => {
+		const css = readFileSync(fileURLToPath(new URL('../../../styles/pic-graph.css', import.meta.url)), 'utf8');
+		const [still = '', moving = ''] = ['reduce', 'no-preference'].map(
+			(how) => css.split(`@media (prefers-reduced-motion: ${how})`)[1]?.split('\n}\n')[0] ?? ''
+		);
+		expect(still).toMatch(/\.gk \* \{\s*transition: none !important/);
+		const plays = css.match(/\banimation: /g) ?? [];
+		expect(moving.match(/\banimation: /g)).toHaveLength(plays.length);
+	});
+});
+
+describe('MA-501 R1-b1: a graph with amounts hidden', () => {
 	it.each([
 		['an account', account(), /10,?000|1,?000|7,?600|9,?000|50%|£5k/],
 		['a pension', pension(), /8,?000|6,?000|2,?000|4,?000|5,?200|£5k/]
 	])('%s says no amount or share, and draws no column', (_, sheet, amounts) => {
-		for (const more of [{}, { lit: 'at:2025-12-31' }, { lit: 'gain' }]) {
+		for (const more of [{}, { near: 'at:2025-12-31' }, { near: 'gain' }]) {
 			const html = draw(sheet, { masked: true, ...more });
 			expect(told(html)).not.toMatch(amounts);
 			expect(html).not.toContain('gk-cols');
-			expect(count(html, 'class="gt"')).toBe(0);
 			expect(told(html)).toMatch(/hidden/);
 		}
 	});

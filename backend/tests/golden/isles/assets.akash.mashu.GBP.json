@@ -1,5 +1,6 @@
 {
 	"isles": {
+		"today": "2026-12-02",
 		"kinds": [
 			{
 				"id": "property",
@@ -27,6 +28,11 @@
 					{"id": "IN", "label": "India", "fig": {"amount": "85806", "currency": "GBP"}, "share": 0.2925, "count": 3}
 				],
 				"soon": [{"id": "illiquid", "label": "Illiquid", "fig": {"amount": "293306", "currency": "GBP"}, "share": 1.0, "count": 4}],
+				"types": [
+					{"what": "house", "count": 1, "fig": {"amount": "207500", "currency": "GBP"}},
+					{"what": "flat", "count": 2, "fig": {"amount": "75480", "currency": "GBP"}},
+					{"what": "building", "count": 1, "fig": {"amount": "10326", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/property",
 				"things": [
 					{
@@ -54,7 +60,8 @@
 							]
 						},
 						"who": ["akash", "mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "house"
 					},
 					{
 						"id": "pune",
@@ -82,7 +89,8 @@
 							]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "flat"
 					},
 					{
 						"id": "property_1",
@@ -95,7 +103,8 @@
 						"part": 0.1232,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash", "mashu", "mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "flat"
 					},
 					{
 						"id": "property_under_construction_1",
@@ -107,9 +116,12 @@
 						"note": "Being built · handover 2029",
 						"part": 0.0498,
 						"built": false,
+						"drawn": 0.3238,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash", "mashu", "mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "building",
+						"handover": "2029"
 					}
 				]
 			},
@@ -130,6 +142,11 @@
 					{"id": "IN", "label": "India", "fig": {"amount": "4381", "currency": "GBP"}, "share": 0.084, "count": 1}
 				],
 				"soon": [{"id": "locked_in", "label": "Locked in", "fig": {"amount": "52166", "currency": "GBP"}, "share": 1.0, "count": 3}],
+				"types": [
+					{"what": "sipp", "count": 1, "fig": {"amount": "31250", "currency": "GBP"}},
+					{"what": "workplace_pension", "count": 1, "fig": {"amount": "16535", "currency": "GBP"}},
+					{"what": "nps", "count": 1, "fig": {"amount": "4381", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/pensions",
 				"things": [
 					{
@@ -143,7 +160,9 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until 57", "says": "Opens at 57."},
 						"who": ["mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "sipp",
+						"held": "Vanguard"
 					},
 					{
 						"id": "workplace_pension_2",
@@ -156,7 +175,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until 57", "says": "Opens at 57."},
 						"who": ["mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "workplace_pension"
 					},
 					{
 						"id": "nps_1",
@@ -170,7 +190,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until 60", "says": "Opens at 60."},
 						"who": ["mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "nps"
 					}
 				]
 			},
@@ -208,6 +229,11 @@
 					{"id": "IN", "label": "India", "fig": {"amount": "16286", "currency": "GBP"}, "share": 0.9695, "count": 8}
 				],
 				"soon": [{"id": "marketable", "label": "Marketable", "fig": {"amount": "16798", "currency": "GBP"}, "share": 1.0, "count": 9}],
+				"types": [
+					{"what": "mutual_fund", "count": 2, "fig": {"amount": "8611", "currency": "GBP"}},
+					{"what": "share", "count": 6, "fig": {"amount": "7675", "currency": "GBP"}},
+					{"what": "etf", "count": 1, "fig": {"amount": "512", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/investments",
 				"things": [
 					{
@@ -231,7 +257,8 @@
 							"note": [{"fig": {"amount": "101995", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "460000", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "mutual_fund"
 					},
 					{
 						"id": "mutual_fund_2",
@@ -244,7 +271,8 @@
 						"part": 0.6883,
 						"tags": {"nature": "movable", "liquidity": "marketable"},
 						"who": ["mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "mutual_fund"
 					},
 					{
 						"id": "share_17",
@@ -267,7 +295,8 @@
 							"note": [{"fig": {"amount": "9824", "currency": "INR"}}, {"text": " less than the "}, {"fig": {"amount": "211796", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "share"
 					},
 					{
 						"id": "share_7",
@@ -290,7 +319,8 @@
 							"note": [{"fig": {"amount": "106569", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "91556", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "share"
 					},
 					{
 						"id": "share_11",
@@ -313,7 +343,8 @@
 							"note": [{"fig": {"amount": "111029", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "68810", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "share"
 					},
 					{
 						"id": "share_2",
@@ -336,7 +367,8 @@
 							"note": [{"fig": {"amount": "79029", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "47820", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "share"
 					},
 					{
 						"id": "share_9",
@@ -359,7 +391,8 @@
 							"note": [{"fig": {"amount": "42785", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "48471", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "share"
 					},
 					{
 						"id": "nasdaq",
@@ -371,7 +404,8 @@
 						"part": 0.1004,
 						"tags": {"nature": "movable", "liquidity": "marketable"},
 						"who": ["mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "etf"
 					},
 					{
 						"id": "share_6",
@@ -394,7 +428,8 @@
 							"note": [{"fig": {"amount": "30021", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "17530", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "share"
 					}
 				]
 			},
@@ -402,7 +437,7 @@
 				"id": "deposits",
 				"tone": "c5",
 				"label": "Deposits",
-				"count": "2 fixed terms",
+				"count": "2 deposits",
 				"fig": {"amount": "13086", "currency": "GBP"},
 				"alt": {"amount": "1441800", "currency": "INR"},
 				"brief": "£13k",
@@ -418,6 +453,10 @@
 					{"id": "fixed_term", "label": "Fixed term", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.7642, "count": 1},
 					{"id": "locked_in", "label": "Locked in", "fig": {"amount": "3086", "currency": "GBP"}, "share": 0.2358, "count": 1}
 				],
+				"types": [
+					{"what": "fixed_saver", "count": 1, "fig": {"amount": "10000", "currency": "GBP"}},
+					{"what": "life_policy", "count": 1, "fig": {"amount": "3086", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/deposits",
 				"things": [
 					{
@@ -432,7 +471,9 @@
 						"gone": 0.9671,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "14 Dec 2026", "says": "Pays on Mon 14 Dec 2026."},
 						"who": ["mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "fixed_saver",
+						"held": "Nationwide"
 					},
 					{
 						"id": "lic",
@@ -447,7 +488,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Mar 2031", "says": "Pays on Fri 28 Mar 2031, not before."},
 						"who": ["mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "life_policy"
 					}
 				]
 			},
@@ -468,6 +510,10 @@
 					{"id": "IN", "label": "India", "fig": {"amount": "268", "currency": "GBP"}, "share": 0.0674, "count": 1}
 				],
 				"soon": [{"id": "liquid", "label": "Liquid", "fig": {"amount": "3970", "currency": "GBP"}, "share": 1.0, "count": 3}],
+				"types": [
+					{"what": "cash", "count": 2, "fig": {"amount": "3702", "currency": "GBP"}},
+					{"what": "savings_account", "count": 1, "fig": {"amount": "268", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/cash",
 				"things": [
 					{
@@ -480,7 +526,8 @@
 						"part": 1.0,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "cash"
 					},
 					{
 						"id": "savings_account_12",
@@ -493,7 +540,8 @@
 						"part": 0.0741,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account"
 					},
 					{
 						"id": "pot",
@@ -505,7 +553,8 @@
 						"part": 0.0251,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash", "mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "cash"
 					}
 				]
 			}

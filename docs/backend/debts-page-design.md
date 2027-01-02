@@ -95,11 +95,11 @@ figures add up, and the years add up to the totals. Amounts here are the debt's 
 
 | Case | What is sent |
 | --- | --- |
-| No opening amount | No `was`, `off` or `so_far`. The scale is today's balance; only the years to come are drawn |
+| No opening amount | No `was`, `off` or `so_far`. The scale is today's balance, or the most its dated balances say (section 14); only the years to come are drawn |
 | Opening terms that do not lead to today's balance (over 1 out), or a rate change on record | Borrowed, left and repaid; past years are not split |
 | No payment, with a planned payoff | `level`: "No payment on record. What is left is cleared in Jan 2030, the planned payoff." |
 | No payment and no payoff | `open`: no month, no years, never £0: "No payment and no end on record." An end date alone is said beside it |
-| No rate | No interest on its years. The page says "Five loans have no rate on record, so they add nothing to the interest left." |
+| No rate | No interest on its years. Its own sheet shows no rate, no interest left or paid, no by-year bars and no what-ifs, and, where its payments pay it off, says that no rate is on record; a rate recorded as 0 is shown as 0%. On a loan with its terms an admin gets the missing rate among the key details, "Not on record", with its pencil. The page says "Five loans have no rate on record, so they add nothing to the interest left." |
 | Interest only | `level`: each year's interest, nothing off, and all of it cleared at the payoff |
 | Payment below the interest, no payoff | `open`: "Its payment does not cover the interest, and no payoff is planned." |
 | Planned payoff, or an end date, before the payments would finish | The schedule stops there; the rest is `lump`, in no year's `paid` or `off` |
@@ -130,6 +130,9 @@ a name. Each length still has its hidden form in `services/masking.py` (`UNDRAWN
 | `size`; a year's `interest_y`, `off_y`, `left_y`; the loan's `left_y` | 0: every stone, link and band is one size |
 | `was`, `rail`, `min_y`, the statement's `left_y` | left out |
 | `lefts`, `months` | empty: a loan is level until the month it ends |
+| a payment's `off_y` and `interest_y`, `course` (MA-505) | left out: every post and every course is one size |
+| a dated balance's `left_y` (MA-505) | 0 |
+| `types` (MA-502) | in the words' own order, never the largest first |
 | dates, counts of payments, what ends when | stay |
 
 ## 8. The tests
@@ -195,13 +198,55 @@ viewer, and looks for the whole number anywhere in the documents of a debt and o
 ## 13. What the build settled
 
 - **A paid-off or closed loan** says so with the month its record gives, and sends nothing to come: no next payment, interest left, plan or
-  payoff.
+  payoff. One closed with a balance still on its record is never said to be paid off: its page says the last figure on record.
+- **A closed card** is never said to be owed today or still to pay. Its spoken line opens with its closing, and a balance left on it is "the last figure on
+  record". What was paid of its statement is "none on record", or "on record" where part of it was, never "not yet" or "so far".
 - **A planned payoff whose month has gone** with money still owed is said to have passed. The run-off still takes the loan as cleared next
   month, since a total needs an end, and every place says that it is only taken, Home included.
 - **An end date alone** is said as the record's own; how the loan is paid off is said not to be on record. With any loan that has no
   end, "Debt-free" names no month.
 - **A card's statement still to pay** comes before the next one in Coming up, with what is left of it. "Paid in full" needs a statement
-  that asked for something, and carries a day only from a dated payment, on Home and in Own and owe too.
+  that asked for something, and carries a day only from a dated payment, on Home and in Own and owe too. The
+  search says "Nothing owed" instead, because the list's document does not say what became of a statement.
+- **An end date that leaves a sum to clear** (a rate that rose, its end date kept): the page says what is left for that month and that it is
+  cleared at once, and never that the loan is ahead of its plan or that an overpayment shortened it.
+- **The interest still to pay** is rounded once, from the exact sum, in the strip and in the drawing alike; the whole is that and what
+  was paid by now.
 - **A short name** takes the place in a loan's brackets, never how it is paid: "Banyan (pre-EMI)" is "Banyan".
 - **One pound apart:** the list shares out its rounding so that it adds up to the total, so a loan can read £1 more or less there than on its
   own page, which rounds that loan alone.
+
+## 14. What the held island, the pictures and the search add (MA-505, MA-503, MA-502)
+
+Arun picked these designs on 1 Jan 2027. Every field is an addition: nothing sent before has moved,
+but for `top` with dated balances, below.
+
+```python
+# What and Form are domain/bits.py's. Y is a Decimal from 0 to 1, four places.
+class DebtType(DomainModel): what: What; count: int; fig: Fig
+class LoanPay(DomainModel):  fig: Fig; off: Fig | None; interest: Fig | None; over: Fig | None; off_y: Y | None; interest_y: Y | None
+class LoanRead(DomainModel): day: str; left: Fig; left_y: Y
+```
+
+| Field | What it is | Rule |
+| --- | --- | --- |
+| `what`, `where`, `form`, on `DebtOnPage` and `DebtDrawn` | what the debt is, its record's country, and the home it bought | `wealth/what.py`; `form` is that of `asset_under`, and none where no home stands under it |
+| `DebtOnPage.held` | who it is with | `by` without the place in its brackets; none where that is a member's name |
+| `DebtsDrawn.types` | each sort of debt: how many, and what they come to | the sum of the figures the page shows, so they add up to its total; largest first, then the words' own order |
+| `DebtDrawn.on_id` | the record id of the asset `on` names | none where `on` is none, or where the reader could not open that asset |
+| `LoanMonth.pay` | that month's own payment | below; none in a month with nothing paid |
+| `LoanDraw.course` | the part of the scale that is one course of the rock | the first of the chart's steps that leaves 15 or fewer. A loan that is over and was paid in 40 equal payments or fewer has one payment for its course. None when all of it is under the smallest step, 10,000 |
+| `LoanDraw.read` | the day its balance is from | the record's own (`RecordState.as_of`) |
+| `LoanDraw.reads` | its dated balances, soonest first | only where its terms give no past and there are two or more. The sheet then leaves out its note "One balance on record" |
+
+**A payment's split is the schedule's own, rounded once.** `off` and `interest` in `LoanMonth` are running totals, each rounded, so the
+difference of two can be a unit from what was paid: £1,457 beside the list's £1,456. `pay.fig` is `regular_of` (`wealth/debts.py`), which the list
+of payments reads too. What was overpaid that month is `over`, beside it and in neither part; what is cleared at once at the end is in no
+payment, as it is in no year. It is split only where the payments say what was interest: a rate on record, and a payment that covers it. All
+of an interest only loan's is interest.
+
+**A payment's lengths** are parts of the largest payment the loan's terms ask in the months drawn, which is its payment unless that changes, so
+none is ever longer than 1. For a loan that is over it is the largest it was paid.
+
+**`top` with dated balances.** Where nothing says what was borrowed or sanctioned, `top` is the most the balances say, and `top_is` is still
+`today`. Where something does, it stays `top`, for what has come off is counted from it, and a balance above it is drawn as 1.

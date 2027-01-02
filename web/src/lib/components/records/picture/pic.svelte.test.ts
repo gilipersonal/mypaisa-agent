@@ -1,51 +1,68 @@
-// MA-489 (1a): what is lit on an asset's page, the line that says it, and what its What if tries.
+// MA-489, MA-501: what is read of a graph, and the line under it.
 import { describe, expect, it } from 'vitest';
 import type { Picture } from '#lib/wealth/picture.ts';
 import { PicState } from './pic.svelte.ts';
 
 const picture: Picture = {
-	today: '2026-12-02',
+	today: '2026-12-21',
 	rest: [{ text: 'At rest.' }],
-	says: [{ key: 'own', text: [{ text: 'What is owned.' }] }]
+	says: ['rest:1y', 'rest:all', 'at:2026-06-30', 'in'].map((key) => ({ key, text: [{ text: key }] }))
 };
-const from = {} as HTMLElement;
+const said = (pic: PicState) => pic.says.map((b) => b.text).join('');
 
-describe('MA-489 1a: what is lit', () => {
-	it('a press lights a part and says it, and the same press puts it out', () => {
-		const pic = new PicState(() => picture);
-		expect(pic.says).toEqual(picture.rest);
-		pic.press('own', from);
-		expect(pic.is('own')).toBe(true);
-		expect(pic.from).toBe(from);
-		expect(pic.says).toEqual([{ text: 'What is owned.' }]);
-		pic.press('own');
+describe('MA-501 R1-b1: what is read of a graph', () => {
+	it('says the range, the value under a finger, and a figure that was pressed', () => {
+		let range = '1y';
+		const pic = new PicState(
+			() => picture,
+			() => range
+		);
+		expect([said(pic), pic.day]).toEqual(['rest:1y', undefined]);
+		range = 'all';
+		expect(
+			said(
+				new PicState(
+					() => picture,
+					() => range
+				)
+			)
+		).toBe('rest:all');
+		pic.scrub('at:2026-06-30');
+		expect([said(pic), pic.day, pic.scrubbing]).toEqual(['at:2026-06-30', '2026-06-30', true]);
+		pic.press('in');
+		expect([said(pic), pic.day, pic.scrubbing, pic.is('in')]).toEqual(['in', undefined, false, true]);
+		pic.press('in');
 		expect(pic.lit).toBeUndefined();
-		expect(pic.says).toEqual(picture.rest);
-	});
-
-	it('a part with no sentence of its own leaves the line at rest', () => {
-		const pic = new PicState(() => picture);
-		pic.press('loan');
-		expect(pic.is('loan')).toBe(true);
-		expect(pic.says).toEqual(picture.rest);
-	});
-
-	it('a finger along a graph lights as it goes, from nowhere in particular', () => {
-		const pic = new PicState(() => picture);
-		pic.press('loan', from);
-		pic.scrub('own');
-		expect([pic.scrubbing, pic.lit, pic.from]).toEqual([true, 'own', undefined]);
+		pic.scrub('at:2026-06-30');
 		pic.clear();
-		expect([pic.scrubbing, pic.lit]).toEqual([false, undefined]);
+		expect([pic.lit, pic.scrubbing]).toEqual([undefined, false]);
 	});
 
-	it('the What if opens and closes on the record, with nothing lit and nothing tried', () => {
-		const pic = new PicState(() => picture);
-		pic.press('own');
-		pic.ask(true);
-		expect([pic.trying, pic.lit, pic.stop]).toEqual([true, undefined, undefined]);
-		pic.stop = { say: { text: '8%' }, outs: [] };
-		pic.ask(false);
-		expect([pic.trying, pic.stop]).toEqual([false, undefined]);
+	it('lets go at Escape, and leaves the next one to the page', () => {
+		const pic = new PicState(
+			() => picture,
+			() => 'all'
+		);
+		let kept = 0;
+		const press = (key: string) => {
+			pic.key({ key, preventDefault: () => void (kept += 1) });
+		};
+		pic.scrub('at:2026-06-30');
+		press('Enter');
+		expect([pic.day, kept]).toEqual(['2026-06-30', 0]);
+		press('Escape');
+		press('Escape');
+		expect([pic.lit, kept]).toEqual([undefined, 1]);
+	});
+
+	it('lights the part a figure of the page’s band is about, until something here is pressed', () => {
+		const pic = new PicState(
+			() => picture,
+			() => 'gone',
+			() => 'gain'
+		);
+		expect([pic.is('gain'), pic.lit, said(pic)]).toEqual([true, undefined, '']);
+		pic.press('in');
+		expect([pic.is('gain'), pic.is('in')]).toEqual([false, true]);
 	});
 });

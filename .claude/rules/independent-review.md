@@ -441,6 +441,32 @@ number, so a reference to it holds wherever it now sits.
     of its own, and a change made to the list by kind left rows out and lost the keyboard's place there (MA-489 round 1,
     twice). Each is tested on both.
 
+75. **A page that replaces another is checked against a list of what the old one had:** every fact, control and graph is
+    there, one press away, or put to the owner as a question before the build (MA-501 round 1: the pension's graph and the
+    account's curve, both his own picks, went with the old page, and so did a deposit's payouts to come and each kind's
+    change on Home).
+
+76. **A picked design that draws some kinds of record names the kinds it does not draw,** in the row and the decision file,
+    and the owner is told (MA-501 round 1: 4 of 15 kinds had a board).
+
+77. **Hidden amounts are tested by changing the amounts:** the size of a mask, the length of a bar, the order of a list and
+    what a search finds stay the same whatever the figures are (MA-501 round 1: the mask was sized by the real figure's
+    digits, and a hidden amount could be found by typing it).
+
+78. **A place in a list is kept by what it is, never by its number,** wherever a save can add one before it (MA-501 round 1:
+    a correction that added an earlier date left the page standing on the wrong day).
+
+79. **What a page says of a record is tried on the records that lack something:** closed with money still owed, no rate, no
+    payment, only readings, a statement for nothing. The server's own hard cases are golden files that the web's tests read
+    (MA-505 round 1: a loan closed with a balance was called paid off; a missing rate was 0%).
+
+80. **An open page is tried with every control of its own header pressed:** the currency, the member, hidden amounts, the
+    theme. Each can leave the page with no data for a moment (MA-501 round 2: changing the currency on an asset's page
+    replaced it with an error; the lists had been tried, the page had not).
+
+81. **A fix made in a helper is held where the page uses it too:** the check is proved by undoing the page's half as well as
+    the helper's (MA-501 round 2: six of 22 ledger checks still passed with the page's half undone).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

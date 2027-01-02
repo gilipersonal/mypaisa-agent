@@ -203,6 +203,181 @@
 				}
 			],
 			"counted": true
+		},
+		"time": {
+			"shows": "term",
+			"here": 0,
+			"today": 0.0,
+			"stops": [
+				{
+					"id": "now",
+					"mark": "value",
+					"name": "Today",
+					"label": "Wed 2 Dec 2026",
+					"short": "Now",
+					"day": "2026-12-02",
+					"done": true,
+					"fig": {
+						"amount": "680000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "680000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is in it today"
+						},
+						{
+							"text": ", "
+						},
+						{
+							"fig": {
+								"amount": "6172",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". What was put in, and when, is not on record."
+						}
+					],
+					"at": 0.0,
+					"size": 1.0,
+					"lights": [
+						"in",
+						"rate"
+					]
+				},
+				{
+					"id": "day:0",
+					"mark": "credit",
+					"name": "Interest goes in",
+					"label": "Wed 31 Mar 2027",
+					"short": "Mar 2027",
+					"day": "2027-03-31",
+					"text": [
+						{
+							"text": "Interest goes in, the first of 5. The rate can change, so the amount is not known."
+						}
+					],
+					"pairs": [
+						{
+							"key": "interest",
+							"label": "Interest",
+							"text": "not known yet",
+							"tone": "grew"
+						}
+					],
+					"at": 0.0753,
+					"lights": [
+						"day:0"
+					]
+				},
+				{
+					"id": "day:1",
+					"mark": "credit",
+					"name": "Interest goes in",
+					"label": "Fri 31 Mar 2028",
+					"short": "Mar 2028",
+					"day": "2028-03-31",
+					"text": [
+						{
+							"text": "Interest goes in, the second of 5. The rate can change, so the amount is not known."
+						}
+					],
+					"pairs": [
+						{
+							"key": "interest",
+							"label": "Interest",
+							"text": "not known yet",
+							"tone": "grew"
+						}
+					],
+					"at": 0.307,
+					"lights": [
+						"day:1"
+					]
+				},
+				{
+					"id": "day:2",
+					"mark": "credit",
+					"name": "Interest goes in",
+					"label": "Sat 31 Mar 2029",
+					"short": "Mar 2029",
+					"day": "2029-03-31",
+					"text": [
+						{
+							"text": "Interest goes in, the third of 5. The rate can change, so the amount is not known."
+						}
+					],
+					"pairs": [
+						{
+							"key": "interest",
+							"label": "Interest",
+							"text": "not known yet",
+							"tone": "grew"
+						}
+					],
+					"at": 0.538,
+					"lights": [
+						"day:2"
+					]
+				},
+				{
+					"id": "day:3",
+					"mark": "credit",
+					"name": "Interest goes in",
+					"label": "Sun 31 Mar 2030",
+					"short": "Mar 2030",
+					"day": "2030-03-31",
+					"text": [
+						{
+							"text": "Interest goes in, the fourth of 5. The rate can change, so the amount is not known."
+						}
+					],
+					"pairs": [
+						{
+							"key": "interest",
+							"label": "Interest",
+							"text": "not known yet",
+							"tone": "grew"
+						}
+					],
+					"at": 0.769,
+					"lights": [
+						"day:3"
+					]
+				},
+				{
+					"id": "end",
+					"mark": "end",
+					"name": "It opens",
+					"label": "Mon 31 Mar 2031",
+					"short": "Mar 2031",
+					"day": "2031-03-31",
+					"text": [
+						{
+							"text": "The last interest goes in, and it opens. The rate can change, so the amount is not known."
+						}
+					],
+					"pairs": [
+						{
+							"key": "interest",
+							"label": "Interest",
+							"text": "not known yet",
+							"tone": "grew"
+						}
+					],
+					"at": 1.0,
+					"lights": [
+						"open",
+						"day:4"
+					]
+				}
+			]
 		}
 	}
 }

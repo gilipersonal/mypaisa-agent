@@ -1,0 +1,42 @@
+{
+ "name": "Cut open",
+ "line": "The thing you own is cut open down its side, and you see what its value is made of, each layer as tall as its amount.",
+ "best": "You see at once what you put in, what is owed, what it has gained and what is still to come, and you can lift out any layer.",
+ "gives": "Every part with its true figure, the same value cut by year and by payment, and a What if that raises or lowers the thing itself.",
+ "pages": {
+  "home": {
+   "try": [
+    "Press the blue layer: the ground lifts off it, and the card says what is still owed on the mortgage.",
+    "Press the arrows in the card: the layers come out one by one, from the ground up.",
+    "Press What if and move the slider down: the house sinks, and a line shows where it stands today.",
+    "Press Hide amounts: the cut closes, so nothing can be read from its heights.",
+    "Press All assets to close it, then press Open to cut it open again."
+   ]
+  },
+  "deposit": {
+   "try": [
+    "Watch the safe as the page opens: its side comes away, its door swings back and the figure adds itself up.",
+    "Press Interest so far: you go in close to the three quarters already added.",
+    "Look at the empty room under the roof: that is the interest still to come, and it is full on 5 February 2029.",
+    "Look at the gold ring inside the door: it is the part of the term that has gone.",
+    "Press What if and move the rate: the roof of the safe goes up or down."
+   ]
+  },
+  "account": {
+   "try": [
+    "Press the green layer: it is what the account has gained over the money put in.",
+    "Press By year: the store under the hall is cut into the money each year added.",
+    "Then press Every payment: each one is its own thin layer, and you can go through them with the bar in the card.",
+    "Press What if and move the balance down: the hall sinks below the line of today."
+   ]
+  },
+  "savings": {
+   "try": [
+    "Press the green strongroom: the bank lifts off it, and the card says the balance and its day.",
+    "Look at the bar in the card: this account beside the rest of the cash you can use now, each as long as its amount.",
+    "Press Hide amounts: a stone wall closes the front of the strongroom.",
+    "Press Update to say what the balance is today."
+   ]
+  }
+ }
+}

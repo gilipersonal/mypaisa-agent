@@ -1,6 +1,6 @@
 <script lang="ts">
 	// For the tests only (MA-489): an asset's page inside the shell's privacy, its actions and a queue of corrections the test
-	// fills, so a test can draw one that waits or was refused; or, with a field in `editing`, the picture's page alone.
+	// fills, so a test can draw one that waits or was refused; or, with a field in `editing`, the page alone.
 	import { QueryClient, setQueryClientContext } from '@tanstack/svelte-query';
 	import type { CorrectionQueue } from '#lib/components/correct/queue.svelte.ts';
 	import { provideCorrections } from '#lib/components/correct/queue.svelte.ts';
@@ -14,7 +14,7 @@
 	import type { RecordEdit, RecordSheet } from '#lib/wealth/records.ts';
 	import { browserCopy, CopyState } from '../key-details.svelte.ts';
 	import Sheet from '../Sheet.svelte';
-	import Page from './Page.svelte';
+	import AssetPage from '../through/AssetPage.svelte';
 
 	let {
 		sheet,
@@ -50,19 +50,19 @@
 {#if editing === undefined}
 	<Sheet {sheet} {back} />
 {:else}
-	<Page
+	<AssetPage
 		{sheet}
 		picture={sheet.picture}
 		uid="s"
 		{back}
 		{editing}
-		kept={undefined}
 		copy={new CopyState(browserCopy())}
 		onEdit={nothing}
 		onCancel={nothing}
 		{onBack}
 		onOpenFile={nothing}
 		{value}
+		valueTold={undefined}
 		{editor}
 		after={value}
 		files={value}

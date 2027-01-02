@@ -456,6 +456,12 @@ def overpaid_in(d: Debt) -> dict[str, Decimal]:
     return out
 
 
+def regular_of(p: Payment, over: Decimal) -> Decimal:
+    """What a month's payment came to without what was overpaid that month, unrounded. The list of payments and the
+    loan's drawing both read a payment here, so the two say the same of it (MA-505)."""
+    return WIDE.subtract(WIDE.add(p.interest, p.principal), over)
+
+
 class Loan(NamedTuple):
     """A loan worked out from its terms (`loanOf`): its first month, its next payment's, its history as paid, what is
     left from today and its original plan; `open` when no end is on record. `past` is its history by its terms up to the
@@ -878,21 +884,22 @@ def card_owes(d: Debt) -> str:
 
 
 def card_text(d: Debt, paid: str | None) -> str:
-    """A card's last statement and what became of it, in a sentence; `paid` the day it was, where a payment says."""
-    s = d.statement
+    """A card's last statement and what became of it, in a sentence; `paid` the day it was, where a payment says. A
+    balance left on a closed card is the last anyone recorded, and is not said to be owed."""
+    s, owed, shut = d.statement, money(d.balance, d.ccy), is_closed(d)
+    owes = f"{owed} was the last figure on record" if shut else f"{owed} is owed"
     if s is None:
-        return (
-            "No statement is on record."
-            if d.balance <= 0
-            else (f"{money(d.balance, d.ccy)} is owed, and no statement is on record.")
-        )
-    owed, asked = money(d.balance, d.ccy), money(s.balance, d.ccy)
+        none = "No statement is on record."
+        also = f"{owes}. {none}" if shut else f"{owes}, and {uncapital(none)}"
+        return also if d.balance > 0 else none
+    asked = money(s.balance, d.ccy)
     whose = f"The {day_label(s.day)} statement{APOSTROPHE}s" if s.day else f"The last statement{APOSTROPHE}s"
     was = f"{whose} {asked} was paid in full{'' if paid is None else f' on {day_label(paid)}'}"
     if d.balance > 0:
         if paid is not None:
-            return f"{owed} is owed. {was}."
-        return f"{owed} is on the statement." if owed == asked else f"{owed} is owed. {whose} balance was {asked}."
+            return f"{owes}. {was}."
+        on_it = owed == asked and not shut
+        return f"{owed} is on the statement." if on_it else f"{owes}. {whose} balance was {asked}."
     if s.balance <= 0:
         return f"{whose} balance was nothing."
     if d.balance < 0:
@@ -917,6 +924,12 @@ def next_row(today: str, nxt: NextStatement) -> DatedRow:
 
 
 LEADS: Mapping[int, str] = {1: "Owed today.", 0: "Clear today.", -1: "Nothing owed today."}
+
+
+def card_lead(today: str, d: Debt) -> str:
+    """How a card stands, in a word or two: when it was closed, else whether anything is owed on it today."""
+    over = over_of(today, d)
+    return LEADS[(d.balance > 0) - (d.balance < 0)] if over is None else f"{over.text}."
 
 
 def card_section(a: AssetFigures, d: Debt) -> CardSummary:
@@ -953,7 +966,7 @@ def card_section(a: AssetFigures, d: Debt) -> CardSummary:
     return CardSummary(
         title=name_shown(d),
         aside="revolving",
-        lead=LEADS[(d.balance > 0) - (d.balance < 0)],
+        lead=card_lead(a.figures.today.isoformat(), d),
         text=card_text(d, paid),
         rows=tuple(rows),
         foot="A card has no end date: its balance, due date and minimum come from each statement.",
@@ -1402,11 +1415,11 @@ def by_member(c: Ctx, debts: Sequence[Debt], live: Sequence[Debt], columns: tupl
 
     fixed = next((d for d in live if d.id in FIXED_UNTIL), None)
     fixed_words = (
-        f" Interest left counts the {SHORT.get(fixed.id) or 'loan'} at {rate_text(fixed.rate or ZERO)} after its "
+        f" Interest left counts the {SHORT.get(fixed.id) or 'loan'} at {rate_text(fixed.rate)} after its "
         f"fixed rate ends on {day_label(FIXED_UNTIL[fixed.id], with_year=True)}, since the lender{APOSTROPHE}s "
         "variable rate is "
         "not known yet."
-        if fixed is not None
+        if fixed is not None and fixed.rate is not None
         else ""
     )
     return ByMember(

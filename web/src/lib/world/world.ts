@@ -36,6 +36,7 @@ import {
 } from './ring.ts';
 import { arcAt, groundCss } from './sky.ts';
 import { makeStage, tagOf, type Built, type Moment, type Stage, type StageIsle, type StageStone } from './stage.ts';
+import { crowned } from './tops.ts';
 import type {
 	Box,
 	IsleKind,
@@ -597,7 +598,9 @@ export function makeWorld(T: Three, o: WorldOptions, opening: Opening): RealWorl
 					it.middle < k.box.b - k.size * 0.3
 				);
 			});
-		return { x: it.x, y: it.y, seen, front: it.front, box: it.box, low: it.low, size: it.size };
+		const spot = { x: it.x, y: it.y, seen, front: it.front, box: it.box, low: it.low, size: it.size };
+		const top = it.isle === null ? undefined : stage?.isles[it.isle]?.tops.get(id);
+		return top ? crowned(spot, top) : spot;
 	}
 
 	const ray = new T.Raycaster();
@@ -866,7 +869,7 @@ export function makeWorld(T: Three, o: WorldOptions, opening: Opening): RealWorl
 		// those built beforehand stand once, and only in the light and at the sizes they were built for
 		const built = ready?.night === night && ready.hidden === hidden ? ready : undefined;
 		ready = undefined;
-		stage = makeStage(T, { isles, stones, hidden, night, disc: o.sun === undefined }, built);
+		stage = makeStage(T, { isles, stones, hidden, night, today: o.today, disc: o.sun === undefined }, built);
 		lead = front;
 		if (level === 2) {
 			const i = orderOf(front).indexOf(thing ?? '');

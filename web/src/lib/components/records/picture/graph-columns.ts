@@ -6,14 +6,6 @@ import type { GraphCol, GraphDraw } from '#lib/wealth/picture.ts';
 import { textWidth } from '../chart.ts';
 import { figText } from '../parts.ts';
 
-export interface Col extends GraphCol {
-	/** Supposed, by the What if: drawn dashed. */
-	sup?: boolean;
-	/** Lights this in place of its own key, and is coloured as `tone` in place of it. */
-	lights?: string;
-	tone?: GraphCol['key'];
-}
-
 /** Up the plot, 0 to 1, from the foot. */
 export interface Ends {
 	from: number;
@@ -27,7 +19,7 @@ const THIN = 0.016;
 const kept = (n: number): number => Math.max(0, Math.min(1, n));
 
 /** Where a column stands. `cut` is a scale that starts over nothing. */
-export function endsOf(col: Pick<Col, 'key' | 'low' | 'high'>, cut: boolean): Ends {
+export function endsOf(col: Pick<GraphCol, 'key' | 'low' | 'high'>, cut: boolean): Ends {
 	const [low, to] = [kept(col.low), kept(col.high)];
 	const top = cut && (col.key === 'then' || col.key === 'now');
 	return { from: top || to - low < THIN ? Math.max(0, to - THIN) : low, to: Math.max(to, THIN), top };
@@ -59,13 +51,13 @@ export function keysOf(draw: GraphDraw, range: string): GraphCol['key'][] {
 const isLoss = (col: GraphCol): boolean => col.good !== true && col.fig.pre?.includes('▼') === true;
 
 /** How a column is coloured. A pension whose payments are not on record has gone up by both together: an outline. */
-export function toneOf(col: Col): string {
+export function toneOf(col: GraphCol): string {
 	if (col.key === 'gain') return isLoss(col) ? 'down' : col.good ? 'up' : 'more';
-	return col.tone ?? col.key;
+	return col.key;
 }
 
 /** The sign before a figure of the sum: an amount out or a loss is taken away. */
-export function signOf(col: Col, last: boolean): '=' | '−' | '+' {
+export function signOf(col: GraphCol, last: boolean): '=' | '−' | '+' {
 	if (last) return '=';
 	return col.key === 'out' || isLoss(col) || col.fig.pre?.includes('−') === true ? '−' : '+';
 }
@@ -78,12 +70,12 @@ export function bareFig(fig: Fig): Fig {
 }
 
 /** What the sum under a graph adds up: nothing taken out is not one of its figures. Hidden, all of them stand. */
-export const summed = (cols: readonly Col[], hidden: boolean): readonly Col[] =>
+export const summed = (cols: readonly GraphCol[], hidden: boolean): readonly GraphCol[] =>
 	hidden ? cols : cols.filter((c) => c.key !== 'out' || Number(c.fig.amount) !== 0);
 
 /** Whether the columns need their wider places: two beside each other would have their figures or their names touch, as
  * a figure with its pence does. `place` is how wide one stands (`.gk-cols`). */
-export function longFigs(cols: readonly Col[], hidden: boolean, place = 62): boolean {
+export function longFigs(cols: readonly GraphCol[], hidden: boolean, place = 62): boolean {
 	const at = (text: string, bold: boolean) => (textWidth(text, bold) * 13) / 12;
 	const touch = (widths: readonly number[]) =>
 		widths.some((w, i) => i > 0 && (w + (widths[i - 1] ?? 0)) / 2 + 4 > place);
@@ -91,7 +83,7 @@ export function longFigs(cols: readonly Col[], hidden: boolean, place = 62): boo
 }
 
 /** Whether the sum stands in one row at this width; else two by two, with no signs. */
-export function inOneRow(cols: readonly Col[], width: number, hidden: boolean): boolean {
+export function inOneRow(cols: readonly GraphCol[], width: number, hidden: boolean): boolean {
 	const at = (text: string, px: number, bold: boolean) => (textWidth(text, bold) * px * 0.92) / 12;
 	const wide = cols.reduce(
 		(sum, c) => sum + 10 + Math.max(at(figText(bareFig(c.fig), hidden), 15, true), at(c.label, 13, false)),

@@ -998,7 +998,8 @@ export interface components {
         };
         /**
          * DebtDrawn
-         * @description What the drawing of one debt's own page is drawn from.
+         * @description What the drawing of one debt's own page is drawn from. MA-505: `onId` is the record id of the asset `on` names,
+         *     only when the reader can open that asset.
          */
         DebtDrawn: {
             /**
@@ -1011,14 +1012,28 @@ export interface components {
             /** Draw */
             draw: components["schemas"]["LoanDraw"] | components["schemas"]["CardDraw"];
             end: components["schemas"]["DebtEnd"];
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
             kind: components["schemas"]["DebtThing"];
             /** On */
             on?: string;
+            /** Onid */
+            onId?: string;
             /** Title */
             title: string;
             /** Today */
             today: string;
             tone: components["schemas"]["PartTone"];
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "mortgage" | "home_loan" | "home_loan_building" | "car_loan" | "personal_loan" | "bnpl" | "credit_card" | "other_loan";
+            /** Where */
+            where: string;
             /** Who */
             who: string;
         };
@@ -1085,7 +1100,8 @@ export interface components {
         /**
          * DebtOnPage
          * @description One debt of the page. `size`, `was` and `lefts` are on the page's one scale; `lefts[i]` goes with
-         *     `summary.runoff.months[i]`, to the month it ends, whose place is `at`.
+         *     `summary.runoff.months[i]`, to the month it ends, whose place is `at`. `held` is who it is with, `by` without the
+         *     place in its brackets.
          */
         DebtOnPage: {
             /** After */
@@ -1100,6 +1116,13 @@ export interface components {
             /** By */
             by?: string;
             end: components["schemas"]["DebtEnd"];
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
+            /** Held */
+            held?: string;
             /** Id */
             id: string;
             kind: components["schemas"]["DebtThing"];
@@ -1123,6 +1146,13 @@ export interface components {
             tone: components["schemas"]["PartTone"];
             /** Was */
             was?: number;
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "mortgage" | "home_loan" | "home_loan_building" | "car_loan" | "personal_loan" | "bnpl" | "credit_card" | "other_loan";
+            /** Where */
+            where: string;
             /** Who */
             who: string;
         };
@@ -1216,6 +1246,17 @@ export interface components {
         };
         /** @enum {string} */
         DebtThing: "mortgage" | "home_loan" | "car_loan" | "personal_loan" | "bnpl" | "credit_card" | "other";
+        /** DebtType */
+        DebtType: {
+            /** Count */
+            count: number;
+            fig: components["schemas"]["Fig"];
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "mortgage" | "home_loan" | "home_loan_building" | "car_loan" | "personal_loan" | "bnpl" | "credit_card" | "other_loan";
+        };
         /**
          * DebtsDrawn
          * @description What the drawing of the Debts page is drawn from.
@@ -1234,6 +1275,8 @@ export interface components {
             rateNote?: string;
             /** Today */
             today: string;
+            /** Types */
+            types?: components["schemas"]["DebtType"][];
         };
         /**
          * DebtsPage
@@ -1798,6 +1841,28 @@ export interface components {
             /** Values */
             values: components["schemas"]["PicValue"][];
         };
+        /**
+         * HomeHouse
+         * @description MA-504: what is owed, over the house of what is owned. `even` in a viewer's copy alone: every loan alike.
+         */
+        HomeHouse: {
+            /**
+             * Even
+             * @constant
+             */
+            even?: true;
+            /** Loans */
+            loans: components["schemas"]["HomeHouseLoan"][];
+            /** Wide */
+            wide: number;
+        };
+        /** HomeHouseLoan */
+        HomeHouseLoan: {
+            /** Id */
+            id: string;
+            /** Tall */
+            tall: number;
+        };
         /** HomeLargestCard */
         HomeLargestCard: {
             /** Rows */
@@ -1824,7 +1889,8 @@ export interface components {
         };
         /**
          * HomeLoan
-         * @description A loan or a card with a balance; `atMonth` is left out for one that stays as it is.
+         * @description A loan or a card with a balance; `atMonth` is left out for one that stays as it is. MA-504: `pays` its part of
+         *     what is paid this month, `partPct` its part of what is owed in words.
          */
         HomeLoan: {
             /** Atmonth */
@@ -1835,6 +1901,11 @@ export interface components {
             endLabel?: string;
             /** Ends */
             ends: string;
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
             /** Href */
             href: string;
             /** Id */
@@ -1845,12 +1916,25 @@ export interface components {
             name: string;
             /** Part */
             part?: number;
+            /** Partpct */
+            partPct?: string;
             /** Payment */
             payment?: components["schemas"]["Fig"];
+            /** Pays */
+            pays?: number;
             /** Short */
             short: string;
             /** Stays */
             stays?: string;
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "mortgage" | "home_loan" | "home_loan_building" | "car_loan" | "personal_loan" | "bnpl" | "credit_card" | "other_loan";
+            /** Where */
+            where: string;
+            /** Whose */
+            whose: string;
         };
         /** HomeLoanLeft */
         HomeLoanLeft: {
@@ -1883,7 +1967,8 @@ export interface components {
         };
         /**
          * HomeMonths
-         * @description `months[0]` is today and `picks[0]` is "all"; `line`, `staysText` and `noneText` go with `debt`.
+         * @description `months[0]` is today and `picks[0]` is "all"; `line`, `staysText` and `noneText` go with `debt`. `house` is left
+         *     out when nothing is owned, `outgoing` when nothing is owed.
          */
         HomeMonths: {
             /**
@@ -1891,6 +1976,8 @@ export interface components {
              * @enum {string}
              */
             debt: "falls" | "stays" | "none";
+            /** House */
+            house?: components["schemas"]["HomeHouse"];
             isles?: components["schemas"]["Isles"];
             /** Line */
             line?: components["schemas"]["HomeLine"];
@@ -1902,6 +1989,8 @@ export interface components {
             netLabel: string;
             /** Nonetext */
             noneText?: string;
+            /** Outgoing */
+            outgoing?: components["schemas"]["HomeOutgoing"];
             /** Owedlabel */
             owedLabel: string;
             /** Payouts */
@@ -1911,6 +2000,33 @@ export interface components {
             /** Staystext */
             staysText?: string;
             total: components["schemas"]["HomeTotal"];
+        };
+        /**
+         * HomeOutgoing
+         * @description MA-504: what is paid each month, `steps[0]` today's, a step where it changes; `interest` all still to pay.
+         */
+        HomeOutgoing: {
+            /** Interest */
+            interest?: components["schemas"]["Fig"];
+            /** Steps */
+            steps: components["schemas"]["HomeOutgoingStep"][];
+        };
+        /**
+         * HomeOutgoingStep
+         * @description `none` when nothing is owed any more. A step at 0 without it: something is still owed, and no monthly payment is
+         *     on record for it.
+         */
+        HomeOutgoingStep: {
+            /** Atmonth */
+            atMonth: number;
+            fig: components["schemas"]["Fig"];
+            /**
+             * None
+             * @constant
+             */
+            none?: true;
+            /** Says */
+            says?: components["schemas"]["Bit"][];
         };
         /** HomeOwnCard */
         HomeOwnCard: {
@@ -1926,9 +2042,20 @@ export interface components {
             /** Title */
             title: string;
         };
-        /** HomeOwnedRow */
+        /**
+         * HomeOwnedRow
+         * @description One of the largest. MA-504: `side` is its width beside the largest's. MA-503: `drawn`, only on a home being
+         *     built, is how much of its loan is drawn, 0 to 1.
+         */
         HomeOwnedRow: {
+            /** Drawn */
+            drawn?: number;
             fig: components["schemas"]["Fig"];
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
             /** Href */
             href: string;
             /** Id */
@@ -1937,11 +2064,20 @@ export interface components {
             name: string;
             /** Note */
             note: string;
+            /** Side */
+            side?: number;
             /**
              * Tone
              * @enum {string}
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5";
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "house" | "flat" | "villa" | "plot" | "building" | "savings_account" | "cash" | "fixed_deposit" | "fixed_saver" | "mis" | "kvp" | "ppf" | "life_policy" | "ulip" | "rent_deposit" | "share" | "mutual_fund" | "oeic" | "etf" | "commodity" | "investment_account" | "workplace_pension" | "sipp" | "nps";
+            /** Where */
+            where: string;
         };
         /** HomePaidTogether */
         HomePaidTogether: {
@@ -1950,7 +2086,10 @@ export interface components {
             on: string;
             story: components["schemas"]["HomePayoutStory"];
         };
-        /** HomePayout */
+        /**
+         * HomePayout
+         * @description What pays out and when. MA-504: `ready` is what is ready to spend once its day's payouts are in.
+         */
         HomePayout: {
             /** Atmonth */
             atMonth?: number;
@@ -1960,6 +2099,11 @@ export interface components {
             days: number;
             /** Digits */
             digits?: string;
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
             gets: components["schemas"]["Fig"];
             /** Href */
             href: string;
@@ -1973,15 +2117,23 @@ export interface components {
             on: string;
             /** Place */
             place: string;
+            ready: components["schemas"]["Fig"];
             /** Share */
             share?: number;
             soFar: components["schemas"]["Fig"];
             /** Story */
             story?: components["schemas"]["HomePayoutStory"];
+            /** Term */
+            term?: string;
             /** Wait */
             wait: string;
-            /** What */
-            what?: string;
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "house" | "flat" | "villa" | "plot" | "building" | "savings_account" | "cash" | "fixed_deposit" | "fixed_saver" | "mis" | "kvp" | "ppf" | "life_policy" | "ulip" | "rent_deposit" | "share" | "mutual_fund" | "oeic" | "etf" | "commodity" | "investment_account" | "workplace_pension" | "sipp" | "nps";
+            /** Where */
+            where: string;
             /** Whose */
             whose: string;
         };
@@ -2000,12 +2152,18 @@ export interface components {
             /** Says */
             says?: string;
         };
-        /** HomePayouts */
+        /**
+         * HomePayouts
+         * @description `items` are the soonest, whole days of them, and `total` what they come to; MA-504: `rest` is every later one the
+         *     reader could open, in order, and `more` how many come later in all, which may be more than `rest` holds.
+         */
         HomePayouts: {
             /** Items */
             items: components["schemas"]["HomePayout"][];
             /** More */
             more: number;
+            /** Rest */
+            rest: components["schemas"]["HomePayout"][];
             /** Together */
             together?: components["schemas"]["HomePaidTogether"][];
             total: components["schemas"]["Fig"];
@@ -2022,13 +2180,18 @@ export interface components {
             own: components["schemas"]["HomeOwnCard"];
             whose: components["schemas"]["HomeWhoseCard"];
         };
-        /** HomeSlice */
+        /**
+         * HomeSlice
+         * @description A kind of what is owned. MA-504: `of`, on a member's or a country's pick, is that pick's part of the kind.
+         */
         HomeSlice: {
             fig: components["schemas"]["Fig"];
             /** Id */
             id: string;
             /** Label */
             label: string;
+            /** Of */
+            of?: number;
             /** Pct */
             pct: string;
             /** Share */
@@ -2164,6 +2327,8 @@ export interface components {
             /** Things */
             things: components["schemas"]["IsleThing"][];
             tone: components["schemas"]["GroupTone"];
+            /** Types */
+            types: components["schemas"]["IsleType"][];
             /** Where */
             where: components["schemas"]["IslePart"][];
             /** Who */
@@ -2221,8 +2386,9 @@ export interface components {
         };
         /**
          * IsleThing
-         * @description A record on its island. Each of `up`, `down`, `built`, `pays`, `gone` and `locked` is left out where there is
-         *     nothing to say.
+         * @description A record on its island. Each of `up`, `down`, `built`, `drawn`, `pays`, `gone`, `locked`, `form`, `held` and
+         *     `handover` is left out where there is nothing to say; `drawn`, how much of its loan a home being built has drawn, is
+         *     left out of a viewer's copy too.
          */
         IsleThing: {
             /** Alt */
@@ -2235,9 +2401,20 @@ export interface components {
             change?: components["schemas"]["Change"];
             /** Down */
             down?: number;
+            /** Drawn */
+            drawn?: number;
             fig: components["schemas"]["Fig"];
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
             /** Gone */
             gone?: number;
+            /** Handover */
+            handover?: string;
+            /** Held */
+            held?: string;
             /** Href */
             href: string;
             /** Id */
@@ -2260,14 +2437,34 @@ export interface components {
             tags?: components["schemas"]["Tags"];
             /** Up */
             up?: number;
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "house" | "flat" | "villa" | "plot" | "building" | "savings_account" | "cash" | "fixed_deposit" | "fixed_saver" | "mis" | "kvp" | "ppf" | "life_policy" | "ulip" | "rent_deposit" | "share" | "mutual_fund" | "oeic" | "etf" | "commodity" | "investment_account" | "workplace_pension" | "sipp" | "nps";
             /** Where */
             where: string;
             /** Who */
             who: string[];
         };
         /**
+         * IsleType
+         * @description One finer type on an island: how many of its things are that, and what they come to.
+         */
+        IsleType: {
+            /** Count */
+            count: number;
+            fig: components["schemas"]["Fig"];
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "house" | "flat" | "villa" | "plot" | "building" | "savings_account" | "cash" | "fixed_deposit" | "fixed_saver" | "mis" | "kvp" | "ppf" | "life_policy" | "ulip" | "rent_deposit" | "share" | "mutual_fund" | "oeic" | "etf" | "commodity" | "investment_account" | "workplace_pension" | "sipp" | "nps";
+        };
+        /**
          * Isles
-         * @description `even` when amounts are hidden, so every one is the same size; `stones` left out on Assets.
+         * @description `even` when amounts are hidden, so every one is the same size; `today` the household's day, to every reader;
+         *     `stones` left out on Assets.
          */
         Isles: {
             /**
@@ -2283,6 +2480,8 @@ export interface components {
             places: components["schemas"]["IslesOf"][];
             /** Stones */
             stones?: components["schemas"]["IsleStone"][];
+            /** Today */
+            today: string;
         };
         /**
          * IslesOf
@@ -2607,6 +2806,11 @@ export interface components {
             /** Chip */
             chip?: components["schemas"]["RecChip"];
             fig: components["schemas"]["Fig"];
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
             /** Gain */
             gain?: components["schemas"]["RowGain"];
             /** Href */
@@ -2630,8 +2834,15 @@ export interface components {
             /** Restif */
             restIf?: components["schemas"]["GroupRest"];
             tags?: components["schemas"]["Tags"];
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "house" | "flat" | "villa" | "plot" | "building" | "savings_account" | "cash" | "fixed_deposit" | "fixed_saver" | "mis" | "kvp" | "ppf" | "life_policy" | "ulip" | "rent_deposit" | "share" | "mutual_fund" | "oeic" | "etf" | "commodity" | "investment_account" | "workplace_pension" | "sipp" | "nps";
             /** When */
             when?: string;
+            /** Where */
+            where: string;
             /** Xirr */
             xirr?: components["schemas"]["XirrMark"];
         };
@@ -2660,11 +2871,14 @@ export interface components {
         };
         /**
          * LoanDraw
-         * @description A loan's drawing; `top` is what a length of 1 stands for.
+         * @description A loan's drawing; `top` is what a length of 1 stands for, `course` the part of it that is one course of the
+         *     rock.
          */
         LoanDraw: {
             /** All */
             all?: components["schemas"]["Fig"];
+            /** Course */
+            course?: number;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2680,6 +2894,10 @@ export interface components {
             off?: components["schemas"]["Fig"];
             /** Planend */
             planEnd?: components["schemas"]["PlanEnd"];
+            /** Read */
+            read?: string;
+            /** Reads */
+            reads?: components["schemas"]["LoanRead"][];
             /**
              * Since
              * @enum {string}
@@ -2722,7 +2940,8 @@ export interface components {
         };
         /**
          * LoanMonth
-         * @description A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`.
+         * @description A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`, and
+         *     `pay` is that month's alone.
          */
         LoanMonth: {
             /** Below */
@@ -2746,10 +2965,38 @@ export interface components {
             off?: components["schemas"]["Fig"];
             /** Paid */
             paid?: components["schemas"]["Fig"];
+            /** Pay */
+            pay?: components["schemas"]["LoanPay"];
             /** Plany */
             planY?: number;
             /** Still */
             still?: components["schemas"]["Fig"];
+        };
+        /**
+         * LoanPay
+         * @description One month's own payment: `off` and `interest` make `fig`, and `over` is beside it. The lengths are parts of the
+         *     loan's largest payment.
+         */
+        LoanPay: {
+            fig: components["schemas"]["Fig"];
+            /** Interest */
+            interest?: components["schemas"]["Fig"];
+            /** Interesty */
+            interestY?: number;
+            /** Off */
+            off?: components["schemas"]["Fig"];
+            /** Offy */
+            offY?: number;
+            /** Over */
+            over?: components["schemas"]["Fig"];
+        };
+        /** LoanRead */
+        LoanRead: {
+            /** Day */
+            day: string;
+            left: components["schemas"]["Fig"];
+            /** Lefty */
+            leftY: number;
         };
         /** LoanYear */
         LoanYear: {
@@ -3410,6 +3657,8 @@ export interface components {
             says?: components["schemas"]["PicSay"][];
             /** Sums */
             sums?: components["schemas"]["PicSum"][];
+            /** Time */
+            time?: components["schemas"]["Timeline"];
             /** Today */
             today: string;
         };
@@ -3526,7 +3775,8 @@ export interface components {
         /**
          * RecordSheet
          * @description One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record, a
-         *     deleted one, or one a viewer is not shown; `masked` as on the Assets page.
+         *     deleted one, or one a viewer is not shown; `masked` as on the Assets page. `what` and `where` are left out of a
+         *     missing one alone.
          */
         RecordSheet: {
             /** Admin */
@@ -3537,6 +3787,11 @@ export interface components {
             ask: string;
             /** Chips */
             chips: components["schemas"]["RecChip"][];
+            /**
+             * Form
+             * @enum {string}
+             */
+            form?: "silver" | "house" | "flat" | "villa" | "plot" | "building";
             /** Id */
             id: string;
             /**
@@ -3581,6 +3836,13 @@ export interface components {
             valueNote?: string;
             /** Valuesource */
             valueSource?: components["schemas"]["RowSource"];
+            /**
+             * What
+             * @enum {string}
+             */
+            what?: "house" | "flat" | "villa" | "plot" | "building" | "savings_account" | "cash" | "fixed_deposit" | "fixed_saver" | "mis" | "kvp" | "ppf" | "life_policy" | "ulip" | "rent_deposit" | "share" | "mutual_fund" | "oeic" | "etf" | "commodity" | "investment_account" | "workplace_pension" | "sipp" | "nps";
+            /** Where */
+            where?: string;
             /** Xirr */
             xirr?: components["schemas"]["XirrChip"];
         };
@@ -4108,6 +4370,101 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** TimeFlow */
+        TimeFlow: {
+            /** At */
+            at: number;
+            /** Day */
+            day: string;
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "in" | "out" | "fee";
+        };
+        /** TimePair */
+        TimePair: {
+            /**
+             * Apart
+             * @constant
+             */
+            apart?: true;
+            fig?: components["schemas"]["Fig"];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text?: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone?: "own" | "owed" | "in" | "grew" | "up" | "down";
+        };
+        /** TimeStop */
+        TimeStop: {
+            /**
+             * About
+             * @constant
+             */
+            about?: true;
+            /** At */
+            at: number;
+            /** Day */
+            day?: string;
+            /**
+             * Done
+             * @constant
+             */
+            done?: true;
+            fig?: components["schemas"]["Fig"];
+            /** Gone */
+            gone?: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Lights */
+            lights?: string[];
+            /** Line */
+            line?: number;
+            /**
+             * Mark
+             * @enum {string}
+             */
+            mark: "bought" | "value" | "opened" | "interest" | "payout" | "premium" | "credit" | "year" | "payment" | "balance" | "price" | "handover" | "unlock" | "end";
+            /** Name */
+            name: string;
+            /** Pairs */
+            pairs?: components["schemas"]["TimePair"][];
+            /** Quiet */
+            quiet?: components["schemas"]["Bit"][];
+            /** Short */
+            short: string;
+            /** Size */
+            size?: number;
+            /** Text */
+            text: components["schemas"]["Bit"][];
+        };
+        /** Timeline */
+        Timeline: {
+            /** Flows */
+            flows?: components["schemas"]["TimeFlow"][];
+            /** Here */
+            here: number;
+            /** Share */
+            share?: components["schemas"]["SliceDraw"];
+            /**
+             * Shows
+             * @enum {string}
+             */
+            shows: "owed" | "gain" | "coins" | "term" | "plain";
+            /** Stops */
+            stops: components["schemas"]["TimeStop"][];
+            /** Today */
+            today: number;
+        };
         /** Trail */
         Trail: {
             /** Aside */
@@ -4189,6 +4546,16 @@ export interface components {
             value: components["schemas"]["Fig"];
             /** Y */
             y: number;
+        };
+        /**
+         * TriedTime
+         * @description MA-501: a try on the scale of the record's ruler.
+         */
+        TriedTime: {
+            /** Line */
+            line?: number;
+            /** Size */
+            size?: number;
         };
         /** UserEntity */
         UserEntity: {
@@ -4301,6 +4668,8 @@ export interface components {
             say: components["schemas"]["Bit"];
             /** Steps */
             steps?: components["schemas"]["TriedStep"][];
+            /** Time */
+            time?: components["schemas"]["TriedTime"];
             /** Up */
             up?: components["schemas"]["Fig"];
         };

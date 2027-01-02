@@ -348,13 +348,19 @@ def full_page() -> d.AssetsPage:
         when="2027-03-01",
         period="2027-q1",
         rest_if=REST,
+        what="mutual_fund",
+        where="IN",
+        form="silver",  # no fund has one: here so that every field is filled once
     )
     group = d.ListGroup(
         id="investments",
         label="Investments",
         tone="c3",
         total=gbp("49909"),
-        rows=(row, d.ListRow(id="b", href="/assets/b", lead="B", name="B", note="n", fig=gbp("1"))),
+        rows=(
+            row,
+            d.ListRow(id="b", href="/assets/b", lead="B", name="B", note="n", fig=gbp("1"), what="share", where="GB"),
+        ),
         name="Investments",
         noun=d.KindNoun(one="investment", many="investments"),
         count=30,
@@ -547,6 +553,9 @@ def full_sheet() -> s.AssetSheet:
         lock="Only an admin corrects a figure",
         ask="Ask about Parag Parikh",
         update="Update Parag Parikh",
+        what="mutual_fund",
+        where="IN",
+        form="silver",  # no fund has one: here so that every field is filled once
     )
 
 
@@ -636,7 +645,10 @@ def test_ma217_ac1_the_page_is_camel_case_with_amounts_as_text_and_ratios_as_num
         "name": "B",
         "note": "n",
         "fig": {"amount": "1", "currency": "GBP"},
+        "what": "share",
+        "where": "GB",
     }
+    assert (row["what"], row["where"], row["form"]) == ("mutual_fund", "IN", "silver")
     assert body["menus"][0]["valueLabel"] == "Investments"
     summary = body["summary"]
     assert summary["byKind"][0]["shareText"] == "50%"
@@ -679,6 +691,7 @@ def test_ma217_ac2_the_sheet_is_camel_case_with_its_xirr_working_and_sections() 
     assert stats["noteIcon"] == "info"
     assert stats["stats"][0]["fig"] == {"amount": "87.30", "currency": "GBP"}
     assert body["sections"][5]["rows"] == [{"name": "a.pdf", "note": "Nov"}]
+    assert (body["what"], body["where"], body["form"]) == ("mutual_fund", "IN", "silver")
 
 
 def test_ma217_ac2_the_missing_sheet_says_so_and_nothing_else_optional() -> None:
@@ -784,7 +797,8 @@ def test_ma217_ac1_an_optional_field_is_not_required_and_missing_and_strong_are_
     assert {"id", "kind", "value", "sections", "admin"} <= set(sheet["required"])
     assert schemas["WorkingRow"]["properties"]["strong"] == {"const": True, "title": "Strong", "type": "boolean"}
     assert schemas["XirrWorking"]["properties"]["heads"]["maxItems"] == 3
-    assert set(schemas["ListRow"]["required"]) == {"id", "href", "lead", "name", "note", "fig"}
+    assert set(schemas["ListRow"]["required"]) == {"id", "href", "lead", "name", "note", "fig", "what", "where"}
+    assert not {"what", "where", "form"} & set(sheet["required"]), "a missing sheet is of no thing"
 
 
 def test_ma217_ac1_the_two_routes_are_published_with_their_refusals(published: dict[str, Any]) -> None:

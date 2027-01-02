@@ -97,7 +97,7 @@ export class Scene {
 	}
 
 	/** The islands and the stones, made anew. */
-	build(isles: readonly WorldIsle[], stones: readonly WorldStone[], hidden: boolean): void {
+	build(isles: readonly WorldIsle[], stones: readonly WorldStone[], hidden: boolean, today?: string): void {
 		for (const isle of this.isles) {
 			isle.node.remove();
 			isle.cast.remove();
@@ -107,7 +107,7 @@ export class Scene {
 			s.cast.remove();
 		}
 		this.isles = isles.map((isle, i) => {
-			const made = new DrawnIsle(isle, stones, hidden);
+			const made = new DrawnIsle(isle, stones, hidden, today);
 			// no two islands ride at quite the same height
 			made.bob = isles.length > 2 ? ([0, 0.16, -0.22, 0.12, -0.3][i % 5] ?? 0) : 0;
 			made.cast.style.zIndex = '8';

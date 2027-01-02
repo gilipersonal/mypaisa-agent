@@ -6,7 +6,7 @@ import { FakeNode } from '#lib/world/flat/testing.ts';
 import { debtThing } from '#lib/world/debts.ts';
 import { makeStuff } from '#lib/world/stuff.ts';
 import type { Three } from '#lib/world/types.ts';
-import { SIDE } from './lens.ts';
+import { sideOf } from './lens.ts';
 import { openSolid } from './solid.ts';
 import type { Shot, Solid } from './solid.ts';
 
@@ -68,7 +68,7 @@ const pen = {
 const canvasOf = (width: number, context: object | null = pen): HTMLCanvasElement =>
 	({ width, height: width, getContext: () => context }) as unknown as HTMLCanvasElement;
 const shotOf = (more: Partial<Shot> = {}): Shot => ({
-	what: 'car',
+	what: 'car_loan',
 	tone: 'c4',
 	nth: 0,
 	night: false,
@@ -93,10 +93,10 @@ afterEach(() => {
 describe('the one renderer', () => {
 	it('MA-496: draws the thing that is asked for alone, from its best side and turned as told', () => {
 		solid.draw(canvasOf(240), shotOf());
-		solid.draw(canvasOf(240), shotOf({ what: 'phone', tone: 'c1', turn: 1 }));
-		expect(seen.map(({ things }) => things)).toEqual([['car'], ['phone']]);
-		expect(seen[0]?.turn).toBeCloseTo(SIDE.car, 5);
-		expect(seen[1]?.turn).toBeCloseTo(SIDE.phone + 1, 5);
+		solid.draw(canvasOf(240), shotOf({ what: 'bnpl', tone: 'c1', turn: 1 }));
+		expect(seen.map(({ things }) => things)).toEqual([['car_loan'], ['bnpl']]);
+		expect(seen[0]?.turn).toBeCloseTo(sideOf({ what: 'car_loan' }), 5);
+		expect(seen[1]?.turn).toBeCloseTo(sideOf({ what: 'bnpl' }) + 1, 5);
 	});
 
 	it('MA-496: builds a thing once for each look and each theme, however often it is drawn', () => {
@@ -107,6 +107,8 @@ describe('the one renderer', () => {
 		expect(solid.has(shotOf({ night: true }))).toBe(false);
 		expect(solid.has(shotOf({ nth: 1 }))).toBe(false);
 		expect(solid.has(shotOf({ pale: true }))).toBe(false);
+		expect(solid.has(shotOf({ where: 'IN' }))).toBe(false);
+		expect(solid.has(shotOf({ form: 'flat' }))).toBe(false);
 		solid.draw(canvasOf(240), shotOf({ night: true }));
 		expect(kit.thing).toHaveBeenCalledTimes(2);
 	});
@@ -134,8 +136,8 @@ describe('the one renderer', () => {
 	});
 
 	it('MA-496: one that stands still fills its square, one that turns keeps its place in it', () => {
-		solid.draw(canvasOf(96), shotOf({ what: 'raft', tone: 'owed', tight: true }));
-		solid.draw(canvasOf(96), shotOf({ what: 'raft', tone: 'owed' }));
+		solid.draw(canvasOf(96), shotOf({ what: 'credit_card', tone: 'owed', tight: true }));
+		solid.draw(canvasOf(96), shotOf({ what: 'credit_card', tone: 'owed' }));
 		const [still, turning] = seen;
 		expect(still?.window).toBeGreaterThan(500);
 		expect(still?.window).toBeLessThan(900);

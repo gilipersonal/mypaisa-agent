@@ -211,6 +211,69 @@
 			],
 			"taken": "2026-12-02",
 			"takenLabel": "Wed 2 Dec 2026"
+		},
+		"time": {
+			"shows": "plain",
+			"here": 0,
+			"today": 1.0,
+			"stops": [
+				{
+					"id": "now",
+					"mark": "balance",
+					"name": "Balance",
+					"label": "Wed 2 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-02",
+					"done": true,
+					"fig": {
+						"amount": "37290",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "37290",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is its balance today. No other balance is on record."
+						}
+					],
+					"at": 1.0,
+					"size": 1.0,
+					"lights": [
+						"age",
+						"share"
+					]
+				}
+			],
+			"share": {
+				"kind": "slice",
+				"share": 0.0156,
+				"of": "the cash the household can use now",
+				"total": {
+					"amount": "21708",
+					"currency": "GBP"
+				},
+				"count": 17,
+				"others": {
+					"amount": "21370",
+					"currency": "GBP"
+				},
+				"owners": [
+					{
+						"name": "Mani",
+						"share": 1.0,
+						"fig": {
+							"amount": "37290",
+							"currency": "INR"
+						}
+					}
+				],
+				"taken": "2026-12-02",
+				"takenLabel": "Wed 2 Dec 2026"
+			}
 		}
 	}
 }

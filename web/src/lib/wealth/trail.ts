@@ -71,6 +71,8 @@ export interface WhatIfStop {
 	 * the slider reaches; a deposit has its quarters in their place. */
 	heights?: number[];
 	steps?: TriedStep[];
+	/** MA-501: the island at it, on its timeline's own scale (`TimeStop.size` and `.line`). */
+	time?: { size?: number; line?: number };
 }
 
 export interface WhatIf {

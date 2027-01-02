@@ -1,0 +1,41 @@
+{
+ "name": "The climb",
+ "line": "What you owe is a paper mountain you walk down, and the thing it bought waits over the far end on a chain.",
+ "best": "One look says how much is left and how far there is to go, and the last step brings the house down to the shore.",
+ "gives": "What is left at every month, what each payment did, when the rate changes, what the extra payment saved, and the day it is yours.",
+ "pages": {
+  "mortgage": {
+   "try": [
+    "Press the right arrow once: the walker goes to the gate, where the fixed rate ends in June 2028.",
+    "Press it again: the chain falls, the house comes down and lands on the shore in October 2045.",
+    "Drag the land sideways: the card says what is left at each month.",
+    "Press Look inside (on a phone, pull the blue card up first): the land opens and shows how much of each payment is interest.",
+    "Press the magnifier: the house comes close. Drag it to turn it."
+   ]
+  },
+  "open": {
+   "try": [
+    "Move a finger or the mouse over the hill: the lantern shines where you point.",
+    "Press the right arrow three times: the light finds three blank signs, for the payment, the rate and the end.",
+    "Press Add the payment (on a phone, pull the green card up first) to fill in what is missing.",
+    "Slide Try a payment: a path goes down the hill and says how many payments it takes, before any interest."
+   ]
+  },
+  "card": {
+   "try": [
+    "Press the left arrow: the tide comes in with the statement, £1,458.",
+    "Press the right arrow: it is paid in full and the sea goes out again.",
+    "Press See it again (on a phone, pull the card up first): the tide comes in and goes out once more.",
+    "Look at the pole in the water: it marks how high the sea stood on 1 November."
+   ]
+  },
+  "clear": {
+   "try": [
+    "Press Walk it again (on a phone, pull the card up first): the walker goes back to the top and comes down all 24 steps.",
+    "Press the left arrow: halfway, with £4,800 left and the car back in the air.",
+    "Press The shore to come back to today, with the car on the ground.",
+    "Press Show all 25 events, lower on the page, to read every payment."
+   ]
+  }
+ }
+}

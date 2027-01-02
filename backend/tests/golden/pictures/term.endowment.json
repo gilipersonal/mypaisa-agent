@@ -411,6 +411,108 @@
 			],
 			"counted": true,
 			"givenUp": true
+		},
+		"time": {
+			"shows": "term",
+			"here": 0,
+			"today": 0.0,
+			"stops": [
+				{
+					"id": "now",
+					"mark": "value",
+					"name": "Today",
+					"label": "Wed 2 Dec 2026",
+					"short": "Now",
+					"day": "2026-12-02",
+					"done": true,
+					"fig": {
+						"amount": "526000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "526000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is what it is worth if it is given up today"
+						},
+						{
+							"text": ", "
+						},
+						{
+							"fig": {
+								"amount": "4774",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "cover",
+							"label": "Life cover",
+							"fig": {
+								"amount": "1350000",
+								"currency": "INR"
+							}
+						}
+					],
+					"at": 0.0,
+					"size": 0.2247,
+					"lights": [
+						"now",
+						"cover"
+					]
+				},
+				{
+					"id": "end",
+					"mark": "end",
+					"name": "It matures",
+					"label": "Mon 9 Sep 2041",
+					"short": "Sep 2041",
+					"day": "2041-09-09",
+					"fig": {
+						"amount": "2341000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It pays "
+						},
+						{
+							"fig": {
+								"amount": "2341000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ", and the cover ends."
+						}
+					],
+					"pairs": [
+						{
+							"key": "more",
+							"label": "More than its value today",
+							"fig": {
+								"amount": "1815000",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 1.0,
+					"size": 1.0,
+					"lights": [
+						"end",
+						"day:14"
+					]
+				}
+			]
 		}
 	}
 }

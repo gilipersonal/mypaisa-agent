@@ -1,20 +1,22 @@
 <script lang="ts">
-	// The frame every debt's own page stands in (MA-496, option 1d, picked 29 Dec 2026; docs/design/reviews/MA-496/1d/): the
-	// picture its record asks for, and round it everything a debt's page has had: its figures with their pencils, its
-	// events and every payment, its details, its files, its what-ifs and notes, who may correct it, Update. Beside the
-	// picture stands one sheet: a card on a wide page, on a phone the sheet at the foot of the screen, which then holds all
-	// of the page. A figure is corrected over the page in the one editor (`records/Sheet.svelte` keeps it, the saving and
-	// the file viewer), and what a corrected one keeps stands under the figures it belongs to. Every length, share and
-	// sentence is the api's.
-	import { untrack, type Snippet } from 'svelte';
+	// The frame every debt's own page stands in (MA-496; MA-505, d2, picked as the island that is held): the island its
+	// record asks for, and round it everything a debt's page has had: its figures with their pencils, its events and every
+	// payment, its details, its files, its what-ifs and notes, who may correct it, Update. On a phone the island is the
+	// screen and all else is in the sheet at its foot. A figure is corrected over the page in the one editor
+	// (`records/Sheet.svelte` keeps it, the saving and the file viewer), and what a corrected one keeps stands under the
+	// figures it belongs to. Every length, share and sentence is the api's.
+	import { tick, untrack, type Snippet } from 'svelte';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Lock from '@lucide/svelte/icons/lock';
+	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { resolve } from '$app/paths';
 	import Bars from '#lib/components/records/Bars.svelte';
 	import Bits from '#lib/components/records/Bits.svelte';
+	import History from '#lib/components/records/History.svelte';
 	import type { CopyState } from '#lib/components/records/key-details.svelte.ts';
 	import Money from '#lib/components/records/Money.svelte';
 	import RecChip from '#lib/components/records/RecChip.svelte';
@@ -31,6 +33,7 @@
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import '#lib/styles/isles.css';
 	import '#lib/styles/debts-loan.css';
+	import '#lib/styles/debts-hold.css';
 	import '#lib/styles/debts-tint.css';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { FileRow, KeyDetail, RecordEdit } from '#lib/wealth/records.ts';
@@ -40,13 +43,19 @@
 	import Missing from '../bits/Missing.svelte';
 	import Stats from '../bits/Stats.svelte';
 	import { tint } from '../bits/tint.ts';
+	import { homeOf } from '../facts.ts';
 	import { hideDebt } from '../hide.ts';
 	import { lookOf } from '../isle/look.ts';
+	import { knownOf, type Known } from '../known.ts';
 	import type { DebtLook } from '../parts.ts';
-	import { Reading } from '../reading.svelte.ts';
+	import { measured } from '../../through/sizes.ts';
+	import { skyPaint } from '../../through/sky.ts';
 	import { editTitle, noteOf, partsOf, splitYears, toldOf } from './page.ts';
-	import type { DrawnSheet, Frame, Part, PictureModule, StandAs } from './picture.ts';
-	import { FLOATS_FROM, roomOf, SIDE } from './room.ts';
+	import { pictured } from '#lib/world/debt-plots.ts';
+	import type { DrawnSheet, PictureModule } from './picture.ts';
+	import { BESIDE_FROM, roomOf } from './room.ts';
+	import { saidOf } from '../card/credit.ts';
+	import type { Act, Move } from './story.ts';
 
 	let {
 		sheet,
@@ -66,7 +75,7 @@
 		files
 	}: {
 		sheet: DrawnSheet;
-		/** The picture's file, fetched with this one (`open.ts`); none, and the page is whole without it. */
+		/** The island and its words, fetched with this one (`open.ts`); none, and the page is whole without it. */
 		picture: PictureModule | undefined;
 		/** What stands for it on Debts; worked out from the record alone where that page has not been read. */
 		look?: DebtLook | undefined;
@@ -93,20 +102,27 @@
 
 	const drawn = $derived(privacy.on ? hideDebt(sheet.drawn) : sheet.drawn);
 	const parts = $derived(toldOf(partsOf(sheet), drawn));
+	/** A card in credit owes nothing: its figure is said without the minus, everywhere on the page. */
+	const credit = $derived(
+		drawn.draw.kind === 'card' && drawn.draw.state === 'credit' ? saidOf(sheet.value, '', true).fig : undefined
+	);
 	const history = $derived(splitYears(parts.events?.history, sheet.drawn));
-	const reading = new Reading();
+	const story = $derived(picture?.storyOf({ sheet, drawn, hidden: privacy.on }) ?? undefined);
+	// compared by what it says: the page is handed a new sheet with every press, and the island is built again for another one
+	const facts = $derived(JSON.stringify(knownOf(sheet)));
+	const known = $derived(JSON.parse(facts) as Known);
+	let stage = $state<{ turnTo: (move: Move) => void; sweep: (by: 1 | -1) => void }>();
 
 	/* ---------- where things stand ---------- */
 
 	const wide = $derived(page.width >= CARD_FROM);
 	let hero = $state<HTMLElement>();
-	let card = $state<HTMLElement>();
-	let size = $state.raw({ width: 0, card: 0, view: 0, top: 0 });
+	let size = $state.raw({ width: 0, view: 0, top: 0 });
 	let at = $state<Height>('low');
-	/** What a phone's sheet covers of the screen, and what it covered when it last stood low. */
+	/** What a phone's sheet covers of the screen. */
 	let cover = $state(0);
-	const floats = $derived(wide && size.width >= FLOATS_FROM);
-	const room = $derived(roomOf({ ...size, wide, floats, tall: picture?.tall, at, cover }));
+	const beside = $derived(wide && (size.width === 0 ? page.width : size.width) >= BESIDE_FROM);
+	const room = $derived(roomOf({ phone: !wide, beside, view: size.view, top: size.top, at, cover }));
 
 	function measure() {
 		const scroller = main();
@@ -114,31 +130,35 @@
 		const top = Math.round(
 			hero.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
 		);
-		const now = { width: hero.clientWidth, card: card?.offsetHeight ?? 0, view: scroller.clientHeight, top };
-		if (Object.entries(now).some(([k, v]) => size[k as keyof typeof now] !== v)) size = now;
+		const now = { width: hero.clientWidth, view: scroller.clientHeight, top };
+		if (now.width !== size.width || now.view !== size.view || now.top !== size.top) size = now;
 	}
 	$effect(() => {
 		const scroller = main();
 		if (!hero || !scroller) return;
-		const seen = new ResizeObserver(measure);
-		for (const part of [scroller, hero, card, scroller.querySelector('.mp-pagehead')]) if (part) seen.observe(part);
-		measure();
-		return () => {
-			seen.disconnect();
-		};
+		return measured([scroller, hero, scroller.querySelector('.mp-pagehead')], measure);
 	});
 
-	// A phone's sheet at half: the page goes up under its own heading by as much, so the picture keeps its room, and the
-	// picture goes with the sheet's edge from where its ground was.
-	const up = $derived(!wide && at !== 'low');
+	// A phone's sheet at half, or a window too low for the picture: the page goes up under its own heading by as much, so the
+	// picture keeps its room, and the picture goes with the sheet's edge from where its ground was. Once for each place to
+	// go, so a reader who scrolls back to the heading is left there.
+	const upBy = $derived(room.scroll);
+	let wasAt: Height = 'low';
 	$effect(() => {
-		const to = up ? size.top : 0;
+		const to = upBy;
 		const scroller = main();
 		if (wide || !scroller || size.view === 0) return;
-		untrack(() => {
-			if (Math.abs(scroller.scrollTop - to) > 1)
-				scroller.scrollTo({ top: to, behavior: calm() ? 'instant' : 'smooth' });
+		const moved = untrack(() => at) !== wasAt;
+		wasAt = untrack(() => at);
+		// the picture is only as tall as that once it is drawn again; with the sheet where it was, the page is there at once
+		let off = false;
+		void tick().then(() => {
+			if (!off && Math.abs(scroller.scrollTop - to) > 1)
+				scroller.scrollTo({ top: to, behavior: moved && !calm() ? 'smooth' : 'instant' });
 		});
+		return () => {
+			off = true;
+		};
 	});
 	let stood = 0;
 	$effect(() => {
@@ -147,7 +167,7 @@
 			const by = stood - now;
 			if (!wide && stood > 0 && Math.abs(by) > 2 && !calm())
 				hero
-					?.querySelector('.dl-scene')
+					?.querySelector('.dh-stage')
 					?.animate([{ transform: `translateY(${String(by)}px)` }, { transform: 'none' }], {
 						duration: 420,
 						easing: 'cubic-bezier(0.32, 0.72, 0, 1)'
@@ -155,16 +175,16 @@
 			stood = now;
 		});
 	});
-
-	/* ---------- which part stands where ---------- */
-
-	const ALL: readonly Part[] = ['stats', 'notes', 'events', 'details', 'files'];
-	const own = $derived(new Set(picture?.own));
-	const beside = $derived((picture?.beside ?? []).filter((p) => !own.has(p)));
-	const under = $derived(new Set(ALL.filter((p) => !own.has(p) && !beside.includes(p))));
-
-	/** On a phone a loan that repays and a card have Update among their own buttons; any other leaves it to the frame. */
-	const placed = $derived(picture !== undefined && (drawn.draw.kind === 'card' || drawn.draw.way === 'repays'));
+	/** What is pressed under the picture turns it, so it is brought back into sight. */
+	function shown() {
+		if (!wide) {
+			at = 'low';
+			return;
+		}
+		const scroller = main();
+		if (scroller && scroller.scrollTop > size.top + 60)
+			scroller.scrollTo({ top: size.top, behavior: calm() ? 'instant' : 'smooth' });
+	}
 
 	let ring = $state.raw<readonly string[]>([]);
 	let said = $state('');
@@ -198,25 +218,27 @@
 	const mine = $derived(look ?? lookOf(sheet.drawn));
 	const tone = $derived(/^c[1-5]$/.test(drawn.tone) ? drawn.tone : 'stone');
 	const dyed = $derived(tint({ tone: tone === 'stone' ? 'owed' : tone, nth: mine.nth }));
+	/** The second car of a household is a van, as it is on Debts. */
+	const { form } = $derived(pictured(mine));
+	/** The day's green and the night's amber, which the rock and the swatches beside its figures are in by day and by night. */
+	const paint = skyPaint();
 	/** "UK · Akash and Mashu, half each": the kind is said by the name. */
 	const whose = $derived(sheet.over.split(' · ').slice(1).join(' · '));
 
-	const frame: Frame = $derived({
-		uid,
-		stand,
-		value,
-		stats,
-		events,
-		details,
-		files: fileLine,
-		notes,
-		chips,
-		update,
-		edit,
-		say: (words: string) => {
-			said = words;
-		}
-	});
+	/** The asset it bought, whose own page leads here. */
+	const home = $derived(homeOf(sheet.drawn));
+
+	const turnTo = (id: string): (() => void) | undefined => {
+		const move = story?.eventAt(id);
+		return (
+			move &&
+			(() => {
+				stage?.turnTo(move);
+				// on a phone the row goes down with the sheet
+				if (!wide) hero?.querySelector<HTMLElement>('[role="slider"]')?.focus({ preventScroll: true });
+			})
+		);
+	};
 </script>
 
 {#snippet chips()}
@@ -237,7 +259,51 @@
 	{/if}
 {/snippet}
 
-{#snippet figure()}{@render value()}{/snippet}
+<!-- to MyPaisa, about this debt: the words wait in the composer -->
+{#snippet ask()}
+	<button
+		type="button"
+		class="dl-btn"
+		onclick={() => {
+			shell.compose(sheet.ask, sheet.title);
+		}}
+	>
+		<MessageCircle class="lc" aria-hidden="true" />Ask<span class="sr-only"> about {sheet.title}</span>
+	</button>
+{/snippet}
+
+{#snippet buttons()}{@render update()}{@render ask()}{/snippet}
+
+{#snippet act(a: Act, first: boolean)}
+	{#if a.does === 'payments' && history}
+		<History {history} uid="{uid}-ha" label={a.text} />
+	{:else if a.does === 'fill'}
+		<button
+			type="button"
+			class="dl-btn"
+			class:field={first}
+			aria-haspopup="dialog"
+			onclick={(e) => {
+				edit(a.field, e.currentTarget);
+			}}
+		>
+			<SquarePen class="lc" aria-hidden="true" />{a.text}
+		</button>
+	{:else if a.does === 'chat'}
+		<button
+			type="button"
+			class="dl-btn"
+			class:field={first}
+			onclick={() => {
+				shell.compose(a.words, sheet.title);
+			}}
+		>
+			<MessageCircle class="lc" aria-hidden="true" />{a.text}
+		</button>
+	{/if}
+{/snippet}
+
+{#snippet figure()}{#if credit}<Money fig={credit} />{:else}{@render value()}{/if}{/snippet}
 
 {#snippet plainHead()}
 	<Head
@@ -246,10 +312,10 @@
 		{figure}
 		alt={sheet.alt}
 		note={sheet.valueNote}
-		sub={[{ text: sheet.sub }]}
+		sub={story ? undefined : [{ text: sheet.sub }]}
 		{wide}
 		{chips}
-		act={picture ? undefined : update}
+		act={story ? undefined : update}
 	/>
 {/snippet}
 
@@ -257,7 +323,7 @@
 	{#each parts.stats as s, i (i)}
 		{@const fields = s.stats.flatMap((x) => (x.edit ? [x.edit.field] : []))}
 		<section class="dl-figures" aria-label={s.title ?? 'The figures'}>
-			<Stats stats={s.stats} {uid} {ring} cells={!wide || beside.includes('stats')} onedit={edit} />
+			<Stats stats={s.stats} {uid} {ring} onedit={edit} />
 			<div class="dl-kept">{@render after(fields)}</div>
 		</section>
 	{/each}
@@ -276,11 +342,18 @@
 {#snippet events()}
 	{#if parts.events}
 		{@const { title, aside, rows, foot } = parts.events}
-		<Events {title} {aside} {rows} {history} {foot} {uid} {ring} />
+		<Events {title} {aside} {rows} {history} {foot} {uid} {ring} goto={turnTo} />
 	{/if}
 {/snippet}
 
 {#snippet details()}
+	{#if home}
+		<a class="dl-d go" href={resolve('/assets/[id]', { id: home.id })}>
+			<span class="dl-lab">What it is on</span>
+			<b>{home.name}</b>
+			<span class="dl-d-a"><ChevronRight class="lc" aria-hidden="true" /></span>
+		</a>
+	{/if}
 	{#if parts.details}
 		<Details
 			rows={parts.details.rows}
@@ -325,7 +398,10 @@
 				<span class="dl-lab">{s.aside}</span>
 			</header>
 			{#if !privacy.on}
-				<Bars years={s.years} label="{s.title}, {s.years[0]?.label ?? ''} to {s.years.at(-1)?.label ?? ''}" />
+				<!-- its columns take their styles from the page's name, which a phone's sheet stands outside of -->
+				<div class="adp">
+					<Bars years={s.years} label="{s.title}, {s.years[0]?.label ?? ''} to {s.years.at(-1)?.label ?? ''}" />
+				</div>
 			{/if}
 			<Stats stats={s.stats} uid="{uid}-b" cells onedit={edit} />
 			<p class="dl-note"><RecIcon name="info" small /><span>{s.note}</span></p>
@@ -369,107 +445,87 @@
 	{/if}
 {/snippet}
 
-{#snippet part(p: Part)}
-	{#if p === 'stats'}{@render stats()}{:else if p === 'notes'}{@render notes()}{:else if p === 'events'}{@render events()}
-	{:else if p === 'details'}<div class="dl-ds">{@render details()}</div>{:else}<div class="dl-ds">
+<!-- all that stands under the picture, or in a phone's sheet -->
+{#snippet under()}
+	{@render stats()}
+	<div class="dl-two" class:lone={!parts.events}>
+		{#if parts.events}<div>{@render events()}</div>{/if}
+		<div class="dl-ds">
+			{@render details()}
 			{@render fileLine()}
-		</div>{/if}
+			{@render notes()}
+			{@render who()}
+			{@render saidLast()}
+		</div>
+	</div>
+	{#if parts.bars.length > 0 || parts.whatifs.length > 0}<div class="dl-two even">{@render more()}</div>{/if}
 {/snippet}
 
-{#snippet stand(as: StandAs)}
-	<div class="dl-side" bind:this={card}>
-		<Stand
-			bind:height={at}
-			label={as.label}
-			{tone}
-			class="dl-sht {dyed}"
-			onheight={(px: number) => {
-				cover = px;
-			}}
-			{...as.onswipe && { onswipe: as.onswipe }}
-		>
-			{#snippet head()}{#if as.head}{@render as.head()}{:else}{@render plainHead()}{/if}{/snippet}
-			{#snippet body()}
-				<div class="dl-bd {dyed}">
-					{@render as.body?.()}
-					{#each beside as p (p)}{@render part(p)}{/each}
-					{#if !wide}
-						{#each ALL.filter((p) => under.has(p)) as p (p)}{@render part(p)}{/each}
-						{@render more()}
-						{@render who()}
-						{@render saidLast()}
-						{#if !placed}{@render update()}{/if}
-					{/if}
-				</div>
-			{/snippet}
-		</Stand>
-	</div>
+{#snippet stand(first?: Snippet)}
+	<Stand
+		bind:height={at}
+		label={sheet.title}
+		{tone}
+		class="dl-sht {dyed}"
+		onheight={(px: number) => {
+			cover = px;
+		}}
+		onswipe={(by: 1 | -1) => stage?.sweep(by)}
+	>
+		{#snippet head()}{@render plainHead()}{/snippet}
+		{#snippet body()}
+			<div class="dl-bd {dyed}" style={paint}>
+				{@render first?.()}
+				{@render under()}
+				{#if !first}{@render update()}{/if}
+			</div>
+		{/snippet}
+	</Stand>
 {/snippet}
 
 <!-- `dl` is the hook the card's own styles take; the delete card has that name too, so nothing here is styled by it -->
-<div class="dl dl-page {dyed}" class:phone={!wide} class:floats class:up data-testid={TestIDs.debtDrawing}>
+<div class="dl dl-page {dyed}" class:phone={!wide} class:beside style={paint} data-testid={TestIDs.debtDrawing}>
 	<div class="sr-only">
 		<h2 id="{uid}-t">{sheet.title}</h2>
 		<p>{sheet.over}. {sheet.sub}.</p>
-		<p><Money fig={sheet.value} /> {noteOf(sheet, privacy.on)}.</p>
+		<p><Money fig={credit ?? sheet.value} /> {noteOf(sheet, privacy.on)}.</p>
 		{#if drawn.end.recorded}<p><Bits bits={drawn.end.say} /></p>{/if}
 		{#if sheet.line}<p><Words text={sheet.line} secrets={sheet.secret ? [sheet.secret] : []} /></p>{/if}
 	</div>
-	<div
-		class="dl-hero"
-		bind:this={hero}
-		style:height={wide ? undefined : `${String(room.hero)}px`}
-		style:--h="{room.height}px"
-	>
-		<a class="dl-back" href={resolve(back.href)}><ChevronLeft class="lc" aria-hidden="true" />{back.label}</a>
-		{#if picture}
-			{@const Picture = picture.default}
-			<Picture
-				{sheet}
-				{drawn}
-				look={mine}
-				{reading}
+	<div class="dl-hero" bind:this={hero} style:height={wide ? undefined : `${String(room.hero)}px`}>
+		{#if story && picture}
+			<picture.Stage
+				bind:this={stage}
+				{story}
+				drawn={sheet.drawn}
+				{known}
+				{form}
 				hidden={privacy.on}
-				{wide}
-				width={size.width}
+				title={sheet.title}
+				{whose}
+				{back}
+				phone={!wide}
+				{beside}
 				height={room.height}
-				side={floats ? SIDE : 0}
-				foot={room.foot}
-				{at}
-				{frame}
-				onsheet={(to: Height) => {
-					if (!wide) at = to;
-				}}
-				onstands={(ids: readonly string[]) => {
+				covered={at !== 'low'}
+				{chips}
+				{buttons}
+				{act}
+				sheet={stand}
+				onrings={(ids: readonly string[]) => {
 					ring = ids;
 				}}
+				onsay={(words: string) => {
+					said = words;
+				}}
+				onlow={shown}
 			/>
-		{:else}
-			<div class="dl-scene"></div>
-			{@render stand({ label: sheet.title })}
-		{/if}
+		{:else if wide}
+			<a class="dl-back" href={resolve(back.href)}><ChevronLeft class="lc" aria-hidden="true" />{back.label}</a>
+			<div class="dl-bare">{@render plainHead()}</div>
+		{:else}{@render stand()}{/if}
 	</div>
-
-	{#if wide}
-		{#if under.has('stats')}{@render stats()}{/if}
-		{#if under.has('events') || under.has('details') || under.has('files')}
-			<div class="dl-two" class:lone={!under.has('events') || !parts.events}>
-				{#if under.has('events') && parts.events}<div>{@render events()}</div>{/if}
-				<div class="dl-ds">
-					{#if under.has('details')}{@render details()}{/if}
-					{#if under.has('files')}{@render fileLine()}{/if}
-					{#if under.has('notes')}{@render notes()}{/if}
-					{@render who()}
-					{@render saidLast()}
-				</div>
-			</div>
-		{:else}
-			{#if under.has('notes')}{@render notes()}{/if}
-			{@render who()}
-			{@render saidLast()}
-		{/if}
-		{#if parts.bars.length > 0 || parts.whatifs.length > 0}<div class="dl-two even">{@render more()}</div>{/if}
-	{/if}
+	{#if wide}{@render under()}{/if}
 </div>
 <p class="sr-only" role="status">{said}</p>
 

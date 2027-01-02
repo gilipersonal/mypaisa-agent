@@ -22,6 +22,7 @@ import {
 import { blend, makeSky, skyAt, TOKENS, rgb, type Rgb, type Sky } from './sky.ts';
 import { makeStuff } from './stuff.ts';
 import { out } from './moves.ts';
+import { topsOf, type Top } from './tops.ts';
 import type {
 	IsleKind,
 	KindModel,
@@ -60,6 +61,8 @@ export interface StageIsle {
 	/** The model, drawn at the size it has now. */
 	body: THREE.Group;
 	things: Record<string, ThingModel>;
+	/** Where the pole of a thing's plate ends, for those that have a node of their own. */
+	tops: Map<string, Top>;
 	/** Its things as a swipe meets them, from left to right as the island turns. */
 	order: string[];
 	/** The top of what stands on it and the tip of its rock, as modelled at LAND. */
@@ -131,6 +134,8 @@ export interface StageOptions {
 	stones: readonly WorldStone[];
 	hidden: boolean;
 	night: boolean;
+	/** The day the document is of; today in London when left out. */
+	today?: string | undefined;
 	/** The world draws the sun's disc itself. */
 	disc: boolean;
 }
@@ -175,12 +180,13 @@ export interface Built {
  * phone, which would stand still if it had to do them all in one go. */
 export function* buildIsles(
 	T: Three,
-	{ isles, night, hidden }: Pick<StageOptions, 'isles' | 'night' | 'hidden'>
+	{ isles, night, hidden, today }: Pick<StageOptions, 'isles' | 'night' | 'hidden' | 'today'>
 ): Generator<undefined, Built> {
 	const stuff = makeStuff(T, night);
 	const models: KindModel[] = [];
 	for (const kind of isles) {
-		models.push(MAKERS[kind.id](stuff, { things: thingsOf(kind, hidden), r: LAND, tone: kind.tone, seed: kind.id }));
+		const things = thingsOf(kind, hidden);
+		models.push(MAKERS[kind.id](stuff, { things, r: LAND, tone: kind.tone, seed: kind.id, hidden, now: today }));
 		yield;
 	}
 	return { night, hidden, stuff, models };
@@ -235,6 +241,7 @@ export function makeStage(T: Three, o: StageOptions, { stuff, models }: Built = 
 			hold,
 			body,
 			things: model.things,
+			tops: topsOf(T, kind, model.things),
 			order,
 			top: box.max.y,
 			low: box.min.y,

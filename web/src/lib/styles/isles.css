@@ -8,8 +8,6 @@
 	/* what is written straight on the sky */
 	--isl-sky-ink: var(--mp-hero);
 	--isl-sky-ink-2: color-mix(in srgb, var(--mp-hero) 88%, var(--isl-sky-a));
-	--isl-leaf: color-mix(in srgb, var(--mp-chart-3) 74%, var(--mp-hero-ink));
-	--isl-water: color-mix(in srgb, var(--mp-chart-2) 40%, var(--mp-hero-ink));
 }
 .t-dark {
 	--isl-sky-a: color-mix(in srgb, var(--mp-hero) 80%, var(--mp-bg));
@@ -17,7 +15,6 @@
 	--isl-stone: color-mix(in srgb, var(--mp-hero-ink-2) 40%, var(--mp-hero));
 	--isl-sky-ink: var(--mp-hero-ink);
 	--isl-sky-ink-2: var(--mp-hero-ink-2);
-	--isl-leaf: color-mix(in srgb, var(--mp-chart-3) 62%, var(--mp-hero));
 }
 
 /* ---------- a kind's colours ---------- */
@@ -46,12 +43,8 @@
 	--i-dark: color-mix(in srgb, var(--k) 56%, var(--mp-hero));
 	--i-edge: color-mix(in srgb, var(--k) 56%, var(--mp-hero-ink));
 	--i-top: color-mix(in srgb, var(--k) 27%, var(--mp-hero-ink));
-	--i-lit: color-mix(in srgb, var(--k) 62%, var(--mp-hero-ink));
-	--i-side: color-mix(in srgb, var(--k) 26%, var(--mp-pause-bg));
-	--i-wall: color-mix(in srgb, var(--mp-pause-bg) 50%, var(--mp-hero-ink));
 	--i-rock-lit: color-mix(in srgb, var(--k) 84%, var(--mp-hero-ink));
 	--i-rock-shade: color-mix(in srgb, var(--k) 84%, var(--mp-hero));
-	--i-window: var(--mp-hero);
 }
 /* a brown mixed with white goes grey, so its light sides are mixed with cream */
 .isl-c4 {
@@ -69,12 +62,8 @@
 	--i-own: color-mix(in oklch, var(--k) 66%, var(--n));
 	--i-edge: color-mix(in oklch, var(--k) 88%, var(--n));
 	--i-top: color-mix(in srgb, var(--k) 78%, var(--mp-hero-ink));
-	--i-lit: var(--i-top);
-	--i-side: color-mix(in srgb, var(--k) 40%, var(--mp-hero-ink-2));
-	--i-wall: color-mix(in srgb, var(--k) 16%, var(--mp-hero-ink));
 	--i-rock-lit: var(--i-edge);
 	--i-rock-shade: var(--i-dark);
-	--i-window: color-mix(in srgb, var(--mp-chart-4) 88%, var(--mp-hero-ink));
 }
 .t-dark .isl-c1 {
 	--n: oklch(29% 0.19 none);
@@ -106,7 +95,7 @@
 .isl-mini .isl-edge {
 	fill: var(--i-edge);
 }
-.isl-mini :is(.isl-rock, .isl-own) {
+.isl-mini .isl-rock {
 	fill: var(--i-own, var(--k));
 }
 .isl-mini :is(.isl-rock-dark, .isl-dark) {
@@ -117,24 +106,6 @@
 }
 .isl-mini .isl-rock-shade {
 	fill: var(--i-rock-shade);
-}
-.isl-mini .isl-lit {
-	fill: var(--i-lit);
-}
-.isl-mini .isl-wall {
-	fill: var(--i-wall);
-}
-.isl-mini .isl-side {
-	fill: var(--i-side);
-}
-.isl-mini .isl-window {
-	fill: var(--i-window);
-}
-.isl-mini .isl-leaf {
-	fill: var(--isl-leaf);
-}
-.isl-mini .isl-water {
-	fill: var(--isl-water);
 }
 
 /* ---------- the picker ---------- */

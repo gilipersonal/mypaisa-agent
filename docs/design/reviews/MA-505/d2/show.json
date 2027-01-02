@@ -1,0 +1,40 @@
+{
+ "name": "The island through time",
+ "line": "What the loan bought stands on its rock: dark stone is what you still owe, green ground is what you have paid, and turning it turns the months.",
+ "best": "You see how much is still owed without reading a chart, and you can turn the mortgage to the month the chain lets go and the home is yours.",
+ "gives": "One thing at a time. Comparing two payments, or reading many months at once, takes the list of payments or the mountain behind, not the island.",
+ "pages": {
+  "mortgage": {
+   "try": [
+    "Drag the island sideways: each step is a month, and the big figure rolls with it.",
+    "Press the right arrow until October 2045: the chain drops, the lender's tag falls off the key, and the whole rock is green.",
+    "Press Look inside: that month's payment, split into what came off the loan and what was interest.",
+    "Press the dark stone for what is still owed, or the round arrow to come back to today."
+   ]
+  },
+  "open": {
+   "try": [
+    "Three places in the ground glow because nothing is on record for them. Press Payment?, Rate? or End?",
+    "Each one says what it would tell you and has one button to add it.",
+    "Press the date carved in the stone: the one day this loan was read.",
+    "Nothing here is guessed: the rock has no dark or green part, and there is no mountain."
+   ]
+  },
+  "card": {
+   "try": [
+    "Press the card, or push it sideways, to turn it over by hand.",
+    "Front: what is owed today. Back: the last statement and the day it was paid.",
+    "Watch the rock as it turns: dark on the day the statement came, green once it was paid.",
+    "Press Paid in full for the payment itself."
+   ]
+  },
+  "clear": {
+   "try": [
+    "The car stands free, and the chain that held it lies on the grass.",
+    "Press the left arrow, or drag, to go back through the two years: the chain is back on and the stone turns dark.",
+    "Each payment of £400 turned one course of stone green.",
+    "Press The chain to go to the month before it let go."
+   ]
+  }
+ }
+}

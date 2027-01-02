@@ -20,12 +20,13 @@ from mypaisa_agent.core.errors import (
 )
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity
 from mypaisa_agent.domain.kinds import EventType, FieldSpec, FieldType, KindSpec, KindViolation
-from mypaisa_agent.domain.records import EventDraft, EventSource
+from mypaisa_agent.domain.records import EventDraft, EventSource, OpeningDraft, RecordDraft
 from mypaisa_agent.domain.system import SystemActor
+from mypaisa_agent.seed.catalogue import load_catalogue
 from mypaisa_agent.services.records import RecordWriteService
 from mypaisa_agent.wealth.valuation import check_kind, fold
 from tests.fakes import CountingIds, FakeKinds, FakeMembers, FakeRecords, FakeStore, FakeUnitOfWork, FixedClock
-from tests.household import ARUN, HOUSEHOLD, KINDS, PID, SAVINGS, T0, as_principal, savings_draft
+from tests.household import ARUN, HOUSEHOLD, KINDS, PID, SAVINGS, T0, as_principal, gbp, savings_draft
 from tests.unit.test_wealth_asset_sheet_files import link
 
 pytestmark = pytest.mark.anyio
@@ -239,3 +240,33 @@ async def test_ma452_no_one_appends_a_kind_upgrade_as_an_event_and_no_kind_lists
     with pytest.raises(KindViolation, match="does not handle kind_upgrade"):
         check_kind(SAVINGS.model_copy(update={"events": (*SAVINGS.events, EventType.KIND_UPGRADE)}))
     assert world.store.of(PID).records[rid].version == 1
+
+
+async def test_ma503_a_property_moves_to_the_version_that_says_what_it_is_and_only_then_can_be_told(
+    world: World,
+) -> None:
+    """The catalogue's own two versions: one moved holds no word it was not told."""
+    world.add(*(s for s in load_catalogue() if s.kind == "property" and s.version in {4, 5}))
+    draft = RecordDraft(
+        kind="property",
+        kind_version=4,
+        for_member="arun",
+        country="GB",
+        ccy="GBP",
+        attrs={"name": "Made up cottage"},
+        opening=OpeningDraft(effective_date=date(2026, 6, 1), value=gbp("200000")),
+    )
+    rid = (await world.writes.register(as_principal(ARUN), draft, "home")).record.record_id
+    told = EventDraft(
+        type=EventType.CORRECTION,
+        effective_date=date(2026, 12, 1),
+        payload={"field": "form", "value": "villa"},
+        source=EventSource.INLINE_EDIT,
+    )
+    with pytest.raises(DoesNotFitKindError):
+        await world.writes.append_event(as_principal(ARUN), rid, told, 1, "c0")
+    before = world.store.of(PID).states[rid]
+    await world.writes.upgrade_kind(SYSTEM, rid, 5, 1, "upgrade:home:5")
+    assert world.store.of(PID).states[rid] == before.model_copy(update={"seq": 2})
+    done = await world.writes.append_event(as_principal(ARUN), rid, told, 2, "c1")
+    assert done.state.attrs["form"] == "villa"

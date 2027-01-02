@@ -1147,7 +1147,7 @@
           "fig": {
             "amount": "10000",
             "currency": "INR",
-            "pre": "−"
+            "pre": "+"
           },
           "icon": "calendar-check",
           "id": "sip-1",
@@ -1158,7 +1158,7 @@
           "fig": {
             "amount": "10000",
             "currency": "INR",
-            "pre": "−"
+            "pre": "+"
           },
           "icon": "calendar-check",
           "id": "sip-2",
@@ -1169,7 +1169,7 @@
           "fig": {
             "amount": "10000",
             "currency": "INR",
-            "pre": "−"
+            "pre": "+"
           },
           "icon": "flag",
           "id": "first",

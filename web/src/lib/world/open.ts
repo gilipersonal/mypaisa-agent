@@ -4,6 +4,7 @@
  * same place, once it is still. A device with no WebGL or only a slow, software one, and a reader who saves data, keep the
  * drawn one, as does everyone when anything in 3D fails or the graphics are lost. Whoever holds the world never notices:
  * what comes back is one `World`, and it answers for whichever is drawn. */
+import { able, idle, later } from './able.ts';
 import { drawnWorld } from './flat/flat.ts';
 import { groundCss } from './sky.ts';
 import type { MonthPose, IsleKind, Three, World, WorldEvents, WorldOptions, WorldPad } from './types.ts';
@@ -51,37 +52,12 @@ async function load(): Promise<Real> {
 	return { three, make, build };
 }
 
-function able(): boolean {
-	const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-	if (saves || window.matchMedia('(prefers-reduced-data: reduce)').matches) return false;
-	const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-	// a browser allows only so many at once: the one asked is given back
-	gl?.getExtension('WEBGL_lose_context')?.loseContext();
-	return gl !== null;
-}
-
-function idle(f: () => void): () => void {
-	// Safari has no idle callback, whatever the DOM types say
-	if (typeof window.requestIdleCallback !== 'function') {
-		const timer = setTimeout(f, 50);
-		return () => {
-			clearTimeout(timer);
-		};
-	}
-	const wait = window.requestIdleCallback(f, { timeout: 300 });
-	return () => {
-		window.cancelIdleCallback(wait);
-	};
-}
-
 const BROWSER: Means = {
 	drawn: drawnWorld,
 	able,
 	load,
 	idle,
-	later: (f, ms) => {
-		setTimeout(f, ms);
-	}
+	later
 };
 
 export function openWorld(o: WorldOptions, means: Means = BROWSER): World {
@@ -177,7 +153,7 @@ export function openWorld(o: WorldOptions, means: Means = BROWSER): World {
 
 	/** One island at a time, the page free to move and be pressed between two; then all of it. */
 	function build(it: Real): void {
-		const steps = it.build(it.three, { isles: o.isles, night: told.night, hidden: told.hidden });
+		const steps = it.build(it.three, { isles: o.isles, night: told.night, hidden: told.hidden, today: o.today });
 		const next = (): void => {
 			if (freed) return;
 			try {

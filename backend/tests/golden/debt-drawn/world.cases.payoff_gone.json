@@ -119,6 +119,8 @@
 	"drawn": {
 		"today": "2026-12-24",
 		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
 		"title": "Family loan",
 		"tone": "c3",
 		"who": "Akash’s",
@@ -144,7 +146,8 @@
 			"toGo": 1,
 			"since": "today",
 			"months": [{"month": "2027-01", "label": "Jan 2027", "left": {"amount": "0", "currency": "GBP"}, "leftY": 0.0}],
-			"marks": [{"id": "payoff", "day": "2026-10"}]
+			"marks": [{"id": "payoff", "day": "2026-10"}],
+			"read": "2026-12-24"
 		}
 	}
 }

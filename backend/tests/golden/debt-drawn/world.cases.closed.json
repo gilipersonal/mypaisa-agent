@@ -70,7 +70,7 @@
 			"aside": "12 payments made",
 			"rows": [
 				{"id": "last", "icon": "calendar-check", "title": "Payment · Sat 1 Aug 2026", "note": "the last on record", "fig": {"amount": "205", "currency": "GBP"}},
-				{"id": "first", "icon": "flag", "title": "First payment · Mon 1 Sep 2025", "note": "1 year at 5%", "fig": {"amount": "2400", "currency": "GBP"}}
+				{"id": "first", "icon": "flag", "title": "Borrowed · first payment Mon 1 Sep 2025", "note": "1 year at 5%", "fig": {"amount": "2400", "currency": "GBP"}}
 			],
 			"history": {
 				"open": "Show all 12 payments",
@@ -191,6 +191,8 @@
 	"drawn": {
 		"today": "2026-12-24",
 		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
 		"title": "Bike loan",
 		"by": "Harbour",
 		"tone": "c3",
@@ -243,7 +245,14 @@
 					"interest": {"amount": "10", "currency": "GBP"},
 					"off": {"amount": "195", "currency": "GBP"},
 					"interestLeft": {"amount": "55", "currency": "GBP"},
-					"still": {"amount": "2260", "currency": "GBP"}
+					"still": {"amount": "2260", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "195", "currency": "GBP"},
+						"interest": {"amount": "10", "currency": "GBP"},
+						"offY": 0.9513,
+						"interestY": 0.0487
+					}
 				},
 				{
 					"month": "2025-10",
@@ -255,7 +264,14 @@
 					"interest": {"amount": "19", "currency": "GBP"},
 					"off": {"amount": "392", "currency": "GBP"},
 					"interestLeft": {"amount": "46", "currency": "GBP"},
-					"still": {"amount": "2054", "currency": "GBP"}
+					"still": {"amount": "2054", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "196", "currency": "GBP"},
+						"interest": {"amount": "9", "currency": "GBP"},
+						"offY": 0.9553,
+						"interestY": 0.0447
+					}
 				},
 				{
 					"month": "2025-11",
@@ -267,7 +283,14 @@
 					"interest": {"amount": "27", "currency": "GBP"},
 					"off": {"amount": "589", "currency": "GBP"},
 					"interestLeft": {"amount": "38", "currency": "GBP"},
-					"still": {"amount": "1849", "currency": "GBP"}
+					"still": {"amount": "1849", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "197", "currency": "GBP"},
+						"interest": {"amount": "8", "currency": "GBP"},
+						"offY": 0.9593,
+						"interestY": 0.0407
+					}
 				},
 				{
 					"month": "2025-12",
@@ -279,7 +302,14 @@
 					"interest": {"amount": "35", "currency": "GBP"},
 					"off": {"amount": "787", "currency": "GBP"},
 					"interestLeft": {"amount": "30", "currency": "GBP"},
-					"still": {"amount": "1643", "currency": "GBP"}
+					"still": {"amount": "1643", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "197", "currency": "GBP"},
+						"interest": {"amount": "8", "currency": "GBP"},
+						"offY": 0.9633,
+						"interestY": 0.0367
+					}
 				},
 				{
 					"month": "2026-01",
@@ -291,7 +321,14 @@
 					"interest": {"amount": "42", "currency": "GBP"},
 					"off": {"amount": "985", "currency": "GBP"},
 					"interestLeft": {"amount": "23", "currency": "GBP"},
-					"still": {"amount": "1438", "currency": "GBP"}
+					"still": {"amount": "1438", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "198", "currency": "GBP"},
+						"interest": {"amount": "7", "currency": "GBP"},
+						"offY": 0.9673,
+						"interestY": 0.0327
+					}
 				},
 				{
 					"month": "2026-02",
@@ -303,7 +340,14 @@
 					"interest": {"amount": "48", "currency": "GBP"},
 					"off": {"amount": "1185", "currency": "GBP"},
 					"interestLeft": {"amount": "17", "currency": "GBP"},
-					"still": {"amount": "1232", "currency": "GBP"}
+					"still": {"amount": "1232", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "199", "currency": "GBP"},
+						"interest": {"amount": "6", "currency": "GBP"},
+						"offY": 0.9713,
+						"interestY": 0.0287
+					}
 				},
 				{
 					"month": "2026-03",
@@ -315,7 +359,14 @@
 					"interest": {"amount": "53", "currency": "GBP"},
 					"off": {"amount": "1385", "currency": "GBP"},
 					"interestLeft": {"amount": "12", "currency": "GBP"},
-					"still": {"amount": "1027", "currency": "GBP"}
+					"still": {"amount": "1027", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "200", "currency": "GBP"},
+						"interest": {"amount": "5", "currency": "GBP"},
+						"offY": 0.9754,
+						"interestY": 0.0246
+					}
 				},
 				{
 					"month": "2026-04",
@@ -327,7 +378,14 @@
 					"interest": {"amount": "57", "currency": "GBP"},
 					"off": {"amount": "1587", "currency": "GBP"},
 					"interestLeft": {"amount": "8", "currency": "GBP"},
-					"still": {"amount": "821", "currency": "GBP"}
+					"still": {"amount": "821", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "201", "currency": "GBP"},
+						"interest": {"amount": "4", "currency": "GBP"},
+						"offY": 0.9794,
+						"interestY": 0.0206
+					}
 				},
 				{
 					"month": "2026-05",
@@ -339,7 +397,14 @@
 					"interest": {"amount": "60", "currency": "GBP"},
 					"off": {"amount": "1789", "currency": "GBP"},
 					"interestLeft": {"amount": "5", "currency": "GBP"},
-					"still": {"amount": "616", "currency": "GBP"}
+					"still": {"amount": "616", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "202", "currency": "GBP"},
+						"interest": {"amount": "3", "currency": "GBP"},
+						"offY": 0.9835,
+						"interestY": 0.0165
+					}
 				},
 				{
 					"month": "2026-06",
@@ -351,7 +416,14 @@
 					"interest": {"amount": "63", "currency": "GBP"},
 					"off": {"amount": "1992", "currency": "GBP"},
 					"interestLeft": {"amount": "2", "currency": "GBP"},
-					"still": {"amount": "410", "currency": "GBP"}
+					"still": {"amount": "410", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "202", "currency": "GBP"},
+						"interest": {"amount": "3", "currency": "GBP"},
+						"offY": 0.9876,
+						"interestY": 0.0124
+					}
 				},
 				{
 					"month": "2026-07",
@@ -363,7 +435,14 @@
 					"interest": {"amount": "65", "currency": "GBP"},
 					"off": {"amount": "2195", "currency": "GBP"},
 					"interestLeft": {"amount": "0", "currency": "GBP"},
-					"still": {"amount": "205", "currency": "GBP"}
+					"still": {"amount": "205", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "203", "currency": "GBP"},
+						"interest": {"amount": "2", "currency": "GBP"},
+						"offY": 0.9917,
+						"interestY": 0.0083
+					}
 				},
 				{
 					"month": "2026-08",
@@ -375,10 +454,19 @@
 					"interest": {"amount": "65", "currency": "GBP"},
 					"off": {"amount": "2400", "currency": "GBP"},
 					"interestLeft": {"amount": "0", "currency": "GBP"},
-					"still": {"amount": "0", "currency": "GBP"}
+					"still": {"amount": "0", "currency": "GBP"},
+					"pay": {
+						"fig": {"amount": "205", "currency": "GBP"},
+						"off": {"amount": "204", "currency": "GBP"},
+						"interest": {"amount": "1", "currency": "GBP"},
+						"offY": 0.9957,
+						"interestY": 0.0041
+					}
 				}
 			],
-			"marks": [{"id": "first", "day": "2025-09-01"}, {"id": "last", "day": "2026-08-01"}]
+			"marks": [{"id": "first", "day": "2025-09-01"}, {"id": "last", "day": "2026-08-01"}],
+			"course": 0.0856,
+			"read": "2026-12-24"
 		}
 	}
 }

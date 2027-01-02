@@ -1,0 +1,93 @@
+/* MA-504, h2 "The sum, standing up": Home. The poster and the cards beside it; on a phone the poster is the top of the page itself. */
+:root { --wall: var(--gold); --foot: color-mix(in oklab, var(--mp-pause-bg) 50%, var(--mp-surface)); } .t-dark { --wall: color-mix(in oklab, var(--mp-hero) 62%, var(--mp-bg)); --foot: var(--mp-hero); }
+#rec { display: grid; gap: 12px; align-items: stretch; }
+.h-post { position: relative; overflow: hidden; background-color: var(--wall); height: 556px; margin: 0 -16px; border-radius: 0 0 28px 28px; isolation: isolate; }
+/* the day stands on the picture's gold here, so it takes the full ink */
+@media (max-width: 1023px) { .mp-pagehead .mp-ink2, #dev .mp-ink2.mp-foot { color: var(--mp-ink); } }
+.h-pic { position: absolute; inset: 0; z-index: 0; cursor: grab; background: linear-gradient(var(--wall) 30%, var(--foot) 72%); } .is-none .h-pic { background: none; cursor: default; } .h-pic:active { cursor: grabbing; } .h-pic canvas { display: block; }
+:is(.h-post.no-sum, .h-post.clear) :is(.t-owe, .t-net) { display: none; }
+
+/* the three figures: each stands on the thing it counts */
+.h-term { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; } .h-term :is(a, button) { pointer-events: auto; }
+.h-term .lb { display: flex; align-items: center; gap: 0 7px; font: 600 15px/20px var(--mp-font); white-space: nowrap; } .h-term .lb a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 1px; min-height: 44px; } .h-term .lb a:hover { text-decoration: underline; text-underline-offset: 3px; } .h-term .nm { font: inherit; }
+.h-term .fg { font: 800 24px/26px var(--mp-font-round); letter-spacing: -0.03em; white-space: nowrap; } .h-term .fg .sgn { margin-right: 0.12em; letter-spacing: 0; }
+.h-term .pc { font-weight: 500; }
+.t-own { position: absolute; left: 16px; right: 16px; top: 0; will-change: auto; } .t-own .lb { justify-content: space-between; font-size: 17px; line-height: 22px; font-weight: 700; min-height: 44px; } .t-own .fg { margin-top: -5px; font-size: min(19cqw, 76px); line-height: 1; letter-spacing: -0.045em; }
+.h-cur { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0; border: 0; background: none; font: 600 16px/20px var(--mp-font) !important; cursor: pointer; } .h-cur:hover { text-decoration: underline; text-underline-offset: 3px; }
+.h-term .chg .lit-b { border: 0; padding: 11px 0; margin: -11px 0; background: none; min-height: 44px; align-items: center; } .h-term .lit-b::after { display: none; }
+.t-owe, .t-net { text-align: left; } .t-net .lb, .t-owe .lb { min-height: 20px; } .t-owe .lb a { min-height: 44px; margin: -12px 0; }
+/* ours is written on the glass that is ours, in white, on every colour of it; on the clear glass it is ink by day */
+/* this box paints nothing: it says what the glass is at its lightest under the words (measured on the drawn picture, 3D and flat, by day and by night, six months), so that a check which cannot see a canvas has the true ground */
+.h-on.on { background-color: color-mix(in srgb, var(--day-1) 74%, var(--mp-coral)); } .t-dark .h-on.on { background-color: color-mix(in srgb, var(--day-1) 78%, var(--mp-coral)); }
+.t-net { pointer-events: none; } .t-net .lb { font-size: 19px; font-weight: 700; line-height: 22px; } .t-net .pc { font-weight: 700; } .t-net .fg { line-height: 1.06; } .on .t-net { color: var(--mp-hero-ink); --lit-fill: var(--mp-hero-lit-up); --lit-on: var(--mp-hero-lit-up-on); } #rec .on .t-net .lit { --lit-fill: var(--mp-hero-lit-up); --lit-on: var(--mp-hero-lit-up-on); } .h-post .t-net.hush { opacity: 0; }
+.t-owe .lb { font-size: 17px; font-weight: 700; } .h-post.part .t-net .fg { font-size: 46px; line-height: 46px; } .h-post.part .t-net .lb { font-size: 15px; font-weight: 600; }
+.h-term .chg { display: flex; align-items: center; gap: 5px; min-height: 24px; font: 500 14px/20px var(--mp-font); white-space: nowrap; }
+.h-end { position: absolute; left: 0; top: 0; z-index: 2; padding: 2px 8px 3px; border-radius: 8px; background-color: var(--mp-surface); font: 600 14px/19px var(--mp-font); white-space: nowrap; pointer-events: none; transition: opacity 200ms; } .h-end.off { opacity: 0; }
+.h-post::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 44px; background: linear-gradient(var(--sky-top, transparent), transparent); pointer-events: none; }
+.h-post.part :is(.t-owe) { opacity: 0; visibility: hidden; } .h-post:not(.ready) :is(.t-owe, .t-net, .h-slide, .h-end) { opacity: 0; }
+.t-owe, .t-net { transition: opacity 260ms; }
+
+/* a drawer that is out: its name, its figure, and the way in */
+.h-drawer { position: absolute; left: 0; top: 0; z-index: 3; } .h-plate { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 4px 8px 4px 14px; border-radius: 14px; color: var(--on); text-decoration: none; white-space: nowrap; box-shadow: var(--mp-shadow-raised); }
+.h-plate .tx { display: grid; } .h-plate .n { font: 600 14px/18px var(--mp-font); } .h-plate .v { font: 800 20px/24px var(--mp-font-round); letter-spacing: -0.02em; } .h-plate:hover .n { text-decoration: underline; text-underline-offset: 3px; }
+
+/* the months: the hand is on the picture itself; this is the same slider for a keyboard and a screen reader, and the steps */
+.h-slide { position: absolute; left: 0; top: 0; z-index: 2; min-height: 44px; pointer-events: none; border-radius: 12px; }
+.h-dock { position: static; } .h-row { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 12px; display: flex; gap: 8px; }
+.h-row button { min-height: 52px; border: 0; border-radius: 16px; background-color: var(--mp-hero); color: var(--mp-hero-ink); cursor: pointer; transition: transform 160ms var(--mp-ease), filter 160ms; } .t-dark .h-row button { background-color: var(--mp-hero-2); } .h-row button:active { transform: scale(0.97); } .h-row button:hover { filter: brightness(1.12); }
+.h-back { flex: none; width: 52px; display: grid; place-items: center; } .h-back[hidden] { display: none; }
+.h-next { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 12px 5px 16px; text-align: left; } .h-next .tx { display: grid; min-width: 0; } .h-next .w { font: 800 18px/22px var(--mp-font-round); letter-spacing: -0.01em; white-space: nowrap; } .h-next .n { font: 500 14px/19px var(--mp-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .h-next.still { margin: 0; min-height: 52px; box-sizing: border-box; border-radius: 16px; background-color: var(--mp-hero); color: var(--mp-hero-ink); } .h-next:disabled { cursor: default; filter: none; transform: none; } .h-next:disabled > .u-ic { opacity: 0; }
+
+/* ---------- the cards: a big flat field each, its name a door ---------- */
+.h-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.card { position: relative; box-sizing: border-box; min-width: 0; padding: 6px 14px 14px; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; } .card.all-p { grid-column: 1 / -1; } .card.plain { background-color: var(--mp-surface); }
+.card .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; } .card .hd h3 { margin: 0; font: inherit; } .card .hd .sd { font-size: 15px; white-space: nowrap; }
+.card .ft { margin-top: auto; }
+
+/* what it is made of: five drawers, each pulled by its own handle */
+.band { position: relative; display: grid; flex: 1 1 auto; max-height: 92px; grid-template-columns: auto minmax(0, 1fr) 44px minmax(84px, auto); column-gap: 0; align-items: center; width: 100%; min-height: 46px; margin: 0 0 4px; padding: 0 14px 0 9px; overflow: hidden; border: 0; border-radius: 11px; text-align: left; font: 600 16px/20px var(--mp-font); color: var(--on) !important; cursor: pointer; transition: transform 340ms var(--mp-ease), filter 160ms; } .band b { text-align: right; font: 800 17px/22px var(--mp-font-round); } .band .pc { text-align: right; font-weight: 500; font-size: 15px; } .band .pic { align-self: end; margin-right: 10px; } .band:hover { transform: translateX(6px); } .band[aria-pressed='true'] { transform: translateX(14px); } .band:active { filter: brightness(0.92); }
+.bands { flex: 1 1 auto; display: flex; flex-direction: column; } .two { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; } .two div { display: grid; min-width: 0; } .two dt { font-size: 15px; } .two dd { font: 800 20px/25px var(--mp-font-round); letter-spacing: -0.01em; } .two .rt { text-align: right; }
+
+/* a picture of the thing itself, from the round's own set */
+.pic { display: block; flex: none; } .pic svg { display: block; width: 100%; height: 100%; } .pic-none { display: block; width: 74%; height: 74%; margin: 13%; border-radius: 24%; background-color: var(--f, var(--mp-ink-2)); }
+
+/* debts: what is left of each, this month */
+.loan { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 6px; padding: 6px 0 9px; } .loan .n { grid-column: 1 / -1; font-size: 15px; line-height: 19px; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .loan b { font: 800 20px/24px var(--mp-font-round); letter-spacing: -0.01em; } .loan .pic { margin-top: -4px; } .loan.done b { display: flex; align-items: center; gap: 5px; font-size: 17px; } .loan .ln { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 24%, transparent); overflow: hidden; margin-top: 4px; } .loan .ln i { display: block; height: 100%; border-radius: 3px; background: currentColor; transform-origin: 0 0; }
+.loans { flex: 1; display: flex; flex-direction: column; } .freed { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .free { flex: 1; display: grid; align-content: center; gap: 6px; font: 800 26px/30px var(--mp-font-round); letter-spacing: -0.02em; text-wrap: balance; }
+.card .u-more { width: 100%; } .card .u-more.sm { width: auto; }
+
+/* what pays out next: a leaf of a calendar that turns */
+.leaf-w { position: relative; perspective: 700px; } .leaf { display: grid; justify-items: center; width: 100%; box-sizing: border-box; padding: 0 0 8px; border: 0; border-radius: 14px; overflow: hidden; background-color: var(--mp-hero-ink); color: var(--mp-hero) !important; cursor: pointer; backface-visibility: hidden; } .leaf .mo { width: 100%; padding: 5px 0; text-align: center; font: 700 15px/19px var(--mp-font); background-color: var(--mp-hero); color: var(--mp-hero-ink); } .leaf .bd { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; } .leaf .da { font: 800 54px/56px var(--mp-font-round); letter-spacing: -0.04em; } .leaf .in { font: 600 14px/18px var(--mp-font); } .leaf.off { position: absolute; inset: 0; transform-origin: 50% 0; opacity: 0; pointer-events: none; }
+.pays { padding: 9px 0 10px; } .come { font-size: 15px; line-height: 20px; margin-bottom: 9px !important; } .come b { font: 800 17px/20px var(--mp-font-round); } .pays b { display: block; font: 800 25px/29px var(--mp-font-round); letter-spacing: -0.02em; } .pays span { font-size: 15px; line-height: 19px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fly { position: fixed; left: 0; top: 0; padding: 5px 11px; border-radius: 12px; background-color: var(--mp-hero-lit-up); color: var(--mp-hero-lit-up-on); font: 800 18px/23px var(--mp-font-round); }
+.pair { display: flex; gap: 8px; } .pair .u-more { padding: 0 8px; } .pair .nx { flex: none; width: 48px; }
+
+/* whose it is, and where: they stand as tall as their shares */
+.k-gold { --f: var(--gold); --on: var(--mp-hero); background-color: var(--f); color: var(--on); } .t-dark .k-gold { --f: color-mix(in oklab, var(--gold) 92%, var(--mp-bg)); --on: var(--mp-bg); }
+.cols { flex: 1; display: grid; gap: 6px; align-items: end; min-height: 152px; } .cols.five { grid-template-columns: repeat(var(--a), minmax(0, 1fr)) 6px repeat(var(--b), minmax(0, 1fr)); }
+.col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; min-width: 44px; } .col .pc { font: 800 18px/22px var(--mp-font-round); } .col .up { display: block; height: calc(var(--s) * (100% - 66px)); min-height: 3px; margin: 3px 0 5px; border-radius: 8px 8px 3px 3px; background-color: var(--on); transform-origin: 50% 100%; transition: height 420ms var(--mp-ease), background-color 200ms; } .col .n { font: 600 15px/18px var(--mp-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .col .v { font: 500 14px/18px var(--mp-font); } .col:hover .up { filter: brightness(1.5); } .col[aria-pressed='true'] .up { background-color: var(--mp-hero-ink); } .col[aria-pressed='true'] .n { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+
+/* the largest: side by side on one scale */
+.bigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .big { display: grid; align-content: end; gap: 1px; text-decoration: none; color: inherit; min-width: 0; } .big .st { display: flex; flex-direction: column; justify-content: end; align-items: center; height: 98px; margin-bottom: 6px; } .big .st .pic { transition: transform 260ms var(--mp-ease); } .big:hover .pic { transform: translateY(-3px); } .big .st i { display: block; width: 100%; height: calc(var(--s) * 44px); min-height: 4px; border-radius: 9px 9px 3px 3px; background-color: var(--f); transform-origin: 50% 100%; } .big b { font: 800 18px/22px var(--mp-font-round); letter-spacing: -0.01em; } .big .n { font-size: 15px; line-height: 19px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px; } .big:hover .n { text-decoration: underline; text-underline-offset: 3px; }
+
+/* nothing yet */
+.h-none { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 24px; display: grid; gap: 12px; justify-items: start; } .h-none b { font: 800 34px/37px var(--mp-font-round); letter-spacing: -0.03em; text-wrap: balance; } .h-none p { font-size: 17px; line-height: 24px; max-width: 34ch; } .h-none a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 15px; background-color: var(--mp-hero); color: var(--mp-hero-ink) !important; font: 700 17px/22px var(--mp-font-round); text-decoration: none; } .h-ghost { position: absolute; inset: 0; width: 100%; height: 100%; }
+.is-none .h-cards { display: none; }
+
+/* the narrowest phone: the change keeps its arrow and its figure; the words are in its note */
+@container rec (max-width: 340px) { .h-term .chg > span:last-child { display: none; } .card { grid-column: 1 / -1; } .band { grid-template-columns: auto minmax(0, 1fr) 36px minmax(80px, auto); padding-right: 10px; font-size: 15px; } .band .pic { width: 32px !important; height: 32px !important; margin-right: 6px; } .band b { font-size: 16px; } .band .pc { font-size: 14px; } }
+/* the iPhone's own bar stands over the foot of the screen: the months are clear of it */
+html[data-device=iphone] .h-post { height: 518px; }
+@container rec (min-width: 700px) {
+	.h-post { margin: 0; border-radius: 28px; height: 100%; min-height: 740px; }
+	.h-term .fg { font-size: 44px; line-height: 46px; } .t-net .fg { line-height: 1.04; } .t-own { left: 28px; right: 28px; top: 14px; } .t-own .fg { font-size: 118px; line-height: 0.96; margin-top: -8px; } .h-term .chg { font-size: 16px; min-height: 28px; gap: 7px; } .h-end { font-size: 16px; line-height: 22px; padding: 3px 11px 4px; border-radius: 10px; } .t-own .lb { font-size: 20px; line-height: 26px; } .h-term .lb, .t-owe .lb, .t-net .lb { font-size: 20px; line-height: 26px; gap: 0 9px; } .h-post.part .t-net .fg { font-size: 76px; line-height: 74px; } .h-post.part .t-net .lb { font-size: 18px; } .h-cur { font-size: 18px !important; }
+	.h-row { left: 28px; right: 28px; bottom: 22px; } .h-row button { min-height: 58px; } .h-back { width: 58px; } .h-next { padding-left: 20px; } .h-next .tx { display: flex; align-items: baseline; gap: 14px; } .h-next .n { flex: 1; } .h-next .w { font-size: 24px; line-height: 28px; } .h-next .n { font-size: 16px; line-height: 21px; }
+	.card { padding-top: 3px; } .card .hd { min-height: 41px; } .two { padding-top: 6px; } .two dd { line-height: 23px; }
+	.band { min-height: 35px; font-size: 15px; grid-template-columns: auto minmax(0, 1fr) 36px minmax(74px, auto); padding: 0 9px 0 6px; } .band b { font-size: 15px; } .band .pc { font-size: 14px; }
+	.card.all-p:not(.all-d) { grid-column: auto; } .band { margin-bottom: 3px; } .loan { padding: 4px 0 7px; } .leaf { padding-bottom: 6px; } .leaf .mo { padding: 3px 0; } .leaf .da { font-size: 42px; line-height: 42px; } .leaf .bd { min-height: 44px; } .band .pic { margin-right: 6px; } .pays { padding: 6px 0 5px; } .come { margin-bottom: 7px !important; } .cols { min-height: 150px; gap: 2px; } .col .up { margin-inline: 2px; } .col { min-width: 0; } .col .n { font-size: 14px; letter-spacing: -0.02em; } .big .st { height: 68px; margin-bottom: 4px; } .big .st i { height: calc(var(--s) * 24px); } .loan { padding: 3px 0 6px; } .big .n { min-height: 19px; -webkit-line-clamp: 1; }
+	.is-none .h-post { min-height: 640px; }
+	.h-none { left: 28px; right: 28px; bottom: 32px; } .h-none b { font-size: 56px; line-height: 58px; }
+}
+@container rec (min-width: 1000px) { .h-cards { grid-template-columns: minmax(0, 174fr) minmax(0, 92fr) minmax(0, 174fr); } .h-cards .c-assets, .h-cards .c-whose { grid-column: span 2 !important; } }
+/* the iPhone is a device on a wide page: its own width decides, never the window's */
+@media (min-width: 1000px) { html:not([data-device=iphone]) #rec { grid-template-columns: minmax(0, 640fr) minmax(0, 464fr); } html:not([data-device=iphone]) .is-none .h-post { grid-column: 1 / -1; } }

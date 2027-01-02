@@ -18,7 +18,7 @@ from tests.accounts import Accounts
 from tests.debt_worlds import CARDS, CASES, PAYOFFS, WORLDS
 from tests.golden.seeded import asking
 from tests.golden.test_debt_drawn_golden import DEBTS, composed
-from tests.viewer import GUEST, Doc, Json, World, get, leaves, moved, scaled, worlds
+from tests.viewer import GUEST, Doc, Json, World, get, leaves, moved, scaled, sharing, worlds
 
 PAGE = "/v1/debts"
 MADE_UP = {"cases": CASES, "cards": CARDS, "payoffs": PAYOFFS}
@@ -48,6 +48,36 @@ def test_ma496_no_word_of_a_drawing_is_taken_for_an_account_number(name: str) ->
     doc = composed()[name]
     assert doc.drawn is not None
     assert mask_debt(doc, frozenset({"112233445566"})).drawn == doc.drawn
+
+
+@pytest.mark.parametrize(
+    ("who", "shares", "opens"),
+    [
+        ("akash", (), {"home", "flat_jaipur"}),
+        ("mashu", (), {"home", "flat_jaipur"}),
+        (GUEST, (), set[str]()),
+        (GUEST, ("mashu",), {"home"}),
+        (GUEST, ("akash",), {"home", "flat_jaipur"}),
+    ],
+    ids=["an admin", "a member", "nobody shares", "one shares", "another shares"],
+)
+def test_ma505_qa_d7_a_loan_leads_to_the_home_it_is_on_only_for_a_reader_who_can_open_it(
+    who: str, shares: tuple[str, ...], opens: set[str]
+) -> None:
+    """The home is Mashu's and Akash's, the flat Akash's alone. Everyone is told its name, as they always were; its id,
+    which is where a press leads, goes only where `GET /v1/assets` opens it, so nobody is led to Not found."""
+    held = WORLDS["cases"]()
+    world = World("cases", held.store, held.clock)
+    world = sharing(world, *shares) if shares else world
+    on = {"interest_only": ("Home, Reading", "home"), "pre_emi": ("Flat, Jaipur", "flat_jaipur"), "nothing_known": None}
+    with asking(world.app(), who) as client:
+        for debt, home in on.items():
+            drawn = cast("Doc", get(client, f"{PAGE}/{debt}")["drawn"])
+            name, asset = home or (None, None)
+            assert drawn.get("on") == name, debt
+            assert drawn.get("onId") == (asset if asset in opens else None), debt
+            if asset is not None:
+                assert bool(get(client, f"/v1/assets/{asset}").get("missing")) == ("onId" not in drawn), debt
 
 
 def hidden(held: Accounts, ids: tuple[str, ...]) -> dict[str, Json]:

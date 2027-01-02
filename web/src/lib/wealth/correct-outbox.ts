@@ -67,13 +67,14 @@ const REFUSALS: Readonly<Record<string, string>> = {
 	not_found: `this record is no longer in the household’s records. ${NOTHING}`
 };
 
-/** Why a day does not fit, by its field. */
-function dayRefusal(field: string): string | undefined {
+/** Why a day, or what a home is, does not fit, by its field. */
+function misfit(field: string): string | undefined {
 	if (/^event\.\d+\.day$/.test(field))
 		return `a payment or a balance cannot be dated after today, and two balances cannot share a day. ${NOTHING}`;
 	if (field === 'opened' || field === 'bought_on')
 		return `this day cannot be after today, or after the maturity. ${NOTHING}`;
 	if (field === 'maturity_date') return `the maturity cannot be before the opening day. ${NOTHING}`;
+	if (field === 'form') return `a home is one of four: a house, a flat, a villa or a plot. ${NOTHING}`;
 	return undefined;
 }
 
@@ -93,7 +94,7 @@ export function refusalWords(error: unknown, field = ''): string {
 	if (error.code === 'figure_follows' && field === 'units')
 		return `the value follows the number held, and MyPaisa cannot work the value out again yet. Until it can, this number cannot be saved here. ${NOTHING}`;
 	return (
-		(error.code === 'does_not_fit_kind' ? dayRefusal(field) : undefined) ??
+		(error.code === 'does_not_fit_kind' ? misfit(field) : undefined) ??
 		REFUSALS[error.code] ??
 		`MyPaisa could not take this correction. ${NOTHING} Load the page again, then try once more.`
 	);

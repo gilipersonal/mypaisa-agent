@@ -2,9 +2,11 @@
  * works out every figure, share, place and sentence; the door draws them and adds nothing up. A share or a place is 0 to
  * 1, and `atMonth` points into `HomeMonths.months`. Types only: no framework, no Intl. */
 import type { Change } from './change.ts';
+import type { Bit } from './curve.ts';
 import type { Isles } from './isles.ts';
 import type { DisplayCurrency, Fig, ViewOption } from './overview.ts';
 import type { ChartTick } from './records.ts';
+import type { AssetWhat, DebtPicWhat, WhatForm } from './what.ts';
 
 export type KindTone = 'c1' | 'c2' | 'c3' | 'c4' | 'c5';
 
@@ -77,6 +79,14 @@ export interface HomeLoan {
 	cleared?: Change;
 	/** Its part of what is owed today, 0 to 1 (MA-484); a viewer's copy has none. */
 	part?: number;
+	/** MA-503: what it is, which its picture shows; its country, "GB" or "IN"; and a variation of the picture. */
+	what?: DebtPicWhat;
+	where?: string;
+	form?: WhatForm;
+	/** MA-504: its part of today's monthly payments, 0 to 1; whose it is; and its part of what is owed, in words. */
+	pays?: number;
+	whose?: string;
+	partPct?: string;
 }
 
 export interface Payout {
@@ -96,10 +106,17 @@ export interface Payout {
 	days: number;
 	/** "in 11 weeks", "tomorrow", "today" or "was due". */
 	wait: string;
-	/** The part of the name that leads its row, what it is ("1 yr deposit"), and the account's last digits ("…2041"). */
+	/** The part of the name that leads its row, what it is in words ("1 yr deposit"), and the account's last digits
+	 * ("…2041"). */
 	place: string;
-	what?: string;
+	term?: string;
 	digits?: string;
+	/** MA-504: what is ready to spend once it has paid out; left out where the page cannot say. */
+	ready?: Fig;
+	/** MA-503: what it is, which its picture shows; its country, "GB" or "IN"; and a variation of the picture. */
+	what?: AssetWhat;
+	where?: string;
+	form?: WhatForm;
 	/** Its part of the listed ones together; a viewer's copy has none. */
 	share?: number;
 	story?: PayoutStory;
@@ -130,8 +147,14 @@ export interface PaidTogether {
 export interface Payouts {
 	/** The days two or more of the listed ones share; left out when there are none. */
 	together?: PaidTogether[];
+	/** The next ones, whole days of them: none is split between these and the rest. */
 	items: Payout[];
 	total: Fig;
+	/** MA-504: every later one this reader could open, in order, as `items` are: at the view's share, in the page's currency
+	 * and masked as they are. A viewer is sent none of a member who does not share their detail. Left out by an api that
+	 * does not send them yet. */
+	rest?: Payout[];
+	/** How many come later in all: more than are in `rest` where some belong to members who do not share their detail. */
 	more: number;
 }
 
@@ -143,6 +166,8 @@ export interface Slice {
 	fig: Fig;
 	share: number;
 	pct: string;
+	/** MA-504: on a member's or a country's pick, its part of everyone's of that kind. */
+	of?: number;
 }
 
 export interface Bar {
@@ -161,6 +186,14 @@ export interface OwnedRow {
 	note: string;
 	fig: Fig;
 	href: string;
+	/** MA-503: what it is, which its picture shows; its country, "GB" or "IN"; and a variation of the picture. */
+	what?: AssetWhat;
+	where?: string;
+	form?: WhatForm;
+	/** MA-503: for a home being built alone, how much of its loan is drawn, 0 to 1. A viewer is not sent it. */
+	drawn?: number;
+	/** MA-504: how wide its picture stands beside the largest's, 0 to 1: the area is its value. */
+	side?: number;
 }
 
 export interface HomePick {
@@ -187,6 +220,35 @@ export interface HomeMonths {
 	picks: HomePick[];
 	/** MA-497: what is owned as islands and what is owed as stones; left out when there is neither. */
 	isles?: Isles;
+	/** MA-504: the home being paid for, as the picture draws it; left out when nothing is owned. */
+	house?: HomeHouse;
+	/** MA-504: what goes out a month from today on, as each loan ends; left out with nothing to pay. */
+	outgoing?: Outgoing;
+}
+
+/** The home being paid for (MA-504): how wide the cloth of what is owed hangs, and how tall each loan's part of it is at
+ * its full size. A loan's height at a month is its `tall` times that month's `left[].share`. */
+export interface HomeHouse {
+	wide: number;
+	loans: { id: string; tall: number }[];
+	/** Amounts are hidden from this reader: every part is drawn the same. */
+	even?: true;
+}
+
+export interface Outgoing {
+	/** [0] is today; one more wherever the figure changes. */
+	steps: OutgoingStep[];
+	/** What of today's is interest. */
+	interest?: Fig;
+}
+export interface OutgoingStep {
+	atMonth: number;
+	fig: Fig;
+	/** "£240 less than today". */
+	says?: Bit[];
+	/** Nothing is left to pay, for nothing is owed by then. A step of nothing without it is money still owed, with no
+	 * payment on record for it. */
+	none?: true;
 }
 
 /** GET /v1/home. `page` is left out for a household with no records; `masked` is true when the api masked it. */

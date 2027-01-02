@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Isle } from '#lib/wealth/isles.ts';
 import type { KindId } from '#lib/wealth/records.ts';
 import IslesCase from './IslesCase.svelte';
-import { GROUND, THING } from './mini.ts';
+import { GROUND, SIGN } from './mini.ts';
 import MiniIsle from './MiniIsle.svelte';
 import { sizesOf } from './picker.ts';
 
@@ -30,6 +30,8 @@ const KINDS = [
 	isle('pensions', 'c2', 'Pensions', '160000', '£160k', 0.25),
 	isle('cash', 'c3', 'Cash', '100', '£100', 0.0002)
 ];
+/** A small island's picture, without its ground. */
+const signIn = (h: string) => h.slice(h.indexOf('data-sign'));
 const tabs = (h: string) => [...h.matchAll(/<button[^>]*role="tab"[^>]*>/g)].map((m) => m[0]);
 const picker = (more: object = {}, hidden = false) =>
 	render(IslesCase, {
@@ -83,12 +85,21 @@ describe('MA-497: the five side by side', () => {
 });
 
 describe('MA-497: a small island', () => {
-	it('MA-497: every kind has a thing of its own on the same ground, and is for looking at', () => {
-		for (const kind of Object.keys(THING) as KindId[]) {
-			const h = render(MiniIsle, { props: { kind, tone: 'c1', size: 40 } }).body;
-			expect([...h.matchAll(/<path/g)]).toHaveLength(GROUND.length + THING[kind].length);
+	const small = (kind: KindId, tone: 'c1' | 'stone' = 'c1') =>
+		render(MiniIsle, { props: { kind, tone, size: 40 } }).body;
+	const KINDS_OF = Object.keys(SIGN) as KindId[];
+
+	it('MA-503: every kind has the picture that says it soonest, on the same ground, and is for looking at', () => {
+		for (const kind of KINDS_OF) {
+			const h = small(kind);
+			for (const [, d] of GROUND) expect(h).toContain(`d="${d}"`);
+			expect(h).toContain(`data-sign="${SIGN[kind].what}"`);
 			expect(h).toContain('aria-hidden="true"');
 		}
+		expect(new Set(KINDS_OF.map((kind) => signIn(small(kind)))).size).toBe(KINDS_OF.length);
+	});
+	it('MA-503: as a stone it is a stone’s colour, its picture too', () => {
+		expect(signIn(small('cash', 'stone'))).not.toBe(signIn(small('cash')));
 	});
 });
 

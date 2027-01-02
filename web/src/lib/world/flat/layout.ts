@@ -1,31 +1,36 @@
-/** Where everything stands on an island of the drawn world (MA-497), worked out without a page. A thing is scaled so that
- * the area it covers is true to its part of the largest, whichever drawing it wears; an island's things stand on a few
- * sheets of paper, one behind another, so that they slide past each other as it turns. */
+/** Where everything stands on an island of the drawn world (MA-497, MA-503), worked out without a page. Each thing is its
+ * record's own picture, scaled so that the area its front covers is true to its part of the largest, whichever picture it
+ * is; an island's things stand on a few sheets of paper, one behind another, so that they slide past each other as it
+ * turns. */
+import { flatOf } from '#lib/pictures/flat/pictures.ts';
+import { lookOf, whatOf } from '#lib/pictures/tone.ts';
+import type { Look, What } from '#lib/pictures/types.ts';
+import { londonDay, soon } from '../day.ts';
 import type { IsleKind, WorldThing } from '../types.ts';
+import { type Front, frontOf, topOf } from './front.ts';
 import { depth } from './ground.ts';
 import { mixed } from './pen.ts';
 
-export type Form = 'house' | 'flats' | 'arches' | 'scaffold' | 'bungalow' | 'lighthouse' | 'tree' | 'jar' | 'boat';
-
-/** Each drawing's own width, height and the area it covers, in units. */
-export const SIZE: Record<Form, readonly [w: number, h: number, area: number]> = {
-	house: [134, 108, 9800],
-	flats: [106, 138, 11200],
-	arches: [116, 98, 9400],
-	scaffold: [120, 140, 9000],
-	bungalow: [104, 66, 4700],
-	lighthouse: [40, 122, 2900],
-	tree: [36, 42, 1080],
-	jar: [20, 26, 400],
-	boat: [44, 46, 900]
+/** What the largest covers on each island, in square units of one 210 wide. */
+export const COVER: Record<IsleKind, number> = {
+	property: 9800,
+	pensions: 4700,
+	investments: 1080,
+	deposits: 400,
+	cash: 900
 };
 
 /** One thing in its place: x, y its foot on the turf, s its scale, w and h what that makes it. */
 export interface Stood {
 	thing: WorldThing;
-	form: Form;
-	/** Its place by size, 0 for the largest. */
-	nth: number;
+	what: What;
+	look: Look;
+	/** Drawn with its fewer, bolder shapes. */
+	small: boolean;
+	/** The thing itself, without what goes over it. */
+	front: Front;
+	/** How high it is with a frame or a flag over it, and where the highest point is, in the drawing's units. */
+	high: Pick<Front, 'h' | 'peak'>;
 	x: number;
 	y: number;
 	s: number;
@@ -62,19 +67,6 @@ export interface Layout {
 	root: number;
 }
 
-const HOMES: readonly Form[] = ['flats', 'arches', 'bungalow'];
-
-/** Which drawing a record wears. The largest home is the house; the forms go round after it, as they do in 3D, and past
- * the first few they are all small and plain. */
-export function formOf(kind: IsleKind, thing: WorldThing, nth: number): Form {
-	if (kind === 'pensions') return 'lighthouse';
-	if (kind === 'investments') return 'tree';
-	if (kind === 'deposits') return 'jar';
-	if (kind === 'cash') return 'boat';
-	if (thing.built === false) return 'scaffold';
-	return nth === 0 ? 'house' : nth < 9 ? (HOMES[(nth - 1) % 3] ?? 'bungalow') : 'bungalow';
-}
-
 /** While amounts are hidden, what tells of an amount goes, and the order says nothing. */
 export function veiled(things: readonly WorldThing[]): WorldThing[] {
 	return things
@@ -85,18 +77,15 @@ export function veiled(things: readonly WorldThing[]): WorldThing[] {
 const sum = (list: readonly number[]): number => list.reduce((a, b) => a + b, 0);
 
 function resize(t: Stood, s: number): void {
-	const [w, h] = SIZE[t.form];
 	t.s = s;
-	t.w = w * s;
-	t.h = h * s;
+	t.w = t.front.w * s;
+	t.h = t.high.h * s;
 }
 
-/** Side by side inside `half` either way, the largest in the middle; `open`: the smallest there and the largest on either
- * side of them, so that a row does not hide the largest of the one behind it. */
-function across(list: readonly Stood[], half: number, gap: number, open = false): void {
-	const large = [...list].sort((a, b) => b.w - a.w);
-	const order = open ? large.splice(-Math.ceil(large.length / 3)) : [];
-	large.forEach((t, i) => (i % 2 ? order.push(t) : order.unshift(t)));
+/** Side by side inside `half` either way, the largest in the middle. */
+function across(list: readonly Stood[], half: number, gap: number): void {
+	const order: Stood[] = [];
+	[...list].sort((a, b) => b.w - a.w).forEach((t, i) => (i % 2 ? order.push(t) : order.unshift(t)));
 	const wide = sum(order.map((t) => t.w));
 	const between = order.length > 1 ? Math.min(gap, (half * 2 - wide) / (order.length - 1)) : 0;
 	let x = -(wide + between * (order.length - 1)) / 2;
@@ -108,19 +97,22 @@ function across(list: readonly Stood[], half: number, gap: number, open = false)
 
 type Slot = readonly [x: number, y: number, row: 0 | 1 | 2];
 const HOME_SLOTS: readonly Slot[] = [[-18, 6, 1], [66, -7, 0], [-83, -5, 0], [60, 11, 2], [91, 3, 1], [-58, 13, 2], [20, -12, 0]]; // prettier-ignore
-const EVEN_SLOTS: readonly Slot[] = [[-62, 5, 1], [-6, -9, 0], [56, 3, 1], [2, 14, 2], [88, -3, 0], [-94, -4, 0], [40, 15, 2]]; // prettier-ignore
-const LIGHT_SLOTS: readonly Slot[] = [[-34, -3, 1], [24, -8, 0], [68, 3, 1], [-80, 2, 1], [0, 13, 2], [92, -2, 0], [-58, 13, 2]]; // prettier-ignore
+const EVEN_SLOTS: readonly Slot[] = [[-52, 6, 1], [0, -8, 0], [52, 4, 1], [-10, 13, 2], [84, -2, 0], [-86, -4, 0], [36, 14, 2]]; // prettier-ignore
+const REST_SLOTS: readonly Slot[] = [[-46, -3, 1], [32, -8, 0], [76, 7, 1], [-88, 8, 2], [6, 14, 2], [94, -3, 0], [-56, 15, 2]]; // prettier-ignore
+/** How much smaller they are drawn where all are as large as each other. */
+const EVEN = { property: 0.5, pensions: 0.72 };
 
-/** Homes and lighthouses, seven at most: each has its own place. */
+/** Homes and pensions, seven at most: each has its own place. */
 function placed(kind: 'property' | 'pensions', all: readonly Stood[], hidden: boolean): Row[] {
-	const slots = kind === 'pensions' ? LIGHT_SLOTS : hidden && all.length > 1 ? EVEN_SLOTS : HOME_SLOTS;
+	const even = hidden && all.length > 1;
+	const slots = kind === 'pensions' ? REST_SLOTS : even ? EVEN_SLOTS : HOME_SLOTS;
 	const rows: [Row, Row, Row] = [
 		{ z: -24, stood: [] },
 		{ z: 0, stood: [] },
 		{ z: 26, stood: [] }
 	];
-	// many as large as each other are all drawn smaller together, so that none hides the rest
-	const fit = Math.min(1, Math.sqrt(1.7 / sum(all.map((t) => Math.max(0, t.thing.part)))));
+	// many nearly as large as each other are all drawn smaller together, so that none hides the rest
+	const fit = even ? EVEN[kind] : Math.min(1, Math.sqrt(1.7 / sum(all.map((t) => Math.max(0, t.thing.part)))));
 	all.forEach((t, i) => {
 		resize(t, t.s * fit);
 		const [x, y, row] = slots[i] ?? [0, 0, 1];
@@ -131,15 +123,14 @@ function placed(kind: 'property' | 'pensions', all: readonly Stood[], hidden: bo
 	return rows;
 }
 
-/** Trees, boats, and homes and lighthouses past seven: rows across the turf, each thing in the row that is emptiest. Past
- * forty it is a wood, or a town, of up to eight rows. */
+/** Investments, cash, and homes and pensions past seven: rows across the turf with a street between every two, each thing
+ * in the row that is emptiest. Past forty it is a crowd of up to eight rows; of cash, three rows whatever their number. */
 function rowed(kind: IsleKind, all: readonly Stood[]): Row[] {
-	const cash = kind === 'cash';
-	const wood = !cash && all.length > 40 ? Math.min(8, Math.round(Math.sqrt(all.length / 3.2))) : 0;
-	let halves = cash ? [58, 76, 62] : [84, 96, 82];
-	let ys = cash ? [-3, 6, 14] : [-9, 3, 14];
-	if (wood) {
-		ys = Array.from({ length: wood }, (_, i) => -15 + (31 * i) / (wood - 1));
+	const many = kind !== 'cash' && all.length > 40 ? Math.min(8, Math.round(Math.sqrt(all.length / 3.2))) : 0;
+	let halves = [84, 96, 82];
+	let ys = [-9, 3, 14];
+	if (many) {
+		ys = Array.from({ length: many }, (_, i) => -15 + (31 * i) / (many - 1));
 		halves = ys.map((y) => 99 * Math.sqrt(1 - (y / 20) ** 2));
 	}
 	const lists: Stood[][] = halves.map(() => []);
@@ -147,24 +138,22 @@ function rowed(kind: IsleKind, all: readonly Stood[]): Row[] {
 	all.forEach((t, i) => {
 		const full = used.map((w, k) => w / (halves[k] ?? 1));
 		let k = full.indexOf(Math.min(...full));
-		if (wood && i < 3) k = [1, wood >> 1, 0][i] ?? 0;
-		else if (wood) k = Math.max(0, k);
+		if (many) k = [1, many >> 1, 0][i] ?? k;
 		else if (all.length < 6) k = 1;
-		else if (!cash && all.length <= 14) k = i % 2;
-		else if (!cash && i === 0) k = 0;
+		else if (i === 0) k = 0;
+		else if (all.length <= 14) k = i % 2;
 		lists[k]?.push(t);
 		used[k] = (used[k] ?? 0) + t.w;
 	});
-	const room = used.map((w, k) => (w ? ((halves[k] ?? 0) * 2 * (wood ? 1.3 : 0.86)) / w : Infinity));
+	const room = used.map((w, k) => (w ? ((halves[k] ?? 0) * 2 * (many ? 1.3 : 0.86)) / w : Infinity));
 	// a few may stand larger, so that one alone is not lost on its island
-	const most = (cash ? 1.25 : 1.5) * (all.length < 4 ? 1.5 : 1);
-	const fit = Math.min(most, ...room);
+	const fit = Math.min(all.length < 4 ? 2.25 : 1.5, ...room);
 	for (const t of all) resize(t, t.s * fit);
 	return lists.map((list, k) => {
 		const half = halves[k] ?? 1;
-		across(list, half, cash ? 12 : 14, k > 0 && !wood && list.length > 3);
+		across(list, half, kind === 'cash' ? 12 : 14);
 		// a row bends with the turf: the back one up at its ends, the others down
-		const bend = cash || wood ? 0 : k === 0 ? 3 : -3;
+		const bend = many ? 0 : k === 0 ? 3 : -3;
 		for (const t of list) t.y = (ys[k] ?? 0) + bend * (t.x / half) ** 2;
 		return { z: -22 + (46 * k) / (lists.length - 1), stood: list };
 	});
@@ -195,7 +184,7 @@ function terraced(all: Stood[]): { rows: Row[]; steps: Step[] } {
 	const groups = byYear(all.map((t) => t.thing)).map((g) => g.flatMap((thing) => of.get(thing) ?? []));
 	const last = groups.length - 1;
 	const halfOf = (i: number): number => TERRACES[i] ?? 0;
-	const fits = groups.map((g, i) => (halfOf(i) * 2 * 0.84) / Math.max(0.01, sum(g.map((t) => t.w))));
+	const fits = groups.map((g, i) => (halfOf(i) * 2 * 1.04) / Math.max(0.01, sum(g.map((t) => t.w))));
 	const fit = Math.min(all.length < 3 ? 2.8 : all.length < 5 ? 2.1 : 1.32, ...fits);
 	for (const t of all) resize(t, t.s * fit);
 	const steps = groups.map((stood, i): Step => {
@@ -209,36 +198,47 @@ function terraced(all: Stood[]): { rows: Row[]; steps: Step[] } {
 			t.y = y + roundOf(half) * 0.78 * Math.sqrt(Math.max(0.05, 1 - (t.x / half) ** 2)) - (i === last ? 2 : 0);
 		return { y, half, next: i < last ? halfOf(i + 1) : 0, stood };
 	});
-	// the highest first, so that the lower terraces' jars stand before it
+	// the highest first, so that what stands on the lower terraces is before it
 	const rows = steps.map((step, i) => ({ z: 17 - i * 7, stood: step.stood })).reverse();
 	return { rows, steps };
 }
 
-export function layout(kind: IsleKind, things: readonly WorldThing[], hidden: boolean): Layout {
+/** Under this scale a thing is drawn with its fewer, bolder shapes. */
+const SMALL = 0.3;
+
+/** `today` decides which deposit flies the flag of one that pays within the month. */
+export function layout(kind: IsleKind, things: readonly WorldThing[], hidden: boolean, today = londonDay()): Layout {
 	const list = hidden ? veiled(things) : [...things].sort((a, b) => b.part - a.part);
-	const first = list[0];
-	const area = first ? SIZE[formOf(kind, first, 0)][2] : 1;
 	const big = kind === 'pensions' ? 0.94 : kind === 'property' ? (list.length === 1 ? 0.98 : 0.84) : 1;
-	const all = list.map((thing, nth): Stood => {
-		const form = formOf(kind, thing, nth);
-		// a tree that is worth nothing now still has its stump and the shape it had
-		const part = Math.max(kind === 'investments' && thing.part <= 0 ? 0.12 : 0.04, Math.sqrt(Math.max(0, thing.part)));
-		const t = { thing, form, nth, x: 0, y: 0, s: 0, w: 0, h: 0 };
-		resize(t, big * part * Math.sqrt(area / SIZE[form][2]));
+
+	function standing(thing: WorldThing, small: boolean): Stood {
+		const what = whatOf(kind, thing);
+		const look = { ...lookOf(thing, hidden), soon: kind === 'deposits' && soon(thing.pays, today), free: true };
+		const front = frontOf(what, look, small);
+		const over = look.soon || (look.down ?? 0) > 0 ? topOf(flatOf(what, { ...look, night: false, small })) : front;
+		const high = over.h > front.h ? over : front;
+		// one that is worth nothing now still has its place and the shape it had
+		const side = Math.max(kind === 'investments' && thing.part <= 0 ? 0.12 : 0.04, Math.sqrt(Math.max(0, thing.part)));
+		const t = { thing, what, look, small, front, high, x: 0, y: 0, s: 0, w: 0, h: 0 };
+		resize(t, big * side * Math.sqrt(COVER[kind] / front.area));
 		return t;
-	});
-	let rows: Row[];
-	let steps: Step[] = [];
-	if (kind === 'deposits') ({ rows, steps } = terraced(all));
-	else if ((kind === 'property' || kind === 'pensions') && all.length <= HOME_SLOTS.length)
-		rows = placed(kind, all, hidden);
-	else rows = rowed(kind, all);
+	}
+	function laid(small: readonly boolean[]): Pick<Layout, 'rows' | 'steps' | 'all'> {
+		const all = list.map((thing, i) => standing(thing, small[i] ?? false));
+		if (kind === 'deposits') return { all, ...terraced(all) };
+		const few = (kind === 'property' || kind === 'pensions') && all.length <= HOME_SLOTS.length;
+		return { all, rows: few ? placed(kind, all, hidden) : rowed(kind, all), steps: [] };
+	}
+	// how small each comes out says which drawing it gets, and the two drawings of a thing do not cover the same: so it is
+	// measured again by the one it gets, and laid out by that
+	const small = laid([]).all.map(({ s }) => s < SMALL);
+	const { all, rows, steps } = laid(small);
 	return {
 		kind,
 		rows,
 		steps,
 		all,
-		wide: Math.max(106, ...all.map((t) => Math.abs(t.x) + t.w * (t.form === 'scaffold' && t.x > 0 ? 0.92 : 0.54))),
+		wide: Math.max(106, ...all.map((t) => Math.abs(t.x) + t.w * 0.54)),
 		top: Math.max(24, ...all.map((t) => t.h - t.y)),
 		root: depth(kind)
 	};

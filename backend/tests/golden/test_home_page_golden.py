@@ -1,7 +1,7 @@
 """MA-477 (docs/backend/home-month-design.md §6): Home, pick a month, `tests/golden/home-page/*.json`, one document a
 file as the api answers it for the picked board's made-up household and its variants (`tests/home_page.py`), and for
-household-v5. The stub has no such page, so the backend writes these and the web's tests draw the same files. To write
-them again after a change made on purpose:
+household-v5, one of them as its viewer reads it when one member shares their detail. The stub has no such page, so the
+backend writes these and the web's tests draw the same files. To write them again after a change made on purpose:
 
     MP_WRITE_GOLDEN=1 uv run pytest tests/golden/test_home_page_golden.py
 
@@ -21,9 +21,11 @@ from tests import home_page
 from tests.accounts import Accounts
 from tests.golden.jsondiff import Json, differences
 from tests.golden.seeded import app_for, asking, seeded
+from tests.viewer import GUEST, get, sharing, v5
 
 GOLDEN = Path(__file__).parent / "home-page"
 WRITE = os.environ.get("MP_WRITE_GOLDEN") == "1"
+ONE_SHARES = "viewer-one-shares"  # its islands are of Mashu's records alone, and its storeys of the whole household's
 MONTHLY = 24  # a list longer than this has a month for each of its items
 MADE_UP: dict[str, tuple[Callable[[], Accounts], str]] = {
     "board": (home_page.board, "akash"),
@@ -91,5 +93,10 @@ def test_ma477_ac6_household_v5_is_the_golden_in_each_view_and_currency(view: st
     held_to(f"v5.akash.{view}.{currency}", cast("Json", response.json()))
 
 
+def test_l2_household_v5_is_the_golden_for_a_viewer_with_one_member_sharing() -> None:
+    with asking(sharing(v5(), "mashu").app(), GUEST) as client:
+        held_to(ONE_SHARES, get(client, "/v1/home"))
+
+
 def test_ma477_ac6_the_golden_set_is_whole() -> None:
-    assert {f.stem for f in GOLDEN.glob("*.json")} == {*MADE_UP, *(f"v5.akash.{v}.{c}" for v, c in V5)}
+    assert {f.stem for f in GOLDEN.glob("*.json")} == {*MADE_UP, ONE_SHARES, *(f"v5.akash.{v}.{c}" for v, c in V5)}

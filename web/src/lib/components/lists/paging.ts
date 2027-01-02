@@ -1,9 +1,10 @@
 /** Long lists read at a glance (MA-381, board Web v5 · Lists 1a): the one rule any list page keeps. A list opens on its
  * groups; an opened group shows its first rows in the page's own flow, then one line for the rest. Never a list that runs
- * on. On Home, Assets, Debts and a record (MA-465, the pick 1a) five rows or fewer stay whole; a longer list shows its
- * first three and "Show all", which opens it over the page and adds a dozen rows at a time as the reader scrolls. Budget
- * still shows 8, or 5 under 600 px (MA-381). These are the counts of that rule; they work out no amount, which the data
- * brings. */
+ * on. On Assets, Debts and a record (MA-465, the pick 1a) five rows or fewer stay whole; a longer list shows its first
+ * three and "Show all", which opens it over the page and adds a dozen rows at a time as the reader scrolls. Since MA-504
+ * Home's loans, largest and payouts each open whole in a sheet over the page; only MA-477's page, drawn where Home's
+ * picture cannot be fetched, keeps the rule for its loans. Budget still shows 8, or 5 under 600 px (MA-381). These are
+ * the counts of that rule; they work out no amount, which the data brings. */
 
 /** A list of this many rows or fewer stays whole, with no button. */
 export const WHOLE_ROWS = 5;

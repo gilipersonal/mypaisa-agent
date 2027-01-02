@@ -3,20 +3,24 @@
  * them (`isle/`) can be built apart. Every length is the api's (`#lib/wealth/debt-drawn.ts`), 0 and up on one scale; a
  * part stacks and scales lengths into pixels and never sees an amount. Types only. */
 import type { PartTone } from '#lib/wealth/records.ts';
+import type { DebtPicWhat, WhatForm } from '#lib/wealth/what.ts';
 
 /** A month as one whole number, `year * 12 + month - 1`; between two while the walker is on the way. */
 export type MonthNo = number;
 
-/** What stands for a debt. `van` is the second car, `tower` and `flats` the second and third home, `frame` a home still
- * being built, `raft` the credit card's, `parcel` anything else. */
-export type DebtWhat =
-	'house' | 'flats' | 'frame' | 'tower' | 'car' | 'van' | 'door' | 'letter' | 'phone' | 'raft' | 'parcel';
-
-/** A debt's own look: its kind's colour, and which of its kind it is (0 is the first), which shades the colour. */
+/** A debt's own look: what it is, its kind's colour, and which of its kind it is (0 is the first), which shades the colour,
+ * lays its garden out and makes the second car a van. */
 export interface DebtLook {
-	what: DebtWhat;
+	what: DebtPicWhat;
 	tone: PartTone;
 	nth: number;
+	/** Its country, "GB" or "IN"; left out, a mortgage is in the UK and a home loan in India. */
+	where?: string | undefined;
+	/** The home it bought, where the record says. */
+	form?: WhatForm | undefined;
+	/** Of a personal loan, or what was bought on later payments: how much is repaid, 0 to 1, by which its picture fills.
+	 * Left out where nobody says, and while amounts are hidden. */
+	repaid?: number | undefined;
 }
 
 /* ---------- the paper range: ridge/Ridge.svelte ---------- */

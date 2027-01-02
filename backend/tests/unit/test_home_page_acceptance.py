@@ -7,7 +7,7 @@ none is anyone's own. `faults` says what is wrong with one household's page in w
 
 import random
 import re
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_UP, Decimal
 from functools import cache
@@ -23,7 +23,7 @@ from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.debts import RunoffMonth
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, HomeMonths, Line, Payout, Pick, Slice
-from mypaisa_agent.domain.kinds import KindSpec, Side
+from mypaisa_agent.domain.kinds import AttrValue, KindSpec, Side
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig
@@ -502,7 +502,7 @@ def ends_agree(page: HomeMonths, loan: HomeLoan, s: Sums) -> Faults:
     if str(attrs.get("planned_payoff") or clears)[:7] < clears:
         want = "Taken as cleared"
     else:
-        want = "Paid off" if on_record > clears else "Ends"
+        want = "Clears" if on_record > clears else "Ends"
     if loan.ends != f"{want} {label}":
         yield f"{loan.id} says {loan.ends!r} beside {label!r}, with {on_record!r} on record"
     if at < len(page.months) and at > 1 and label != page.months[at].label:
@@ -579,7 +579,8 @@ def axis_agrees(xs: Sequence[ChartTick], ys: Sequence[ChartTick], page: HomeMont
 
 
 def payouts_agree(page: HomeMonths, s: Sums) -> Faults:
-    """§3.8: what pays out, the soonest first, and what each adds."""
+    """§3.8: what pays out, the soonest first, and what each adds: the first five and the rest of the fifth's day, then
+    every later one, which adds on to them (MA-504)."""
     due = sorted(
         ((str(day), x) for x in s.side(Side.ASSET) if (day := x.state.attrs.get("maturity_date")) is not None),
         key=lambda pair: pair[0],
@@ -588,14 +589,15 @@ def payouts_agree(page: HomeMonths, s: Sums) -> Faults:
         if due:
             yield f"{len(due)} deposits have a day to pay out, and the page lists none"
         return
-    items = page.payouts.items
-    if (len(items), page.payouts.more) != (min(5, len(due)), max(0, len(due) - 5)):
-        yield f"{len(items)} payouts and {page.payouts.more} more, of {len(due)}"
-    if [day_read(p.day).isoformat() for p in items] != [day for day, _ in due[:5]]:
-        yield f"the payouts are on {[p.day for p in items]}"
+    items, later = page.payouts.items, page.payouts.rest
+    soonest = len([day for day, _ in due if day <= due[:5][-1][0]])
+    if (len(items), len(later), page.payouts.more) != (soonest, len(due) - soonest, len(later)):
+        yield f"{len(items)} payouts and {len(later)} later, called {page.payouts.more}, of {len(due)}"
+    if [day_read(p.day).isoformat() for p in (*items, *later)] != [day for day, _ in due]:
+        yield f"the payouts are on {[p.day for p in (*items, *later)]}"
     by_id = {x.record.record_id: x for _, x in due}
     so_far = ZERO
-    for p in items:
+    for p in (*items, *later):
         x = by_id[p.id]
         so_far += p.gets.amount
         if p.so_far.amount != so_far:
@@ -606,17 +608,17 @@ def payouts_agree(page: HomeMonths, s: Sums) -> Faults:
         if (p.note is None) != (s.later(x, "at_maturity") is not None):
             yield f"{p.id} gets a figure noted {p.note!r}"
         yield from payout_day_agrees(p.id, p.day, p.at_month, s.h.today, len(page.months) - 1)
-        yield from payout_shown_agrees(p, page.payouts.total.amount, s.h.today)
-    if page.payouts.total.amount != so_far:
-        yield f"the payouts add up to {so_far}, and the page says {page.payouts.total.amount}"
+        yield from payout_shown_agrees(p, page.payouts.total.amount if p in items else None, s.h.today)
+    if (listed := sum_of([p.gets.amount for p in items])) != page.payouts.total.amount:
+        yield f"the soonest add up to {listed}, and the page says {page.payouts.total.amount}"
 
 
-def payout_shown_agrees(p: Payout, total: Decimal, today: date) -> Faults:
-    """MA-481: the leaf's own day, how far it is, and how large the payout is beside the others."""
+def payout_shown_agrees(p: Payout, total: Decimal | None, today: date) -> Faults:
+    """MA-481: the leaf's own day, how far it is, and how large one of the soonest is beside the others, `total`."""
     day = day_read(p.day)
     if (p.on, p.days) != (day.isoformat(), (day - today).days):
         yield f"{p.id} is on {p.on}, {p.days} days ahead, and says {p.day!r}"
-    if p.share is None or (total and round(p.share * total) != p.gets.amount):
+    if (p.share is None) != (total is None) or (total and p.share and round(p.share * total) != p.gets.amount):
         yield f"{p.id} is {p.share} of {total}, and gets {p.gets.amount}"
 
 
@@ -721,6 +723,48 @@ def largest_agrees(p: Pick, s: Sums) -> Faults:
             yield f"{p.id}: {row.id} opens {row.href}"
 
 
+def house_agrees(page: HomeMonths, s: Sums) -> Faults:
+    """MA-504: the cloth covers as much of the house as is owed of what is owned, and never more than all of it; what is
+    paid each month changes only at a step, and a step says there is nothing to pay only once nothing is owed."""
+    own, owed = own_of(page, s), page.months[0].owed.amount
+    if (page.house is None) != (own <= 0):
+        yield f"{own} is owned, and the house is {page.house}"
+    if page.house is not None:
+        tall = sum_of([x.tall for x in page.house.loans])
+        if not Decimal("0.24") <= page.house.wide <= 1 or not 0 <= tall <= 1:
+            yield f"the cloth is {page.house.wide} wide and {tall} tall"
+        if abs(tall * page.house.wide - min(Decimal(1), owed / own)) > Decimal("0.0001") * (len(page.loans) + 1):
+            yield f"the cloth is {tall * page.house.wide} of the house, and {owed} of {own} is owed"
+    if page.outgoing is None:
+        if page.loans:
+            yield "something is owed, and nothing says what is paid"
+        return
+    months = [x.at_month for x in page.outgoing.steps]
+    if months != sorted(set(months)) or months[0] != 0 or months[-1] >= len(page.months):
+        yield f"the steps are at {months}, of {len(page.months)}"
+    attrs = {x.record.record_id: x.state.attrs for x in s.side(Side.DEBT)}
+    for m in range(len(page.months)):
+        month = month_after(s.h.today, m).isoformat()[:7]
+        due = [x for x in s.side(Side.DEBT) if (i := ends_in(page, x.record.record_id)) is not None and m < i]
+        paid = sum_of([s.part(x, payment_then(attrs[x.record.record_id], month)) for x in due])
+        step = [x for x in page.outgoing.steps if x.at_month <= m][-1]
+        if abs(step.fig.amount - paid) > s.loose or step.none != (not due):
+            yield f"month {m} pays {step.fig.amount} (none: {step.none}), and the records say {paid}, on {len(due)}"
+
+
+def ends_in(page: HomeMonths, record_id: str) -> int | None:
+    """The month a loan is gone from the page; past the last for one that stays, None for one that is not there."""
+    at = {x.id: len(page.months) if x.at_month is None else x.at_month for x in page.loans}
+    return at.get(record_id)
+
+
+def payment_then(attrs: Mapping[str, AttrValue], month: str) -> Decimal:
+    """A loan's payment in a month, by its record."""
+    start, more, pays = (attrs.get(k) for k in ("payment_change_from", "payment_change_amount", "payment"))
+    held = more if isinstance(start, str) and month >= start else pays
+    return held.amount if isinstance(held, Money) else ZERO
+
+
 def parts_of(value: object, field: str = "") -> Iterator[tuple[str, object]]:
     """Every model and every text in a document, at any depth, each with the name of the field that holds it."""
     if isinstance(value, DomainModel):
@@ -757,6 +801,7 @@ RULES: tuple[Callable[[HomeMonths, Sums], Faults], ...] = (
     debt_word_agrees,
     payouts_agree,
     picks_agree,
+    house_agrees,
 )
 
 
@@ -819,6 +864,11 @@ def test_ma477_ac3_the_payouts_are_soonest_first_and_add_up(seed: int) -> None:
 @pytest.mark.parametrize("seed", SEEDS)
 def test_ma477_ac4_every_pick_shows_its_part_and_every_split_adds_up(seed: int) -> None:
     assert held(seed, picks_agree) == []
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_ma504_the_house_is_covered_by_what_is_owed_and_each_month_is_paid_as_recorded(seed: int) -> None:
+    assert held(seed, house_agrees) == []
 
 
 @pytest.mark.parametrize("seed", SEEDS)

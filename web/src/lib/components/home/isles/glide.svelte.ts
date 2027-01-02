@@ -1,4 +1,4 @@
-/** The month on its way (MA-497): the sun, the stones and the islands all stand at one place, which is the month itself
+/** The month on its way (MA-497, MA-504): the house and the strip under it stand at one place, which is the month itself
  * under a hand and glides to one that is picked. Under Reduce Motion it is there at once. */
 import { browserCountEnv, playFrames, type CountEnv } from '#lib/components/loading/count.ts';
 
@@ -18,7 +18,7 @@ export class Glide {
 	}
 
 	/** Goes to a month: at once when `direct`, or when it is the next one along. */
-	to(month: number, direct: boolean): void {
+	to(month: number, direct: boolean, ms = GLIDE_MS): void {
 		if (month === this.#to && !direct) return;
 		this.stop();
 		this.#to = month;
@@ -29,7 +29,7 @@ export class Glide {
 			return;
 		}
 		this.#stop = playFrames(env, (gone) => {
-			const t = Math.min(1, gone / GLIDE_MS);
+			const t = Math.min(1, gone / ms);
 			this.at = t < 1 ? from + (month - from) * eased(t) : month;
 			return t < 1;
 		});

@@ -1,0 +1,4 @@
+/* MA-503: a record's picture stands on a pale ground of its kind's colour, not on the colour itself: the picture is in that colour, and has to be seen on it */
+.mk.tile[data-pic] { --f: color-mix(in srgb, var(--k) 11%, var(--mp-surface)); overflow: hidden; }
+.t-dark .mk.tile[data-pic] { --f: color-mix(in srgb, var(--k) 26%, var(--mp-surface)); }
+.mk.tile[data-pic] > svg { display: block; width: 34px; height: 34px; }

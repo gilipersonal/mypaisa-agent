@@ -56,6 +56,8 @@ ACCOUNT = "investment_account"
 KEY_DETAILS = ("account_number", "held_with", "scheme", "holders", "nominee", "details_from")
 # MA-452: the days the key details show that an admin corrects in place from that version on.
 KEY_DAYS = frozenset({"maturity_date", "bought_on", "ends"})
+# MA-503: what a home is, which a property's newest version alone adds.
+FORM = "form"
 # The kinds that grow by their valuations, which keep one undated earlier value at version 3 (MA-217, Arun's Q1 b).
 VALUED = frozenset({"workplace_pension", "nps", "property", "property_under_construction"})
 # MA-471: the pensions, whose newest version is backdated and holds what a provider's app or statement says.
@@ -103,8 +105,9 @@ def catalogue(everything: tuple[KindSpec, ...]) -> tuple[KindSpec, ...]:
 
 @pytest.fixture(scope="module")
 def before(catalogue: tuple[KindSpec, ...]) -> tuple[KindSpec, ...]:
-    """The kinds as MA-459 left them: every version but the pensions' two newest (MA-471, MA-474)."""
-    return tuple(s for s in catalogue if not s.backdated)
+    """The kinds as MA-459 left them: every version but the pensions' two newest (MA-471, MA-474) and a property's
+    newest (MA-503)."""
+    return tuple(s for s in catalogue if not s.backdated and s.field(FORM) is None)
 
 
 def test_the_catalogue_is_exactly_household_v5s_26_kinds(
@@ -112,8 +115,8 @@ def test_the_catalogue_is_exactly_household_v5s_26_kinds(
 ) -> None:
     """MA-110 AC3: the kinds are data, exactly household-v5's: 26 kinds, each at version 1, each asset kind at
     version 2 as well (MA-388), the four valuation kinds at version 3 (MA-217), every kind one version more with
-    its key details (MA-452): an asset kind at 3, a valuation kind at 4, a debt kind at 2; and the three pensions two
-    more (MA-471, MA-474)."""
+    its key details (MA-452): an asset kind at 3, a valuation kind at 4, a debt kind at 2; the three pensions two
+    more (MA-471, MA-474); and a property one more (MA-503)."""
     assert {(s.kind, s.version) for s in catalogue} - {(s.kind, s.version) for s in before} == {
         ("workplace_pension", 5),
         ("nps", 5),
@@ -121,6 +124,7 @@ def test_the_catalogue_is_exactly_household_v5s_26_kinds(
         ("workplace_pension", 6),
         ("nps", 6),
         ("sipp", 5),
+        ("property", 5),
     }
     asset_kinds, debt_kinds, _, _ = schema_lists()
     catalogue = before
@@ -202,6 +206,19 @@ def test_ma474_ac1_a_pensions_newest_version_adds_its_start_its_last_pay_in_and_
         assert spec.fields == (*was.fields, *FORECAST_FIELDS), kind
         assert spec.model_copy(update={"version": was.version, "fields": was.fields}) == was, kind
         check_upgrade(was, spec)
+
+
+def test_ma503_a_propertys_newest_version_is_the_one_before_with_what_a_home_is(
+    catalogue: tuple[KindSpec, ...], before: tuple[KindSpec, ...]
+) -> None:
+    """MA-503: a new version, never an edit to the one there, so a property already on record can be moved to it and
+    keeps all it holds; `form` is corrected in place, and no other kind has one."""
+    was, spec = newest(before)["property"], newest(catalogue)["property"]
+    assert (was.version, spec.version) == (4, 5)
+    assert spec.fields == (*was.fields, FieldSpec(name=FORM, type=FieldType.TEXT, editable=True))
+    assert spec.model_copy(update={"version": was.version, "fields": was.fields}) == was
+    check_upgrade(was, spec)
+    assert {(s.kind, s.version) for s in catalogue if s.field(FORM) is not None} == {("property", 5)}
 
 
 def test_ma452_each_kinds_key_details_version_adds_them_and_corrects_the_days_they_show(

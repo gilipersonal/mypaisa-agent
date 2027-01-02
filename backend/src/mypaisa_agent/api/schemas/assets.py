@@ -44,6 +44,7 @@ from mypaisa_agent.api.schemas.pictures import Picture, picture_out
 from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
 from mypaisa_agent.domain import asset_sheet as s
 from mypaisa_agent.domain import assets as d
+from mypaisa_agent.domain.bits import AssetWhat, Form
 from mypaisa_agent.domain.money import Currency
 
 type PaymentWay = Literal["in", "out", "fee"]
@@ -222,6 +223,13 @@ class TriedStep(Wire):
     y: float
 
 
+class TriedTime(Wire):
+    """MA-501: a try on the scale of the record's ruler."""
+
+    size: float | SkipJsonSchema[None] = None
+    line: float | SkipJsonSchema[None] = None
+
+
 class WhatIfStop(Wire):
     say: Bit
     outs: list[WhatIfOut]
@@ -230,6 +238,7 @@ class WhatIfStop(Wire):
     now: Fig | SkipJsonSchema[None] = None
     heights: list[float] | SkipJsonSchema[None] = None
     steps: list[TriedStep] | SkipJsonSchema[None] = None
+    time: TriedTime | SkipJsonSchema[None] = None
 
 
 class TrailWhatIf(Wire):
@@ -327,6 +336,9 @@ class ListRow(Wire):
     tags: Tags | SkipJsonSchema[None] = None
     about: str | SkipJsonSchema[None] = None
     change: Change | SkipJsonSchema[None] = None
+    what: AssetWhat
+    where: str
+    form: Form | SkipJsonSchema[None] = None
 
 
 class KindNoun(Wire):
@@ -1059,7 +1071,8 @@ type SheetSection = Annotated[
 
 class RecordSheet(Wire):
     """One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record, a
-    deleted one, or one a viewer is not shown; `masked` as on the Assets page."""
+    deleted one, or one a viewer is not shown; `masked` as on the Assets page. `what` and `where` are left out of a
+    missing one alone."""
 
     id: str
     kind: Literal["asset"]
@@ -1085,6 +1098,9 @@ class RecordSheet(Wire):
     masked: Literal[True] | SkipJsonSchema[None] = None
     tags: Tags | SkipJsonSchema[None] = None
     picture: Picture | SkipJsonSchema[None] = None
+    what: AssetWhat | SkipJsonSchema[None] = None
+    where: str | SkipJsonSchema[None] = None
+    form: Form | SkipJsonSchema[None] = None
 
 
 # ---------- from the domain's documents ----------
@@ -1191,6 +1207,12 @@ def _what_if(w: d.WhatIf | None) -> TrailWhatIf | None:
             steps=None
             if x.steps is None
             else [TriedStep(added=fig_out(q.added), value=fig_out(q.value), y=place_out(q.y)) for q in x.steps],
+            time=None
+            if x.time is None
+            else TriedTime(
+                size=None if x.time.size is None else place_out(x.time.size),
+                line=None if x.time.line is None else place_out(x.time.line),
+            ),
         )
         for x in w.stops
     ]
@@ -1309,6 +1331,9 @@ def _list_row(r: d.ListRow) -> ListRow:
         tags=tags_out(r.tags),
         about=r.about,
         change=changed(r.change),
+        what=r.what,
+        where=r.where,
+        form=r.form,
     )
 
 
@@ -1937,4 +1962,7 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         masked=true_or_none(doc.masked),
         tags=tags_out(doc.tags),
         picture=None if doc.picture is None else picture_out(doc.picture),
+        what=doc.what,
+        where=doc.where,
+        form=doc.form,
     )

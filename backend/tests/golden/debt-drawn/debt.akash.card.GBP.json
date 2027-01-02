@@ -2,6 +2,8 @@
 	"drawn": {
 		"today": "2026-12-02",
 		"kind": "credit_card",
+		"what": "credit_card",
+		"where": "GB",
 		"title": "Barclaycard",
 		"tone": "owed",
 		"who": "Akash’s",

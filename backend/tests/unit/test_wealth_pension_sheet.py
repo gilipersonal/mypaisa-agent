@@ -172,7 +172,7 @@ def test_ma471_ac5_a_total_nobody_can_place_leaves_the_middle_of_the_graph_plain
     assert five.base_y is not None
     assert text_of(five.foot) == (
         "Drag along the graph to read each value on record. What was paid in is on record only as a total over 5 "
-        "years, so the graph does not show when."
+        "years, so the day of each is not known."
     )
 
 
@@ -356,7 +356,7 @@ def test_ma471_ac4_one_value_or_an_income_says_nothing_of_a_yearly_growth() -> N
 def test_ma471_ac4_one_value_has_no_line_and_asks_an_admin_for_a_picture() -> None:
     held = pensions({"p": ONE})
     s = section(sheet(held), OneValueSection)
-    assert (s.head, s.text) == ("One value so far", "so there is no line yet")
+    assert (s.head, s.text) == ("One value so far", "so there is no growth to show yet")
     assert s.ask == "Send a picture of the graph for Harbour pension"
     assert section(sheet(held, asker="mashu"), OneValueSection).ask is None
 

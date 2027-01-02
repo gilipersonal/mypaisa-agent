@@ -3143,6 +3143,1177 @@
         ]
       }
     ],
+    "time": {
+      "flows": [
+        {
+          "at": 0.0,
+          "day": "2023-07-03",
+          "way": "in"
+        },
+        {
+          "at": 0.0229,
+          "day": "2023-08-01",
+          "way": "in"
+        },
+        {
+          "at": 0.0474,
+          "day": "2023-09-01",
+          "way": "in"
+        },
+        {
+          "at": 0.0718,
+          "day": "2023-10-02",
+          "way": "in"
+        },
+        {
+          "at": 0.0955,
+          "day": "2023-11-01",
+          "way": "in"
+        },
+        {
+          "at": 0.1192,
+          "day": "2023-12-01",
+          "way": "in"
+        },
+        {
+          "at": 0.1444,
+          "day": "2024-01-02",
+          "way": "in"
+        },
+        {
+          "at": 0.1681,
+          "day": "2024-02-01",
+          "way": "in"
+        },
+        {
+          "at": 0.191,
+          "day": "2024-03-01",
+          "way": "in"
+        },
+        {
+          "at": 0.2155,
+          "day": "2024-04-01",
+          "way": "in"
+        },
+        {
+          "at": 0.2391,
+          "day": "2024-05-01",
+          "way": "in"
+        },
+        {
+          "at": 0.2652,
+          "day": "2024-06-03",
+          "way": "in"
+        },
+        {
+          "at": 0.2873,
+          "day": "2024-07-01",
+          "way": "in"
+        },
+        {
+          "at": 0.3118,
+          "day": "2024-08-01",
+          "way": "in"
+        },
+        {
+          "at": 0.337,
+          "day": "2024-09-02",
+          "way": "in"
+        },
+        {
+          "at": 0.3599,
+          "day": "2024-10-01",
+          "way": "in"
+        },
+        {
+          "at": 0.3844,
+          "day": "2024-11-01",
+          "way": "in"
+        },
+        {
+          "at": 0.4088,
+          "day": "2024-12-02",
+          "way": "in"
+        },
+        {
+          "at": 0.4333,
+          "day": "2025-01-02",
+          "way": "in"
+        },
+        {
+          "at": 0.4586,
+          "day": "2025-02-03",
+          "way": "in"
+        },
+        {
+          "at": 0.4807,
+          "day": "2025-03-03",
+          "way": "in"
+        },
+        {
+          "at": 0.5036,
+          "day": "2025-04-01",
+          "way": "in"
+        },
+        {
+          "at": 0.5272,
+          "day": "2025-05-01",
+          "way": "in"
+        },
+        {
+          "at": 0.5525,
+          "day": "2025-06-02",
+          "way": "in"
+        },
+        {
+          "at": 0.5643,
+          "day": "2025-06-17",
+          "way": "out"
+        },
+        {
+          "at": 0.5754,
+          "day": "2025-07-01",
+          "way": "in"
+        },
+        {
+          "at": 0.5998,
+          "day": "2025-08-01",
+          "way": "in"
+        },
+        {
+          "at": 0.6243,
+          "day": "2025-09-01",
+          "way": "in"
+        },
+        {
+          "at": 0.648,
+          "day": "2025-10-01",
+          "way": "in"
+        },
+        {
+          "at": 0.674,
+          "day": "2025-11-03",
+          "way": "in"
+        },
+        {
+          "at": 0.6961,
+          "day": "2025-12-01",
+          "way": "in"
+        },
+        {
+          "at": 0.7214,
+          "day": "2026-01-02",
+          "way": "in"
+        },
+        {
+          "at": 0.7459,
+          "day": "2026-02-02",
+          "way": "in"
+        },
+        {
+          "at": 0.768,
+          "day": "2026-03-02",
+          "way": "in"
+        },
+        {
+          "at": 0.7916,
+          "day": "2026-04-01",
+          "way": "in"
+        },
+        {
+          "at": 0.8153,
+          "day": "2026-05-01",
+          "way": "in"
+        },
+        {
+          "at": 0.8398,
+          "day": "2026-06-01",
+          "way": "in"
+        },
+        {
+          "at": 0.8635,
+          "day": "2026-07-01",
+          "way": "in"
+        },
+        {
+          "at": 0.8895,
+          "day": "2026-08-03",
+          "way": "in"
+        },
+        {
+          "at": 0.9124,
+          "day": "2026-09-01",
+          "way": "in"
+        },
+        {
+          "at": 0.9361,
+          "day": "2026-10-01",
+          "way": "in"
+        },
+        {
+          "at": 0.9613,
+          "day": "2026-11-02",
+          "way": "in"
+        },
+        {
+          "at": 0.9842,
+          "day": "2026-12-01",
+          "way": "in"
+        }
+      ],
+      "here": 15,
+      "shows": "gain",
+      "stops": [
+        {
+          "at": 0.0742,
+          "day": "2023-10-05",
+          "done": true,
+          "fig": {
+            "amount": "4960",
+            "currency": "GBP"
+          },
+          "id": "value:0",
+          "label": "Thu 5 Oct 2023",
+          "lights": [
+            "at:2023-10-05"
+          ],
+          "line": 1.0,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "5000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "40",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Loss",
+              "tone": "down"
+            }
+          ],
+          "short": "Oct 2023",
+          "size": 0.1409,
+          "text": [
+            {
+              "fig": {
+                "amount": "5000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had lost "
+            },
+            {
+              "fig": {
+                "amount": "40",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.1468,
+          "day": "2024-01-05",
+          "done": true,
+          "fig": {
+            "amount": "6820",
+            "currency": "GBP"
+          },
+          "id": "value:1",
+          "label": "Fri 5 Jan 2024",
+          "lights": [
+            "at:2024-01-05"
+          ],
+          "line": 0.9531,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "6500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "320",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jan 2024",
+          "size": 0.1938,
+          "text": [
+            {
+              "fig": {
+                "amount": "6500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "320",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.2186,
+          "day": "2024-04-05",
+          "done": true,
+          "fig": {
+            "amount": "8690",
+            "currency": "GBP"
+          },
+          "id": "value:2",
+          "label": "Fri 5 Apr 2024",
+          "lights": [
+            "at:2024-04-05"
+          ],
+          "line": 0.9206,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "8000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "690",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Apr 2024",
+          "size": 0.2469,
+          "text": [
+            {
+              "fig": {
+                "amount": "8000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "690",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.2904,
+          "day": "2024-07-05",
+          "done": true,
+          "fig": {
+            "amount": "10420",
+            "currency": "GBP"
+          },
+          "id": "value:3",
+          "label": "Fri 5 Jul 2024",
+          "lights": [
+            "at:2024-07-05"
+          ],
+          "line": 0.9117,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "9500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "920",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jul 2024",
+          "size": 0.296,
+          "text": [
+            {
+              "fig": {
+                "amount": "9500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "920",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.3631,
+          "day": "2024-10-05",
+          "done": true,
+          "fig": {
+            "amount": "11940",
+            "currency": "GBP"
+          },
+          "id": "value:4",
+          "label": "Sat 5 Oct 2024",
+          "lights": [
+            "at:2024-10-05"
+          ],
+          "line": 0.9213,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "11000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "940",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Oct 2024",
+          "size": 0.3392,
+          "text": [
+            {
+              "fig": {
+                "amount": "11000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "940",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.4357,
+          "day": "2025-01-05",
+          "done": true,
+          "fig": {
+            "amount": "13900",
+            "currency": "GBP"
+          },
+          "id": "value:5",
+          "label": "Sun 5 Jan 2025",
+          "lights": [
+            "at:2025-01-05"
+          ],
+          "line": 0.8993,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "12500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "1400",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jan 2025",
+          "size": 0.3949,
+          "text": [
+            {
+              "fig": {
+                "amount": "12500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "1400",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.5067,
+          "day": "2025-04-05",
+          "done": true,
+          "fig": {
+            "amount": "13760",
+            "currency": "GBP"
+          },
+          "id": "value:6",
+          "label": "Sat 5 Apr 2025",
+          "lights": [
+            "at:2025-04-05"
+          ],
+          "line": 1.0,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "14000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "240",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Loss",
+              "tone": "down"
+            }
+          ],
+          "short": "Apr 2025",
+          "size": 0.3909,
+          "text": [
+            {
+              "fig": {
+                "amount": "14000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had lost "
+            },
+            {
+              "fig": {
+                "amount": "240",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.5785,
+          "day": "2025-07-05",
+          "done": true,
+          "fig": {
+            "amount": "14980",
+            "currency": "GBP"
+          },
+          "id": "value:7",
+          "label": "Sat 5 Jul 2025",
+          "lights": [
+            "at:2025-07-05"
+          ],
+          "line": 0.9346,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "14000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "980",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jul 2025",
+          "size": 0.4256,
+          "text": [
+            {
+              "fig": {
+                "amount": "14000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "980",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.6511,
+          "day": "2025-10-05",
+          "done": true,
+          "fig": {
+            "amount": "17360",
+            "currency": "GBP"
+          },
+          "id": "value:8",
+          "label": "Sun 5 Oct 2025",
+          "lights": [
+            "at:2025-10-05"
+          ],
+          "line": 0.8929,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "15500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "1860",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Oct 2025",
+          "size": 0.4932,
+          "text": [
+            {
+              "fig": {
+                "amount": "15500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "1860",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.7238,
+          "day": "2026-01-05",
+          "done": true,
+          "fig": {
+            "amount": "19240",
+            "currency": "GBP"
+          },
+          "id": "value:9",
+          "label": "Mon 5 Jan 2026",
+          "lights": [
+            "at:2026-01-05"
+          ],
+          "line": 0.8836,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "17000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "2240",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jan 2026",
+          "size": 0.5466,
+          "text": [
+            {
+              "fig": {
+                "amount": "17000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "2240",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.7948,
+          "day": "2026-04-05",
+          "done": true,
+          "fig": {
+            "amount": "20310",
+            "currency": "GBP"
+          },
+          "id": "value:10",
+          "label": "Sun 5 Apr 2026",
+          "lights": [
+            "at:2026-04-05"
+          ],
+          "line": 0.9109,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "18500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "1810",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Apr 2026",
+          "size": 0.577,
+          "text": [
+            {
+              "fig": {
+                "amount": "18500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "1810",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.8666,
+          "day": "2026-07-05",
+          "done": true,
+          "fig": {
+            "amount": "23050",
+            "currency": "GBP"
+          },
+          "id": "value:11",
+          "label": "Sun 5 Jul 2026",
+          "lights": [
+            "at:2026-07-05"
+          ],
+          "line": 0.8677,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "20000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "3050",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jul 2026",
+          "size": 0.6548,
+          "text": [
+            {
+              "fig": {
+                "amount": "20000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "3050",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.9392,
+          "day": "2026-10-05",
+          "done": true,
+          "fig": {
+            "amount": "25480",
+            "currency": "GBP"
+          },
+          "id": "value:12",
+          "label": "Mon 5 Oct 2026",
+          "lights": [
+            "at:2026-10-05"
+          ],
+          "line": 0.8438,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "21500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "3980",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Oct 2026",
+          "size": 0.7239,
+          "text": [
+            {
+              "fig": {
+                "amount": "21500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "3980",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.9637,
+          "day": "2026-11-05",
+          "done": true,
+          "fig": {
+            "amount": "26010",
+            "currency": "GBP"
+          },
+          "id": "value:13",
+          "label": "Thu 5 Nov 2026",
+          "lights": [
+            "at:2026-11-05"
+          ],
+          "line": 0.8458,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "22000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "4010",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Nov 2026",
+          "size": 0.7389,
+          "text": [
+            {
+              "fig": {
+                "amount": "22000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "4010",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.9874,
+          "day": "2026-12-05",
+          "done": true,
+          "fig": {
+            "amount": "26480",
+            "currency": "GBP"
+          },
+          "id": "value:14",
+          "label": "Sat 5 Dec 2026",
+          "lights": [
+            "at:2026-12-05"
+          ],
+          "line": 0.8497,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "22500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "3980",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Dec 2026",
+          "size": 0.7523,
+          "text": [
+            {
+              "fig": {
+                "amount": "22500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "3980",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 1.0,
+          "day": "2026-12-21",
+          "done": true,
+          "fig": {
+            "amount": "27060",
+            "currency": "GBP"
+          },
+          "id": "value:15",
+          "label": "Mon 21 Dec 2026",
+          "lights": [
+            "at:2026-12-21",
+            "now",
+            "in",
+            "gain"
+          ],
+          "line": 0.8315,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "22500",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Money in, net",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "4560",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Dec 2026",
+          "size": 0.7688,
+          "text": [
+            {
+              "fig": {
+                "amount": "22500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " is in, so it has gained "
+            },
+            {
+              "fig": {
+                "amount": "4560",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "today": 1.0
+    },
     "today": "2026-12-21"
   },
   "sections": [
@@ -8409,6 +9580,10 @@
               "amount": "18900",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5369
           }
         },
         {
@@ -8446,6 +9621,10 @@
               "amount": "19800",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5625
           }
         },
         {
@@ -8483,6 +9662,10 @@
               "amount": "20600",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5852
           }
         },
         {
@@ -8520,6 +9703,10 @@
               "amount": "21400",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.608
           }
         },
         {
@@ -8557,6 +9744,10 @@
               "amount": "22200",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6307
           }
         },
         {
@@ -8590,6 +9781,10 @@
               "amount": "23000",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.9783,
+            "size": 0.6534
           },
           "up": {
             "amount": "500",
@@ -8628,6 +9823,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.9454,
+            "size": 0.6761
+          },
           "up": {
             "amount": "1300",
             "currency": "GBP"
@@ -8664,6 +9863,10 @@
               "amount": "24600",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.9146,
+            "size": 0.6989
           },
           "up": {
             "amount": "2100",
@@ -8702,6 +9905,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.8858,
+            "size": 0.7216
+          },
           "up": {
             "amount": "2900",
             "currency": "GBP"
@@ -8738,6 +9945,10 @@
               "amount": "26200",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.8588,
+            "size": 0.7443
           },
           "up": {
             "amount": "3700",
@@ -8776,6 +9987,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.8315,
+            "size": 0.7688
+          },
           "up": {
             "amount": "4560",
             "currency": "GBP"
@@ -8812,6 +10027,10 @@
               "amount": "27900",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.8065,
+            "size": 0.7926
           },
           "up": {
             "amount": "5400",
@@ -8850,6 +10069,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.784,
+            "size": 0.8153
+          },
           "up": {
             "amount": "6200",
             "currency": "GBP"
@@ -8886,6 +10109,10 @@
               "amount": "29500",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.7627,
+            "size": 0.8381
           },
           "up": {
             "amount": "7000",
@@ -8924,6 +10151,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.7426,
+            "size": 0.8608
+          },
           "up": {
             "amount": "7800",
             "currency": "GBP"
@@ -8960,6 +10191,10 @@
               "amount": "31100",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.7235,
+            "size": 0.8835
           },
           "up": {
             "amount": "8600",
@@ -8998,6 +10233,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.7053,
+            "size": 0.9062
+          },
           "up": {
             "amount": "9400",
             "currency": "GBP"
@@ -9034,6 +10273,10 @@
               "amount": "32700",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.6881,
+            "size": 0.929
           },
           "up": {
             "amount": "10200",
@@ -9072,6 +10315,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.6696,
+            "size": 0.9545
+          },
           "up": {
             "amount": "11100",
             "currency": "GBP"
@@ -9108,6 +10355,10 @@
               "amount": "34400",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.6541,
+            "size": 0.9773
           },
           "up": {
             "amount": "11900",
@@ -9146,6 +10397,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.6392,
+            "size": 1.0
+          },
           "up": {
             "amount": "12700",
             "currency": "GBP"
@@ -9169,5 +10424,7 @@
     "note": "Save writes a correction with its audit row. The gain and the return follow it.",
     "recordId": "isa"
   },
-  "valueNote": "on Mon 21 Dec 2026"
+  "valueNote": "on Mon 21 Dec 2026",
+  "what": "investment_account",
+  "where": "GB"
 }

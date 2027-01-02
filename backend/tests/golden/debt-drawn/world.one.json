@@ -200,6 +200,8 @@
 			{
 				"id": "only",
 				"kind": "car_loan",
+				"what": "car_loan",
+				"where": "GB",
 				"title": "Car finance",
 				"tone": "c4",
 				"owners": ["akash"],
@@ -246,6 +248,7 @@
 				"next": {"day": "2027-01-09", "what": "Car finance"}
 			}
 		],
+		"types": [{"what": "car_loan", "count": 1, "fig": {"amount": "4200", "currency": "GBP"}}],
 		"ends": [{"at": 24, "ids": ["only"], "gone": 1, "frees": {"amount": "175", "currency": "GBP"}}],
 		"months": [
 			{"less": {"amount": "0", "currency": "GBP"}},

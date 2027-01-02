@@ -1,0 +1,1 @@
+{"mortgage": [["shot", "rest"], ["press", ".d-go[data-stop='1']"], ["wait", 900], ["shot", "gate"], ["press", ".d-go[data-stop='1']"], ["wait", 1900], ["shot", "home"], ["press", ".d-home"], ["wait", 900], ["press", ".d-look"], ["wait", 600], ["shot", "near"], ["key", "Escape"], ["wait", 500]]}

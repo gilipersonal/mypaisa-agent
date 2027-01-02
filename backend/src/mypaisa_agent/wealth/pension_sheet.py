@@ -106,14 +106,14 @@ ALL_STEPS: Final = (1, 3, 6)  # the months between two labels of a short record'
 ALL_LABELS: Final = 5
 
 ONE_HEAD: Final = "One value so far"
-ONE_TEXT: Final = "so there is no line yet"
+ONE_TEXT: Final = "so there is no growth to show yet"
 ONE_NOTE: Final = (
-    "Send a picture of the provider\u2019s own graph, or an older statement. The line, what was paid in and the growth "
-    "are drawn from it."
+    "Send a picture of the provider\u2019s own graph, or an older statement. What it was worth on other days, what "
+    "was paid in and the growth are then shown."
 )
 INCOME_TITLE: Final = "What it will pay"
 INCOME_NOTE: Final = (
-    "There is no pot, so there is no growth graph and it is not added to what we own. It is listed with the pensions, "
+    "There is no pot, so nothing grows here and it is not added to what we own. It is listed with the pensions, "
     "and counts as income later."
 )
 TYPE_WORDS: Final = {"workplace_pension": "Workplace", "sipp": "SIPP", "nps": "NPS"}
@@ -336,7 +336,7 @@ def _foot(p: Pension, s: Stretch, scale: Scale, ccy: Currency, *, own_scale: boo
         out.append(words(UNTOLD))
     elif (total := p.longest_total(first, newest)) is not None:
         said = " What was paid in is on record only as a total over "
-        out.append(words(f"{said}{span_text(total)}, so the graph does not show when."))
+        out.append(words(f"{said}{span_text(total)}, so the day of each is not known."))
     return tuple(out)
 
 

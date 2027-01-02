@@ -49,17 +49,6 @@
 	overflow: clip;
 	background: var(--isl-sky-a);
 }
-.dl-page.floats .dl-hero {
-	height: var(--h);
-}
-.dl-scene {
-	position: relative;
-	height: var(--h);
-}
-.dl-page:is(.floats, .phone) .dl-scene {
-	position: absolute;
-	inset: 0 0 auto;
-}
 .dl-back {
 	position: absolute;
 	z-index: 9;
@@ -114,37 +103,8 @@
 	--sht-field: var(--c);
 	--sht-on: var(--mp-hero-ink);
 }
-.dl-page.floats .dl-side {
-	position: absolute;
-	z-index: 8;
-	top: 16px;
-	right: 16px;
-	width: 344px;
-}
-.dl-side .dl-sht {
-	box-shadow: none;
-}
-.dl-page.floats .dl-sht {
-	border-radius: 24px;
-	box-shadow: 0 16px 38px color-mix(in srgb, var(--mp-hero) 28%, transparent);
-}
-.t-dark .dl-page.floats .dl-sht {
-	box-shadow:
-		0 16px 40px color-mix(in srgb, var(--mp-bg) 70%, transparent),
-		0 0 0 1px color-mix(in srgb, var(--mp-ink) 14%, transparent);
-}
 .dl-page:not(.phone) .dl-sht {
 	border-radius: var(--dl-r, 0);
-}
-.dl-page.floats .dl-sht {
-	--dl-r: 24px;
-}
-.dl-side .dl-sht > .sht-in > .sht-head {
-	padding: 13px 20px;
-}
-.dl-side .dl-sht > .sht-body {
-	padding: 7px 16px 13px;
-	border-radius: 0;
 }
 .dl-bd {
 	display: flex;
@@ -278,7 +238,7 @@
 	border-radius: 14px;
 	font-size: 16px;
 }
-.dl-page :is(.dl-btn):focus-visible,
+.dl-page .dl-btn:focus-visible,
 .dl-bd .dl-btn:focus-visible {
 	border-radius: 22px;
 }
@@ -324,7 +284,7 @@
 	pointer-events: none;
 }
 /* a card with no room for them all side by side has them in rows */
-.dl-page:not(.floats) .dl-sts:not(.cells) {
+.dl-page:not(.beside) .dl-sts:not(.cells) {
 	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
 }
 /* in a card they are cells of a pale tint of the debt's colour */
@@ -593,16 +553,6 @@
 	padding-bottom: 0;
 	background: var(--isl-sky-a);
 }
-/* the picture's sky begins in the colour behind the heading */
-.dl-page.phone .dl-scene::after {
-	position: absolute;
-	z-index: 0;
-	inset: 0 0 auto;
-	height: 84px;
-	background: linear-gradient(var(--isl-sky-a), color-mix(in srgb, var(--isl-sky-a) 0%, transparent));
-	content: '';
-	pointer-events: none;
-}
 @media (prefers-reduced-motion: reduce) {
 	:is(.dl-page, .dl-bd) * {
 		transition: none !important;
@@ -610,75 +560,13 @@
 }
 
 /* ================= the month the walker is in ================= */
-.dl-read {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-.dl-steps {
-	display: grid;
-	grid-template-columns: 44px minmax(0, 1fr) 44px;
-	align-items: center;
-	margin: 0 -8px;
-}
-.dl-go {
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	border-radius: 22px;
-	cursor: pointer;
-	transition: transform 120ms var(--mp-ease);
-}
-.dl-go .lc {
-	width: 22px;
-	height: 22px;
-}
-.dl-go[aria-disabled='true'] {
-	opacity: 0.4;
-	cursor: default;
-}
-.dl-go:active:not([aria-disabled='true']) {
-	transform: scale(0.92);
-}
-.dl-at {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	min-width: 0;
-}
-.dl-at h3 {
-	font: 700 17px/22px var(--mp-font);
-	white-space: nowrap;
-}
-.dl-home {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	min-height: 44px;
-	padding: 0 8px;
-	color: var(--mp-accent);
-	font: 600 14px/19px var(--mp-font);
-	cursor: pointer;
-}
-.dl-home .lc {
-	width: 16px;
-	height: 16px;
-}
-.sht-stand :is(.dl-at h3) {
-	font-size: 18px;
-}
-.sht-stand .dl-home {
-	font-size: 15px;
-}
 
 /* blue is the loan and coral the interest; whole is still to pay, pale and hatched is paid */
-:is(.dl-split, .dl-cut) {
+.dl-split {
 	--dl-off: color-mix(in oklab, var(--k) 34%, var(--mp-hero-ink));
 	--dl-int: color-mix(in oklab, var(--mp-coral) 42%, var(--mp-hero-ink));
 }
-.t-dark :is(.dl-split, .dl-cut) {
+.t-dark .dl-split {
 	--dl-off: color-mix(in oklab, var(--c) 52%, var(--mp-hero-ink));
 }
 .dl-tot {
@@ -742,193 +630,7 @@
 .sht-stand :is(.dl-parts b, .dl-tot b) {
 	font: 800 17px/22px var(--mp-font-round);
 }
-.dl-still {
-	margin-top: 2px;
-	padding-top: 5px;
-	border-top: 1px solid var(--mp-line);
-}
-.dl-line {
-	font: 400 var(--dl-lb) / var(--dl-lbh) var(--mp-font);
-	text-wrap: pretty;
-}
-.dl-line b {
-	font-weight: 600;
-}
-.sht-stand .dl-line {
-	font: 400 var(--dl-nm) / var(--dl-nmh) var(--mp-font);
-}
-/* as many lines are kept for it as it has at its longest, so the card does not jump as the walker goes */
-.dl-page.floats .dl-line {
-	min-height: calc(var(--dl-lines, 3) * var(--dl-lbh));
-}
-.dl-acts {
-	display: flex;
-	gap: 8px;
-}
-.dl-acts .dl-btn {
-	flex: 1;
-	padding: 0 10px;
-}
-.dl-acts .dl-look {
-	flex: 1.3;
-}
-.dl-look.field[aria-expanded='true'] {
-	background: var(--mp-ink);
-	color: var(--mp-surface);
-}
-.dl-look.over {
-	position: absolute;
-	z-index: 8;
-	top: 12px;
-	left: 12px;
-	background: var(--mp-surface);
-	box-shadow: var(--mp-shadow-raised);
-	color: var(--mp-ink);
-}
 
 /* ================= a loan that repays: its ground and its cut ================= */
-.dl-ground {
-	position: absolute;
-	z-index: 1;
-	right: 0;
-	left: 0;
-	color: var(--isl-sky-ink);
-	font: 400 13px/18px var(--mp-font);
-	white-space: nowrap;
-	pointer-events: none;
-}
-.dl-page.phone .dl-ground {
-	font-size: 14px;
-}
-.dl-ground .yr {
-	position: absolute;
-	top: 11px;
-	font-weight: 600;
-	transform: translateX(-50%);
-}
-.dl-ground .ky {
-	position: absolute;
-	top: 31px;
-	left: 16px;
-}
-.dl-way.looking .debt-sky {
-	opacity: 0;
-	pointer-events: none;
-}
-.dl-way .debt-sky {
-	transition: opacity 200ms linear;
-}
-.dl-cut {
-	position: absolute;
-	z-index: 4;
-	inset: 0;
-	pointer-events: none;
-}
-.dl-cut svg {
-	position: absolute;
-	top: 0;
-	left: 0;
-}
-.dl-beds {
-	animation: dl-open 620ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
-}
+
 /* the paper parts at the walker's month, both ways */
-@keyframes dl-open {
-	from {
-		clip-path: inset(0 calc(var(--w) - var(--x)) 0 var(--x));
-	}
-	to {
-		clip-path: inset(0 0 0 0);
-	}
-}
-.dl-beds .left {
-	fill: var(--c);
-}
-.dl-beds .to-come {
-	fill: var(--mp-coral);
-}
-.dl-weave.off rect {
-	fill: var(--dl-off);
-}
-.dl-weave.interest rect {
-	fill: var(--dl-int);
-}
-.dl-weave path {
-	stroke-width: 2.6;
-}
-.dl-weave.off path {
-	stroke: var(--c);
-}
-.dl-weave.interest path {
-	stroke: var(--mp-coral);
-}
-.dl-beds :is(.edge, .drift, .course, .roof) {
-	fill: none;
-}
-.dl-beds .edge {
-	stroke: var(--mp-hero-ink);
-	stroke-width: 2;
-}
-.t-dark .dl-beds .edge {
-	stroke: var(--mp-bg);
-}
-.dl-beds .course {
-	stroke: color-mix(in srgb, var(--mp-hero-ink) 34%, transparent);
-	stroke-width: 1.5;
-}
-.dl-beds .drift {
-	stroke: color-mix(in srgb, var(--mp-hero) 30%, transparent);
-	stroke-width: 1.5;
-}
-.dl-beds .roof {
-	stroke: var(--isl-sky-ink);
-	stroke-dasharray: 2 5;
-	stroke-width: 1.5;
-}
-.dl-post {
-	position: absolute;
-	left: calc(var(--x) - 1.5px);
-	width: 3px;
-	background: var(--mp-ink);
-	box-shadow: 0 0 0 1px var(--mp-surface);
-}
-.dl-mark path {
-	stroke: var(--mp-ink);
-	stroke-width: 2;
-}
-.dl-mark circle {
-	fill: var(--mp-ink);
-	stroke: var(--mp-surface);
-	stroke-width: 1.5;
-}
-.dl-tag {
-	position: absolute;
-	top: 0;
-	left: 0;
-	padding: 4px 9px;
-	border-radius: 9px;
-	background: var(--mp-surface);
-	box-shadow: 0 1px 6px color-mix(in srgb, var(--mp-hero) 30%, transparent);
-	color: var(--mp-ink);
-	font: 400 13px/18px var(--mp-font);
-	white-space: nowrap;
-	animation: dl-tag 300ms 260ms var(--mp-ease) backwards;
-}
-.dl-page.phone .dl-tag {
-	padding: 4px 8px;
-	font-size: 14px;
-}
-.dl-tag.gone {
-	visibility: hidden;
-}
-@keyframes dl-tag {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	:is(.dl-beds, .dl-tag) {
-		animation: none;
-	}
-}

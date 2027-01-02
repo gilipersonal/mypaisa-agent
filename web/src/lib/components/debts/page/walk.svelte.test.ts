@@ -118,6 +118,43 @@ describe('MA-496: one hand for the paper and the islands', () => {
 		expect([w.front, w.near, w.beside(1), w.n]).toEqual([undefined, false, undefined, 0]);
 	});
 
+	it('MA-502 R1-f705 QA-s3: a kind the search brings is its loans alone, the card and the paid off among them, until one that is not', () => {
+		const w = walkIn();
+		const cars = { what: 'car_loan', name: 'Car loans', each: 'car loan', ids: ['home_loan_1', 'mortgage', 'card'] };
+		w.take('car');
+		w.gather(cars);
+		expect(w.shown.map((l) => l.id).sort()).toEqual(['home_loan_1', 'mortgage']);
+		expect([w.n, w.near, cars.ids.includes(w.front?.id ?? '')]).toEqual([0, false, true]);
+		// the arrows go along these, and the paper under them is all that is owed
+		const met = new Set<string | undefined>();
+		for (let i = 0; i < 9; i++) {
+			w.step(1);
+			met.add(w.front?.id);
+		}
+		expect([...met].every((id) => cars.ids.includes(id ?? ''))).toBe(true);
+		expect(w.loans.length).toBeGreaterThan(w.shown.length);
+		w.apart();
+		expect([w.together, w.shown.length]).toEqual([undefined, w.loans.length]);
+		w.gather(cars);
+		w.take('car');
+		expect([w.together, w.front?.id]).toEqual([undefined, 'car']);
+		// a kind with no island leaves every one where it is
+		w.gather({ ...cars, what: 'credit_card', ids: ['card'] });
+		expect(w.shown).toHaveLength(w.loans.length);
+	});
+
+	it('MA-502 R1-f705: another view lets go of those brought together that are not in it', () => {
+		let page = $state.raw(WHOLE);
+		const w = new Walk(() => page);
+		w.gather({ what: 'x', name: 'Two', each: 'one', ids: ['mortgage', 'car'] });
+		page = only((d) => d.id !== 'mortgage');
+		w.settle();
+		expect(w.together?.ids).toEqual(['car']);
+		page = only((d) => d.id === 'card');
+		w.settle();
+		expect(w.together).toBeUndefined();
+	});
+
 	it('MA-496: another view keeps what it has still, and drops what it has not', () => {
 		let page = $state.raw(WHOLE);
 		const w = new Walk(() => page);

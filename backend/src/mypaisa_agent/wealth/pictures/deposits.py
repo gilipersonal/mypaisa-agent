@@ -305,6 +305,16 @@ class Climb(NamedTuple):
         return js_round(self.v.s.value) == js_round(self.now)
 
     @property
+    def is_paid_at_end(self) -> bool:
+        """Whether its interest waits for its last day: some is in, and the record is still worth what was put in."""
+        return not self.is_in_value and js_round(self.v.s.value) == js_round(self.terms.principal)
+
+    @property
+    def is_not_said_yet(self) -> bool:
+        """Whether nothing says yet which of the two it is: no quarter is in, and it is worth what was put in."""
+        return not self.done and self.is_in_value
+
+    @property
     def flights(self) -> tuple[tuple[Quarter, ...], ...]:
         """The quarters a year at a time; none for a term of one year or less, whose steps say it all."""
         if len(self.qs) <= A_FLIGHT:
@@ -318,15 +328,21 @@ class Climb(NamedTuple):
         return self.less(self.flights[flight][-1].value, before)
 
 
-def steps(v: View) -> Made | None:
-    """A running deposit as a step a quarter, up to what it pays at maturity; None when its terms are not on record."""
+def climb_of(v: View) -> Climb | None:
+    """A running deposit that compounds; None when its terms are not on record."""
     terms = deposit_terms(v)
     if terms is None or terms.principal <= 0 or not is_running(v, terms.opened, terms.matures):
         return None
     qs = terms.at(terms.pct)
-    if not qs:
+    return Climb(v, terms, qs, sum(1 for q in qs if q.day <= v.r.today)) if qs else None
+
+
+def steps(v: View) -> Made | None:
+    """A running deposit as a step a quarter, up to what it pays at maturity; None when its terms are not on record."""
+    c = climb_of(v)
+    if c is None:
         return None
-    c = Climb(v, terms, qs, sum(1 for q in qs if q.day <= v.r.today))
+    terms, qs = c.terms, c.qs
     draw = StepsDraw(
         put_y=ratio(terms.principal, c.end),
         steps=tuple(
@@ -403,7 +419,7 @@ def _so_far_said(c: Climb) -> tuple[Bit, ...]:
     when = f"on {list_words(days)}" if c.done <= DAYS_NAMED else f"over {c.done} quarters, the last on {days[-1]}"
     if c.is_in_value:
         return said(c.so_far, f" of today\u2019s value is interest, added {when}.")
-    if js_round(c.v.s.value) == js_round(c.terms.principal):
+    if c.is_paid_at_end:
         return said(
             c.so_far, f" was added {when}. It is paid at maturity; until then the value on record stays ", c.put, "."
         )
@@ -411,18 +427,20 @@ def _so_far_said(c: Climb) -> tuple[Bit, ...]:
 
 
 def _quarter_says(c: Climb) -> tuple[PicSay, ...]:
+    """What each quarter adds and makes it. Where its interest waits for its last day, or nothing says yet that it does
+    not, a quarter before that day makes it no more: the interest by then is said."""
+    waits = c.is_paid_at_end or c.is_not_said_yet
+
+    def text(i: int, q: Quarter, added: Fig) -> tuple[Bit, ...]:
+        day, went = f"{plain_day(q.day)}: ", " added" if i < c.done else " to come"
+        if not waits or q.day == c.terms.matures:
+            return said(day, added, f"{went} makes it ", c.money(q.value), ".")
+        if not i:
+            return said(day, added, f"{went}.")
+        return said(day, added, f"{went}, ", c.less(q.value, c.terms.principal), " in all by then.")
+
     return tuple(
-        PicSay(
-            key=f"step:{i}",
-            text=said(
-                f"{plain_day(q.day)}: ",
-                added,
-                f"{' added' if i < c.done else ' to come'} makes it ",
-                c.money(q.value),
-                ".",
-            ),
-        )
-        for i, (q, added) in enumerate(zip(c.qs, c.added, strict=True))
+        PicSay(key=f"step:{i}", text=text(i, q, added)) for i, (q, added) in enumerate(zip(c.qs, c.added, strict=True))
     )
 
 
@@ -441,7 +459,7 @@ def _steps_facts(c: Climb, draw: StepsDraw) -> tuple[PicFact, ...]:
     v, terms, left = c.v, c.terms, draw.days - draw.gone
     if c.is_in_value:
         kept = "in its value today"
-    elif js_round(v.s.value) == js_round(terms.principal):
+    elif c.is_paid_at_end:
         kept = "paid at maturity"
     else:
         kept = "worked out from its rate"
@@ -545,8 +563,8 @@ class Pays(NamedTuple):
         return ordinal(int(self.opened[8:10]))
 
 
-def payouts(v: View) -> Made | None:
-    """A running MIS as a leaf a payout; None when it does not say what it pays, or from when to when."""
+def pays_of(v: View) -> Pays | None:
+    """A running MIS; None when it does not say what it pays, or from when to when."""
     paying = payouts_of(v.s.holding, v.r.today)
     opened, matures = text_attr(v.s.holding, "opened"), text_attr(v.s.holding, "maturity_date")
     if paying is None or not opened or not matures or paying.each <= 0 or not is_running(v, opened, matures):
@@ -555,7 +573,15 @@ def payouts(v: View) -> Made | None:
     if not days:
         return None
     principal = money_attr(v.s.holding, "principal") or v.s.value
-    p = Pays(v, paying.each, days, len(paying.paid), principal, opened, matures)
+    return Pays(v, paying.each, days, len(paying.paid), principal, opened, matures)
+
+
+def payouts(v: View) -> Made | None:
+    """A running MIS as a leaf a payout; None when it does not say enough to be one (`pays_of`)."""
+    p = pays_of(v)
+    if p is None:
+        return None
+    days, matures = p.days, p.matures
     paid, come = p.times(p.paid), p.times(p.left)
     in_all = paise_fig(WIDE.add(paid.amount, come.amount), v.s.ccy)
     picture = Picture(

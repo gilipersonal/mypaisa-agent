@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Isle, Isles } from '#lib/wealth/isles.ts';
 import type { World } from '#lib/world/types.ts';
 import Islands from './Islands.svelte';
-import { PAD_MS, padMs, partsOf, steer, worldOf, type Pose } from './islands.ts';
+import { PAD_MS, padMs, partsOf, steer, worldOf, type Pose, thingOf } from './islands.ts';
 
 const kind = (id: Isle['id'], tone: Isle['tone'], part: number, things: Isle['things']): Isle => ({
 	id,
@@ -23,11 +23,14 @@ const kind = (id: Isle['id'], tone: Isle['tone'], part: number, things: Isle['th
 	things
 });
 const thing = (id: string, more: object = {}): Isle['things'][number] =>
-	({ id, name: 'A name', part: 1, href: '', ...more }) as Isle['things'][number];
+	({ id, name: 'A name', part: 1, href: '', where: 'GB', ...more }) as Isle['things'][number];
 const ISLES = {
 	kinds: [
-		kind('property', 'c1', 1, [thing('home', { up: 0.2, down: 0.1, built: false })]),
-		kind('deposits', 'c4', 0.2, [thing('jar', { pays: '2028-04-09', gone: 0.4, locked: true }), thing('pot')]),
+		kind('property', 'c1', 1, [thing('home', { what: 'flat', up: 0.2, down: 0.1, built: false })]),
+		kind('deposits', 'c4', 0.2, [
+			thing('jar', { where: 'IN', what: 'fixed_deposit', form: 'silver', pays: '2028-04-09', gone: 0.4, locked: true }),
+			thing('pot')
+		]),
 		kind('cash', 'c5', 0.1, [])
 	],
 	stones: [
@@ -46,17 +49,37 @@ describe('what the world is given', () => {
 			tone: 'c1',
 			label: 'property',
 			part: 1,
-			things: [{ id: 'home', part: 1, up: 0.2, down: 0.1, built: false }]
+			things: [{ id: 'home', part: 1, where: 'GB', what: 'flat', up: 0.2, down: 0.1, built: false }]
 		});
 		expect(given.isles[1]?.things).toEqual([
-			{ id: 'jar', part: 1, pays: '2028-04-09', gone: 0.4, locked: true },
-			{ id: 'pot', part: 1 }
+			{
+				id: 'jar',
+				part: 1,
+				where: 'IN',
+				what: 'fixed_deposit',
+				form: 'silver',
+				pays: '2028-04-09',
+				gone: 0.4,
+				locked: true
+			},
+			{ id: 'pot', part: 1, where: 'GB' }
 		]);
 		expect(given.stones).toEqual([
 			{ id: 'mortgage', part: 0.3, on: 'property' },
 			{ id: 'card', part: 0.01 }
 		]);
 		expect(JSON.stringify(given)).not.toMatch(/A name|1000|£/);
+	});
+	it('MA-503 R1-f404: a home being built is given how much of its loan is drawn, and nothing where nobody says', () => {
+		const site = { what: 'building', built: false } as const;
+		expect(thingOf(thing('site', { ...site, drawn: 0.6 }))).toMatchObject({ ...site, drawn: 0.6 });
+		expect(thingOf(thing('site', { ...site, drawn: 0 }))).toHaveProperty('drawn', 0);
+		expect(thingOf(thing('site', site))).not.toHaveProperty('drawn');
+	});
+	it('MA-503 R2-f403: the day the document was made for is the day its flags go by, and none is made up', () => {
+		expect(worldOf({ ...ISLES, today: '2026-12-02' })).toHaveProperty('today', '2026-12-02');
+		const { today: _today, ...older } = { ...ISLES, today: '2026-12-02' };
+		expect(worldOf(older as Isles)).not.toHaveProperty('today');
 	});
 	it('MA-497: a household that owes nothing has no stones', () => {
 		const { stones: _stones, ...rest } = ISLES;

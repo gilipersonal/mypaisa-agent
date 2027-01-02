@@ -204,9 +204,7 @@ export const TestIDs = {
 	// MA-489 An asset’s page as one picture: the picture, the line that says what is lit, a figure round it, a part of the sum, and the What if
 	picture: 'mp.picture',
 	pictureSay: 'mp.picture.say',
-	pictureHit: 'mp.picture.hit',
 	pictureFact: 'mp.picture.fact',
-	pictureSum: 'mp.picture.sum',
 	pictureTry: 'mp.picture.try',
 	pictureTryRange: 'mp.picture.try.range',
 	pictureEvents: 'mp.picture.events',
@@ -254,9 +252,7 @@ export const TestIDs = {
 	debtsComing: 'mp.debts.coming',
 	debtsCard: 'mp.debts.card',
 	debtDrawing: 'mp.debt.drawing',
-	debtYear: 'mp.debt.year',
 	debtStops: 'mp.debt.stops',
-	debtInside: 'mp.debt.inside',
 	debtDetails: 'mp.debt.details',
 	debtFiles: 'mp.debt.files',
 	// MA-497 The turning islands
@@ -272,17 +268,38 @@ export const TestIDs = {
 	isleTrailOf: 'mp.isle.trailOf',
 	isleMore: 'mp.isle.more',
 	isleSum: 'mp.isle.sum',
-	homeSky: 'mp.home.sky',
-	homeSun: 'mp.home.sun',
 	homeNextEnd: 'mp.home.nextEnd',
-	homeFront: 'mp.home.front',
 	homeLoans: 'mp.home.loans',
 	homeCurrencies: 'mp.home.currencies',
 	sheetStand: 'mp.sheet.stand',
 	sheetGrip: 'mp.sheet.grip',
 	sheetHeights: 'mp.sheet.heights',
 	sheetOver: 'mp.sheet.over',
-	sheetClose: 'mp.sheet.close'
+	sheetClose: 'mp.sheet.close',
+	// MA-504 The home being paid for
+	homeLoanBoard: 'mp.home.loanBoard',
+	homeLastMonth: 'mp.home.lastMonth',
+	// MA-501, MA-505 The island through time
+	pictureBack: 'mp.picture.back',
+	pictureBefore: 'mp.picture.before',
+	pictureNext: 'mp.picture.next',
+	pictureEvent: 'mp.picture.event',
+	pictureAsk: 'mp.picture.ask',
+	throughRuler: 'mp.through.ruler',
+	throughPlate: 'mp.through.plate',
+	// MA-502 One place to look
+	findInput: 'mp.find.input',
+	findOpen: 'mp.find.open',
+	findCancel: 'mp.find.cancel',
+	findClear: 'mp.find.clear',
+	findType: 'mp.find.type',
+	findRecord: 'mp.find.record',
+	findChip: 'mp.find.chip',
+	findSort: 'mp.find.sort',
+	findShow: 'mp.find.show',
+	findNone: 'mp.find.none',
+	findOther: 'mp.find.other',
+	findAsk: 'mp.find.ask'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

@@ -1,0 +1,20 @@
+/* the hill in the mist, and the light that looks into it */
+.rz.hill { touch-action: none; cursor: none; } .rz.hill.near { cursor: grab; } @media (hover: none) { .rz.hill { cursor: auto; } }
+.o-veil { will-change: transform, opacity; --v: color-mix(in oklab, var(--rz-d5) 26%, var(--mp-hero)); background: radial-gradient(circle var(--r) at center, transparent 26%, color-mix(in srgb, var(--v) 20%, transparent) 62%, color-mix(in srgb, var(--v) 36%, transparent) 100%); transition: none; } .dk .o-veil { --v: #0A0F18; background: radial-gradient(circle var(--r) at center, transparent 30%, color-mix(in srgb, var(--v) 44%, transparent) 72%, color-mix(in srgb, var(--v) 58%, transparent) 100%); }
+/* before the sun is up the sky is pale and the land still lies in its own shade */
+.hill:not(.dk) .w-in::after { content: ''; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, color-mix(in oklab, var(--c) 30%, var(--mp-hero)) 30%, transparent), color-mix(in srgb, color-mix(in oklab, var(--c) 30%, var(--mp-hero)) 54%, transparent)); }
+.o-spot { will-change: transform; width: calc(var(--r) * 2); height: calc(var(--r) * 2); left: calc(var(--r) * -1); top: calc(var(--r) * -1); background: radial-gradient(closest-side, color-mix(in srgb, #F6BC4F 34%, transparent), color-mix(in srgb, #F6BC4F 15%, transparent) 55%, transparent); } .dk .o-spot { background: radial-gradient(closest-side, color-mix(in srgb, #F6BC4F 40%, transparent), color-mix(in srgb, #F6BC4F 16%, transparent) 55%, transparent); mix-blend-mode: screen; }
+.o-beam { will-change: transform; left: 0; top: -60px; width: 100px; height: 120px; transform-origin: 0 50%; clip-path: polygon(0 48%, 100% 0, 100% 100%, 0 52%); background: linear-gradient(90deg, color-mix(in srgb, #F6BC4F 66%, transparent), color-mix(in srgb, #F6BC4F 0%, transparent)); }
+.hill .w-glow { opacity: 0.9; }
+/* the posts: nothing is written on them */
+.climb .sg-p { fill: none; stroke: color-mix(in oklab, var(--mp-hero) 84%, var(--c)); stroke-width: 4.2; stroke-linecap: round; } .climb .sg-b { fill: color-mix(in oklab, var(--cream) 74%, var(--c)); stroke: color-mix(in oklab, var(--mp-hero) 84%, var(--c)); stroke-width: 1.6; stroke-linejoin: round; } .climb .sg-l { fill: none; stroke: color-mix(in oklab, var(--mp-hero) 60%, var(--cream)); stroke-width: 2; stroke-dasharray: 3 4; stroke-linecap: round; } .climb .sg0 { stop-color: #F6BC4F; stop-opacity: 0.7; } .climb .sg1 { stop-color: #F6BC4F; stop-opacity: 0; } .climb .sg-g { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: transform 320ms var(--mp-ease), opacity 220ms linear; }
+.climb .lit .sg-b { fill: var(--cream); } .climb .lit .sg-g { opacity: 0.8; transform: none; } .climb.dk .sg-p { stroke: #B7C2D6; } .climb.dk .sg-b { stroke: #0A0F18; } .climb.dk .lit .sg-b { fill: color-mix(in oklab, #F6BC4F 40%, var(--cream)); }
+/* a payment tried: a broken line, for it has not happened */
+.o-try path { fill: none; stroke-linejoin: round; } .o-try .h { stroke: var(--mp-surface); stroke-width: 6.4; } .o-try .l { stroke: var(--mp-ink); stroke-width: 2; stroke-dasharray: 7 3; } .o-try .u { fill: color-mix(in srgb, var(--lit) 34%, transparent); } .dk .o-try .u { fill: color-mix(in srgb, #fff 12%, transparent); }
+.climb.near :is(.o-beam, .o-veil, .o-spot, .o-mist, .o-try, .o-back) { opacity: 0 !important; }
+.wait .climb > :is(.o-veil, .o-spot, .o-beam) { visibility: hidden; }
+.d-foot { cursor: auto; } .d-try { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; } .d-tl { font: 600 var(--p-nm)/20px var(--mp-font); } .d-foot .p-slider { height: 44px; margin: -6px 0 -8px; } .d-foot .p-slider .rail { margin: 0 18px; }
+#rec .d-foot .p-slider:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.o-ask { border-top: 1px solid var(--mp-line); }
+@media (max-width: 759px) { .d-foot .p-slider { margin: -2px 0 -4px; } }
+.hill .gr-a { fill: color-mix(in oklab, var(--c) 26%, var(--cream)); } .hill.dk .gr-a { fill: color-mix(in oklab, var(--c) 30%, #13213A); }

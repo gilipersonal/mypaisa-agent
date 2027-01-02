@@ -94,6 +94,8 @@
 	"drawn": {
 		"today": "2026-12-24",
 		"kind": "credit_card",
+		"what": "credit_card",
+		"where": "GB",
 		"title": "New card",
 		"tone": "owed",
 		"who": "Akash’s",

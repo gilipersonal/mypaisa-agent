@@ -10,7 +10,7 @@ const isle = (id: string, name: string, say: string, end: number | null): SkyIsl
 	name,
 	say,
 	end,
-	what: 'letter',
+	what: 'personal_loan',
 	tone: 'c3',
 	nth: 0
 });

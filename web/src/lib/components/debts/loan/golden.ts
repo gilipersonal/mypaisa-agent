@@ -24,8 +24,16 @@ const ids = (start: string, end: string): string[] =>
 		.filter((f) => f.startsWith(start) && f.endsWith(end) && f.length > start.length + end.length)
 		.map((f) => f.slice(start.length, -end.length));
 
-/** Every loan there is a page of, by name; a card has its own page. */
-export const LOANS: readonly (readonly [string, LoanSheet])[] = [
+/** Every debt there is a page of, by name. */
+export const EVERY: readonly (readonly [string, DrawnSheet])[] = [
 	...ids('world.cases.', '.json').map((id): [string, DrawnSheet] => [id, caseOf(id)]),
+	...ids('world.cards.', '.json').map((id): [string, DrawnSheet] => [
+		`card ${id}`,
+		read(`debt-drawn/world.cards.${id}.json`) as DrawnSheet
+	]),
 	...ids('debt.akash.', '.GBP.json').map((id): [string, DrawnSheet] => [`v5 ${id}`, ownOf(id)])
-].flatMap(([name, sheet]) => (sheet.drawn.draw.kind === 'loan' ? [[name, sheet as LoanSheet] as const] : []));
+];
+/** And every loan among them. */
+export const LOANS: readonly (readonly [string, LoanSheet])[] = EVERY.flatMap(([name, sheet]) =>
+	sheet.drawn.draw.kind === 'loan' ? [[name, sheet as LoanSheet] as const] : []
+);

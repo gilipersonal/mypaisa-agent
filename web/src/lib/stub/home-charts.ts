@@ -118,7 +118,7 @@ function kindNote(id: KindId, held: readonly { a: StubAsset; w: number }[]): str
 		return ages.length === 1 ? `${String(n)}, locked until ${String(ages[0])}` : `${String(n)} pensions`;
 	}
 	if (id === 'investments') return n === 1 ? '1 fund or share' : `${String(n)} funds and shares`;
-	if (id === 'deposits') return n === 1 ? '1 fixed term' : `${String(n)} fixed terms`;
+	if (id === 'deposits') return n === 1 ? '1 deposit' : `${String(n)} deposits`;
 	return n === 1 ? '1 account or pot' : `${String(n)} accounts and pots`;
 }
 

@@ -177,7 +177,7 @@
 		],
 		"notes": [
 			{
-				"label": "About the graph",
+				"label": "About these figures",
 				"title": "How it grew",
 				"text": [
 					{
@@ -310,6 +310,92 @@
 							"high": 0.8132
 						}
 					]
+				}
+			]
+		},
+		"time": {
+			"shows": "plain",
+			"here": 1,
+			"today": 0.9,
+			"stops": [
+				{
+					"id": "value:0",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 6 Jan 2025",
+					"short": "Jan 2025",
+					"day": "2025-01-06",
+					"done": true,
+					"fig": {
+						"amount": "48440",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.0,
+					"size": 0.29,
+					"lights": [
+						"at:2025-01-06"
+					]
+				},
+				{
+					"id": "value:1",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 2 Sep 2026",
+					"short": "Sep 2026",
+					"day": "2026-09-02",
+					"done": true,
+					"fig": {
+						"amount": "64396",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "64396",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.7822,
+					"size": 0.3855,
+					"lights": [
+						"at:2026-09-02",
+						"now",
+						"gain"
+					]
+				},
+				{
+					"id": "unlock",
+					"mark": "unlock",
+					"name": "It opens",
+					"label": "At 57",
+					"short": "At 57",
+					"text": [
+						{
+							"text": "Nothing can be taken before then. What it will be worth then is not known."
+						}
+					],
+					"at": 1.0
 				}
 			]
 		}

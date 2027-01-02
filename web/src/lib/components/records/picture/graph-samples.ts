@@ -1,124 +1,37 @@
-/** Made-up records for the tests of the holding, the monthly fund and the two graphs (MA-489), in the api's own shapes. */
+/** Made-up records for the tests of the two graphs (MA-489, MA-501), in the api's own shapes. */
 import type { CurveSection } from '#lib/wealth/curve.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { GrewPoint, GrewSection } from '#lib/wealth/pension.ts';
-import type { GraphCol, GraphDraw, HoldingDraw, Picture, PlanDraw } from '#lib/wealth/picture.ts';
+import type { GraphCol, GraphDraw, Picture } from '#lib/wealth/picture.ts';
 import type { RecordSheet } from '#lib/wealth/records.ts';
-import type { SheetTrail, WhatIfStop } from '#lib/wealth/trail.ts';
 
-export type HeldSheet = RecordSheet & { picture: Picture & { draw: HoldingDraw | PlanDraw | GraphDraw } };
+export type HeldSheet = RecordSheet & { picture: Picture & { draw: GraphDraw } };
 
-const inr = (n: number | string, pre?: string): Fig => ({
+const gbp = (n: number, pre?: string): Fig => ({
 	amount: String(n),
-	currency: 'INR',
+	currency: 'GBP',
 	...(pre === undefined ? {} : { pre })
 });
-const gbp = (n: number, pre?: string): Fig => ({ ...inr(n, pre), currency: 'GBP' });
 
-function sheetOf<D extends HeldSheet['picture']['draw']>(
+const sheetOf = (
 	value: Fig,
-	draw: D,
-	more: Partial<Picture> = {},
-	sections: RecordSheet['sections'] = [],
-	stops?: WhatIfStop[]
-): HeldSheet & { picture: { draw: D } } {
-	const trail: SheetTrail | undefined = stops && {
-		title: '',
-		steps: [],
-		whatIf: { label: 'If it were', at: 1, real: true, stops }
-	};
-	return {
-		id: 'made_up',
-		kind: 'asset',
-		over: '',
-		title: 'Lotus record',
-		sub: '',
-		value,
-		chips: [],
-		sections,
-		admin: true,
-		ask: '',
-		update: '',
-		picture: { today: '2026-12-21', rest: [{ text: 'At rest.' }], ...more, draw },
-		...(trail ? { trail } : {})
-	};
-}
-
-/** 220 shares bought at ₹1,000, now at ₹1,400, or at ₹800. */
-export function shares(up = true) {
-	const [price, worth, moved] = up ? [1400, 308_000, 88_000] : [800, 176_000, 44_000];
-	return sheetOf<HoldingDraw>(
-		inr(worth),
-		{
-			kind: 'holding',
-			held: '220',
-			noun: 'shares',
-			price: inr(price),
-			priceY: price / 2000,
-			put: inr(1000),
-			putY: 0.5,
-			up
-		},
-		{
-			facts: [
-				{ id: 'put', label: 'Put in', fig: inr(220_000), lights: ['put'] },
-				{
-					id: 'gain',
-					label: up ? 'Gain' : 'Loss',
-					lights: ['gain'],
-					change: { way: up ? 'up' : 'down', good: up, fig: inr(moved), note: [] }
-				}
-			]
-		},
-		[],
-		[700, price, 2000].map((p) => ({
-			say: { fig: inr(p) },
-			now: inr(p * 220),
-			outs: [
-				{ label: 'Worth', fig: inr(p * 220), key: 'value' },
-				{ label: 'Gain', fig: inr(Math.abs(p - 1000) * 220), up: p >= 1000, key: 'gain' }
-			],
-			heights: [p / 2000, 0.5]
-		}))
-	);
-}
-
-/** Shares whose cost is not on record. */
-export const uncosted = () =>
-	sheetOf<HoldingDraw>(gbp(512), { kind: 'holding', held: '0.4983', noun: 'units', price: gbp(1027), priceY: 0.66 });
-
-const iso = (y: number, m: number, d: number): string => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
-
-/** ₹10,000 a month from Jan 2024: worth more than went in from the fourth month on, and less before it. */
-export function fund(count: number) {
-	const top = count * 13_000;
-	return sheetOf<PlanDraw>(
-		inr(count * 11_000),
-		{
-			kind: 'plan',
-			count,
-			months: Array.from({ length: count }, (_, i) => {
-				const [paid, worth] = [(i + 1) * 10_000, (i + 1) * (i < 3 ? 9000 : 11_000)];
-				return {
-					day: iso(2024, i, 10),
-					label: `Month ${String(i + 1)}`,
-					paidIn: inr(paid),
-					worth: inr(worth),
-					inY: paid / top,
-					y: worth / top
-				};
-			})
-		},
-		{ facts: [{ id: 'put', label: 'Put in', fig: inr(count * 10_000), lights: ['put'] }] },
-		[],
-		[8000, 11_000, 13_000].map((each) => ({
-			say: { fig: inr(each / 100) },
-			now: inr(count * each),
-			outs: [{ label: 'Gain', fig: inr(Math.abs(each - 10_000) * count), up: each >= 10_000 }],
-			heights: [each / 13_000, 10_000 / 13_000]
-		}))
-	);
-}
+	draw: GraphDraw,
+	more: Partial<Picture>,
+	sections: RecordSheet['sections']
+): HeldSheet => ({
+	id: 'made_up',
+	kind: 'asset',
+	over: '',
+	title: 'Lotus record',
+	sub: '',
+	value,
+	chips: [],
+	sections,
+	admin: true,
+	ask: '',
+	update: '',
+	picture: { today: '2026-12-21', rest: [{ text: 'At rest.' }], ...more, draw }
+});
 
 const BALANCES = [
 	['2025-06-30', 'Mon 30 Jun 2025', 4000, 4200],
@@ -198,7 +111,7 @@ const curve: CurveSection = {
 	aria: 'The balance over time'
 };
 
-/** An account: £10,000 in, £1,000 out, £10,000 there, with `runs` payments on its short list. */
+/** An account: £10,000 in, £1,000 out, £10,000 there, with so many parts inside it. */
 export function account(parts = 2) {
 	const draw: GraphDraw = {
 		kind: 'graph',
@@ -211,70 +124,24 @@ export function account(parts = 2) {
 	};
 	const says = [
 		{ key: 'rest:6m', text: [{ text: 'Six months.' }] },
-		{ key: 'rest:all', text: [{ text: 'All of it.' }] }
+		{ key: 'rest:all', text: [{ text: 'All of it.' }] },
+		{ key: 'at:2025-12-31', text: [{ text: 'On that day.' }] },
+		{ key: 'in', text: [{ text: 'What went in.' }] }
 	];
 	const share = 1 / parts;
-	return sheetOf<GraphDraw>(
-		gbp(10_000),
-		draw,
-		{ says },
-		[
-			curve,
-			{
-				kind: 'ledger',
-				title: 'Payments and balances',
-				aside: '',
-				payments: {
-					label: 'Payments',
-					runs: [
-						{
-							id: 'run.1',
-							title: [{ fig: gbp(500) }, { text: ' a month, 18 times' }],
-							note: [{ text: 'Tue 1 Jul 2025 to Tue 1 Dec 2026' }],
-							fig: gbp(9000, '+'),
-							way: 'in'
-						},
-						{
-							id: 'run.2',
-							title: [{ text: 'Withdrawn' }],
-							note: [{ text: 'Sun 1 Mar 2026' }],
-							fig: gbp(1000, '−'),
-							way: 'out'
-						}
-					]
-				},
-				balances: {
-					label: 'Balances',
-					first: 3,
-					rows: [...BALANCES].reverse().map(([day, label, , now]) => ({
-						id: day,
-						title: [{ text: label }],
-						note: [],
-						fig: gbp(now)
-					}))
-				}
-			},
-			{
-				kind: 'inside',
-				title: 'Inside this account',
-				rows: Array.from({ length: parts }, (_, i) => ({
-					name: i === parts - 1 ? 'Cash in the account' : `Fund ${String(i + 1)}`,
-					fig: gbp(10_000 * share),
-					share,
-					shareText: `${String(Math.round(100 * share))}%`
-				}))
-			}
-		],
-		[6000, 10_000, 16_000].map((now) => ({
-			say: { fig: gbp(now) },
-			now: gbp(now),
-			outs: [
-				{ label: 'Gain', fig: gbp(Math.abs(now - 9000)), up: now >= 9000 },
-				{ label: 'Of what went in', text: '10.0%' }
-			],
-			heights: [10_000 / 16_000, 9000 / 16_000, now / 16_000, 12_500 / 16_000]
-		}))
-	);
+	return sheetOf(gbp(10_000), draw, { says }, [
+		curve,
+		{
+			kind: 'inside',
+			title: 'Inside this account',
+			rows: Array.from({ length: parts }, (_, i) => ({
+				name: i === parts - 1 ? 'Cash in the account' : `Fund ${String(i + 1)}`,
+				fig: gbp(10_000 * share),
+				share,
+				shareText: `${String(Math.round(100 * share))}%`
+			}))
+		}
+	]);
 }
 
 const VALUES = [
@@ -353,7 +220,7 @@ export function pension() {
 			}
 		]
 	};
-	return sheetOf<GraphDraw>(
+	return sheetOf(
 		gbp(8000),
 		{
 			kind: 'graph',
@@ -367,21 +234,7 @@ export function pension() {
 				{ label: '2025', change: { way: 'down', good: false, fig: gbp(4000), note: [] }, y: 1 }
 			]
 		},
-		{
-			facts: [
-				{ id: 'years', label: 'Each year to 23 Dec', text: '2 years', lights: ['years'], drawn: true },
-				{ id: 'growth', label: 'Yearly growth', text: 'Not worked out', lights: ['growth'] },
-				{ id: 'later', label: 'May pay later', fig: { ...gbp(5200), post: ' a year' }, lights: ['later'] }
-			]
-		},
-		[grew],
-		[0, 5, 10].map((rate) => ({
-			say: { text: `${String(rate)}%` },
-			outs: [
-				{ label: 'In 10 years', fig: gbp(8000 + 800 * rate) },
-				{ label: 'Of it, growth', fig: gbp(800 * rate), ...(rate ? { up: true } : {}) }
-			],
-			heights: [0.5, (8000 + 800 * rate) / 16_000, 10_000 / 16_000]
-		}))
+		{},
+		[grew]
 	);
 }

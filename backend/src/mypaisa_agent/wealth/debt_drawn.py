@@ -8,10 +8,10 @@ sent as a `Fig` or a `Bit`, never in a string; the scale is the largest amount b
 
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
-from typing import NamedTuple
+from typing import Final, NamedTuple, get_args
 
 from mypaisa_agent.domain.assets import AssetFigures, PartTone
-from mypaisa_agent.domain.bits import Bit
+from mypaisa_agent.domain.bits import Bit, DebtWhat
 from mypaisa_agent.domain.debt_drawn import (
     DebtEnd,
     DebtNext,
@@ -20,12 +20,13 @@ from mypaisa_agent.domain.debt_drawn import (
     DebtsDrawn,
     DebtShare,
     DebtThing,
+    DebtType,
     MonthEnds,
     MonthLess,
     Rail,
 )
 from mypaisa_agent.domain.debts import DebtsPage
-from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Reader
+from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, HouseholdFigures, Reader
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.assets import fig
@@ -68,7 +69,8 @@ from mypaisa_agent.wealth.record_words import BEING_BUILT
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import money_attr
 from mypaisa_agent.wealth.shares import weight
-from mypaisa_agent.wealth.totals import share_out
+from mypaisa_agent.wealth.totals import member_name, share_out
+from mypaisa_agent.wealth.what import debt_what, form_of_home
 
 MOST_RAILS = 7
 THINGS: Mapping[str, DebtThing] = {
@@ -83,6 +85,7 @@ OTHER_TONE: PartTone = "owed"
 JOINT = "Joint"
 NOTHING_LEFT = "Nothing is left to pay."
 CLOSED_WORDS = "It is closed."
+WHAT_ORDER: Final[tuple[DebtWhat, ...]] = get_args(DebtWhat)
 
 
 # ---------- what the page and a debt's own page both say of it ----------
@@ -98,6 +101,13 @@ def named_apart(d: Debt) -> tuple[str, str | None]:
     """A debt's name, and who it is with where the name says so: "Home loan", "HDFC"."""
     title, _, by = name_shown(d).partition(" · ")
     return title, by or None
+
+
+def held_with(h: HouseholdFigures, d: Debt) -> str | None:
+    """Who a debt is with and no more, as a search offers it (MA-502): `named_apart`'s without the place or the way it
+    is paid in its brackets, and none where that is one of the members, whose loan it is."""
+    held = (named_apart(d)[1] or "").partition("(")[0].strip()
+    return None if held in {member_name(m) for m in h.members} else held or None
 
 
 def a_day(iso: str) -> str:
@@ -128,13 +138,13 @@ def pays_interest_only(d: Debt, loan: Loan) -> bool:
     return payment_in(d, loan.next) > WIDE.subtract(interest, ONE)
 
 
-def being_built(a: AssetFigures, d: Debt) -> bool:
+def being_built(h: HouseholdFigures, d: Debt) -> bool:
     """Whether the home a loan is for is still being built: the asset it is held against is, or the loan itself pays
     its interest alone on a part of what was sanctioned. Its name is never read for it."""
-    asset, sanctioned = asset_under(a, d), money_attr(d.holding, "sanctioned")
+    asset, sanctioned = asset_under(h, d), money_attr(d.holding, "sanctioned")
     if asset is not None and asset.record.kind in BEING_BUILT:
         return True
-    today = a.figures.today.isoformat()
+    today = h.today.isoformat()
     drawing = sanctioned is not None and d.balance < sanctioned and not is_clear(d)
     return d.is_loan and drawing and pays_interest_only(d, loan_of(today, d))
 
@@ -351,15 +361,20 @@ def on_page(  # noqa: PLR0913, PLR0917 - a debt, and each thing the page has sai
     interest_only = r.loan is not None and pays_interest_only(d, r.loan)
     own = fig(WIDE.multiply(payment_in(d, c.today[:MONTH_TEXT]), r.w), d.ccy) if d.ccy != c.head else None
     shares = page.view == HOUSEHOLD_VIEW and len(d.owners) > 1
+    built = being_built(c.a.figures, d)
     return DebtOnPage(
         id=d.id,
         kind=kind,
+        what=debt_what(d.kind, being_built=built),
+        where=d.holding.record.country,
+        form=form_of_home(asset_under(c.a.figures, d)),
         title=title,
         by=by,
+        held=held_with(c.a.figures, d),
         tone=tone,
         owners=tuple(o.member for o in d.owners),
         who=JOINT if len(d.owners) > 1 else first_owner(c.a, d),
-        being_built=being_built(c.a, d),
+        being_built=built,
         now=fig(r.now, c.head),
         size=page.y(r.raw),
         was=page.y(page.shown(d.principal, r)) if d.principal is not None else None,
@@ -410,9 +425,19 @@ def ends_in(debts: Sequence[DebtOnPage], head: Currency) -> tuple[MonthEnds, ...
     return tuple(out)
 
 
-def rail_of(top: Decimal, head: Currency) -> Rail | None:
-    """The first of the chart's steps that leaves seven rails or fewer; none when all of it is under one."""
-    step = next((s for s in STEPS if WIDE.divide(top, s) <= MOST_RAILS), LAST_STEP)
+def types_of(debts: Sequence[DebtOnPage], head: Currency) -> tuple[DebtType, ...]:
+    """What the debts of each sort come to, in the figures the page shows of them, so that they add up to its total: the
+    largest first, and two that come to the same in the words' own order (MA-502)."""
+    held: dict[DebtWhat, list[Decimal]] = {}
+    for x in debts:
+        held.setdefault(x.what, []).append(x.now.amount)
+    types = [DebtType(what=w, count=len(held[w]), fig=fig(sum_of(held[w]), head)) for w in WHAT_ORDER if w in held]
+    return tuple(sorted(types, key=lambda t: t.fig.amount, reverse=True))
+
+
+def rail_of(top: Decimal, head: Currency, most: int = MOST_RAILS) -> Rail | None:
+    """The first of the chart's steps that leaves `most` rails or fewer; none when all of it is under one."""
+    step = next((s for s in STEPS if WIDE.divide(top, s) <= most), LAST_STEP)
     return Rail(fig=fig(step, head), y=ratio(step, top)) if 0 < step <= top else None
 
 
@@ -444,6 +469,7 @@ def debts_drawn(a: AssetFigures, reader: Reader, view: str, currency: Currency, 
     return DebtsDrawn(
         today=c.today,
         debts=tuple(debts),
+        types=types_of(debts, currency),
         ends=ends_in(debts, currency),
         months=tuple(MonthLess(less=fig(WIDE.subtract(total, m.left.amount), currency)) for m in runoff),
         loans=len(worked),

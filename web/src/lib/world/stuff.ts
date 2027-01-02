@@ -3,59 +3,8 @@
  * three meshes with their colours in their corners: few draws and no pictures to load. three.js is passed in, never
  * imported here, so nothing loads it before a world is drawn. */
 import type * as THREE from 'three';
+import { DAY, NIGHT, STEPS } from './paint.ts';
 import type { Builder, LightRig, PaintStep, PaintTone, PartOptions, Stuff, Three } from './types.ts';
-
-interface Tint {
-	/** The design token that holds it, where one does; read as the page has it. */
-	token?: string;
-	/** The same value, for a page without the tokens and for Node. */
-	hex: string;
-}
-
-/** By day the five kinds, the ink and the glass are the app's own tokens. */
-const DAY: Record<PaintTone, Tint> = {
-	c1: { token: '--mp-accent', hex: '#C2381F' },
-	c2: { token: '--mp-chart-2', hex: '#2453C9' },
-	c3: { token: '--mp-chart-3', hex: '#1D7A3E' },
-	c4: { token: '--mp-chart-4', hex: '#8A5300' },
-	c5: { token: '--mp-chart-5', hex: '#6B3FB8' },
-	stone: { hex: '#4A5872' },
-	sand: { hex: '#DCC9A6' },
-	leaf: { hex: '#4C8C4A' },
-	cream: { hex: '#FFF1E2' },
-	ink: { token: '--mp-hero', hex: '#13213A' },
-	glass: { hex: '#22355A' },
-	gold: { hex: '#E0A43A' },
-	water: { hex: '#5FB8C9' }
-};
-
-/** By night the kinds are the day's a step brighter, not the dark theme's tokens: those are pastels made for a thin mark
- * on navy, and a whole roof in them glares. */
-const NIGHT: Record<PaintTone, Tint> = {
-	c1: { hex: '#D8492C' },
-	c2: { hex: '#3F6FE0' },
-	c3: { hex: '#2F9A57' },
-	c4: { hex: '#B4761A' },
-	c5: { hex: '#8156D2' },
-	stone: { hex: '#8D99AE' },
-	sand: { hex: '#3A4766' },
-	leaf: { hex: '#3F8060' },
-	cream: { hex: '#E9DDD6' },
-	ink: { hex: '#0C1526' },
-	glass: { hex: '#FFD27A' },
-	gold: { token: '--mp-chart-4', hex: '#F6BC4F' },
-	water: { hex: '#3F8FB0' }
-};
-
-/** A tone goes from its darkest to its palest: what it is mixed with, and how much of that. */
-const STEPS: Record<PaintStep, readonly [string, number]> = {
-	dark: ['#0B1224', 0.42],
-	deep: ['#0F1A33', 0.2],
-	base: ['#FFFFFF', 0],
-	lit: ['#FFE9D2', 0.2],
-	pale: ['#FFF4E8', 0.48],
-	wash: ['#FFF8F0', 0.74]
-};
 
 /** The world's paint as this page's tokens have it. They are read inside an element that names its own theme, because the
  * world may be told it is night a moment before the page is. */

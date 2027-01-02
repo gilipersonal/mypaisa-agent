@@ -1,5 +1,4 @@
-/** A graph drawn once, in its widest range (MA-489): another range, or a What if, is a move of the same drawing, so it
- * never jumps. A place is 0 to 1 across and up, as the api sends it; days are counted in UTC, on no clock. No amount is
+/** A graph drawn once, in its widest range (MA-489): another range is a move of the same drawing, so it never jumps. A place is 0 to 1 across and up, as the api sends it; days are counted in UTC, on no clock. No amount is
  * read here. */
 import type { CurveRange } from '#lib/wealth/curve.ts';
 import type { GrewPoint } from '#lib/wealth/pension.ts';
@@ -94,31 +93,3 @@ export function veiled(m: Move, places: readonly Place[]): Move {
 	const tall = high - low + 2 * pad;
 	return { ...m, sy: m.sy / tall, dy: (m.dy - low + pad) / tall };
 }
-
-/** How long the slider of a pension looks ahead. */
-const TEN_YEARS = 3652.5;
-
-/** Where today stands across a graph that goes on for ten years. */
-export function todayAt(points: readonly GrewPoint[]): number {
-	const [first, last] = [points[0], points.at(-1)];
-	const span = first && last ? dayNo(last.day) - dayNo(first.day) : 0;
-	return span / (span + TEN_YEARS);
-}
-
-/** The way from today's value to the one supposed, at an even rate: places on the slider's own scale. */
-export function aheadOf(from: Place, to: number): Place[] {
-	const STEPS = 40;
-	return Array.from({ length: STEPS + 1 }, (_, i) => {
-		const t = i / STEPS;
-		return {
-			x: from.x + (1 - from.x) * t,
-			y: from.y > 0 && to > 0 ? from.y * (to / from.y) ** t : from.y + (to - from.y) * t
-		};
-	});
-}
-
-/** A place up the plot, moved. */
-export const upBy =
-	(m: Pick<Move, 'sy' | 'dy'>) =>
-	(y: number): number =>
-		m.sy * y + m.dy;

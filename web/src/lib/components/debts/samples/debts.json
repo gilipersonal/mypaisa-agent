@@ -10370,7 +10370,10 @@
 				"after": {
 					"amount": "96223",
 					"currency": "GBP"
-				}
+				},
+				"what": "mortgage",
+				"where": "GB",
+				"form": "house"
 			},
 			{
 				"id": "home_loan_1",
@@ -10409,7 +10412,10 @@
 				"after": {
 					"amount": "72734",
 					"currency": "GBP"
-				}
+				},
+				"what": "home_loan",
+				"where": "IN",
+				"form": "flat"
 			},
 			{
 				"id": "home_loan_2",
@@ -10468,7 +10474,10 @@
 				"after": {
 					"amount": "51750",
 					"currency": "GBP"
-				}
+				},
+				"what": "home_loan_building",
+				"where": "IN",
+				"form": "building"
 			},
 			{
 				"id": "car_loan_1",
@@ -10517,7 +10526,9 @@
 				"after": {
 					"amount": "36643",
 					"currency": "GBP"
-				}
+				},
+				"what": "car_loan",
+				"where": "GB"
 			},
 			{
 				"id": "hdfc",
@@ -10572,7 +10583,10 @@
 				"after": {
 					"amount": "23169",
 					"currency": "GBP"
-				}
+				},
+				"what": "home_loan",
+				"where": "IN",
+				"form": "flat"
 			},
 			{
 				"id": "car",
@@ -10621,7 +10635,9 @@
 				"after": {
 					"amount": "14525",
 					"currency": "GBP"
-				}
+				},
+				"what": "car_loan",
+				"where": "GB"
 			},
 			{
 				"id": "personal_loan_1",
@@ -10656,7 +10672,9 @@
 				"after": {
 					"amount": "7144",
 					"currency": "GBP"
-				}
+				},
+				"what": "personal_loan",
+				"where": "GB"
 			},
 			{
 				"id": "personal_loan_2",
@@ -10691,7 +10709,9 @@
 				"after": {
 					"amount": "375",
 					"currency": "GBP"
-				}
+				},
+				"what": "personal_loan",
+				"where": "GB"
 			},
 			{
 				"id": "bnpl_1",
@@ -10732,7 +10752,9 @@
 					"day": "2027-01-01",
 					"what": "Phone plan"
 				},
-				"pct": "0.1%"
+				"pct": "0.1%",
+				"what": "bnpl",
+				"where": "GB"
 			},
 			{
 				"id": "card",
@@ -10757,7 +10779,9 @@
 				"next": {
 					"day": "2026-12-20",
 					"what": "Harbour card bill"
-				}
+				},
+				"what": "credit_card",
+				"where": "GB"
 			}
 		],
 		"ends": [

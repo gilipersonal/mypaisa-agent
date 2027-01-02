@@ -2,11 +2,13 @@
 	// One record in a list (MA-217, MA-214, MA-381): its two letters, its name and the line under it, a loan's progress,
 	// its chip and how its XIRR came (2c: a mark, never a button, as the row is one link, S18), and its figure in its own
 	// currency with the head's beside it; a link to its own address.
-	// MA-469 (option 1c): an asset has its small picture in the letters' place, and what it rose or fell by under its
-	// figure, in per cent or, for a pension, the amount (MA-471). Under a step of the money trail it shows its part of that step alone.
+	// MA-503: an asset has its type's picture in the letters' place; where no type was sent, MA-469's small one (option 1c).
+	// Under its figure is what it rose or fell by, in per cent or, for a pension, the amount (MA-471). Under a step of the
+	// money trail it shows its part of that step alone.
 	// MA-491 (2a): with its two tags the row holds a second press, so its name is the link and covers the row, and the tags,
 	// and the figure that rose or fell (MA-492), stand over it. The words fill each line beside the figures.
 	import { resolve } from '$app/paths';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { ListRow } from '#lib/wealth/records.ts';
 	import type { TrailPart } from '#lib/wealth/trail.ts';
@@ -15,6 +17,8 @@
 	import Money from './Money.svelte';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
+	import { ofRow } from './rec-pic.ts';
+	import RecPic from './RecPic.svelte';
 	import RowTags from './tags/RowTags.svelte';
 	import Tinted from './Tinted.svelte';
 	import { preOf, toneOf } from './trail.ts';
@@ -37,12 +41,14 @@
 		line?: string;
 	} = $props();
 
+	const privacy = usePrivacy();
+	const picture = $derived(ofRow(row, privacy.on));
 	/** A pension's income has its "a year" on the line under it (MA-471). */
 	const fig = $derived(row.pic?.kind === 'income' ? { amount: row.fig.amount, currency: row.fig.currency } : row.fig);
 </script>
 
 {#snippet lead()}
-	{#if row.pic}<MiniPic pic={row.pic} />{:else}
+	{#if picture}<RecPic {picture} />{:else if row.pic}<MiniPic pic={row.pic} />{:else}
 		<span class="mp-row-lead mp-neutral" aria-hidden="true">{row.lead}</span>
 	{/if}
 {/snippet}

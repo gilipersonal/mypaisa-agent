@@ -27,6 +27,7 @@ from mypaisa_agent.wealth.pictures.deposits import each_held, long_day, said, st
 from mypaisa_agent.wealth.pictures.homes import ended, owner_keys, owners_of, part_text, parts_said, place
 from mypaisa_agent.wealth.rounding import WIDE, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import text_attr
+from mypaisa_agent.wealth.tags import ended_early, ended_of
 from mypaisa_agent.wealth.totals import amount_of, assets_of, gbp_of, share_out, total_in
 from mypaisa_agent.wealth.words import capital, day_of, how_soon, number_word
 
@@ -281,8 +282,8 @@ def _from_facts(note: str) -> tuple[PicFact, ...]:
 
 
 def carried_of(v: View) -> Sequence[Stat]:
-    """What is not said already; a record that is over has no next payout."""
-    gone = SAID_HERE if ended(v) is None else SAID_HERE | {"next"}
+    """What is not said already; a record that is over has no next payout, and no interest by a day to come."""
+    gone = SAID_HERE if ended(v) is None else SAID_HERE | {"next", "interest"}
     return [
         stat
         for x in v.sheet.sections
@@ -293,17 +294,37 @@ def carried_of(v: View) -> Sequence[Stat]:
 
 
 def _carried_fact(v: View, stat: Stat) -> PicFact:
+    label, sub = _words_of(v, stat)
     return PicFact(
         id=stat.id,
-        label=stat.label,
+        label=label,
         fig=stat.fig,
         text=None if stat.fig is not None else stat.text,
-        sub=_note_of(v, stat),
+        sub=sub,
         counts=stat.id == "units",
         rate=stat.id == "rate",
         edit=stat.edit,
         source=stat.source,
     )
+
+
+def _words_of(v: View, stat: Stat) -> tuple[str, tuple[Bit, ...]]:
+    """A figure's name and its note. Of a record that was closed or sold, what was still to come is said as what it was
+    to be: nothing is due, nothing is covered, and one that was over before its day never matured."""
+    over = ended_of(v.s.holding)
+    if over is None:
+        return stat.label, _note_of(v, stat)
+    match stat.id:
+        case "at":
+            return "It was to pay", said("at maturity")
+        case "matures" if ended_early(v.s.holding, v.r.events):
+            return "It was to mature", said(f"it was {over} first")
+        case "assured":
+            return stat.label, said("the life cover it had")
+        case "premium" | "term":  # when the next is due, and the day it ends
+            return stat.label, ()
+        case _:
+            return stat.label, _note_of(v, stat)
 
 
 def _note_of(v: View, stat: Stat) -> tuple[Bit, ...]:

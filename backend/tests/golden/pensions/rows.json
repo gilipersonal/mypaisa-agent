@@ -32,7 +32,9 @@
 				"when": "until 57",
 				"says": "Opens at 57."
 			},
-			"about": "Mashu"
+			"about": "Mashu",
+			"what": "workplace_pension",
+			"where": "GB"
 		},
 		{
 			"id": "grew",
@@ -108,7 +110,9 @@
 						"text": " more than was paid in, over the time payments are on record"
 					}
 				]
-			}
+			},
+			"what": "workplace_pension",
+			"where": "GB"
 		},
 		{
 			"id": "line",
@@ -158,7 +162,9 @@
 				"when": "until 57",
 				"says": "Opens at 57."
 			},
-			"about": "Akash"
+			"about": "Akash",
+			"what": "workplace_pension",
+			"where": "GB"
 		},
 		{
 			"id": "five_only",
@@ -235,7 +241,9 @@
 						"text": " more than was paid in, over the time payments are on record"
 					}
 				]
-			}
+			},
+			"what": "workplace_pension",
+			"where": "GB"
 		},
 		{
 			"id": "forecast",
@@ -319,7 +327,9 @@
 						"text": " more than was paid in, over the time payments are on record"
 					}
 				]
-			}
+			},
+			"what": "workplace_pension",
+			"where": "GB"
 		},
 		{
 			"id": "fell",
@@ -391,7 +401,9 @@
 						"text": " less than was paid in, over the time payments are on record"
 					}
 				]
-			}
+			},
+			"what": "sipp",
+			"where": "GB"
 		},
 		{
 			"id": "nps",
@@ -479,7 +491,9 @@
 						"text": " more than was paid in, over the time payments are on record"
 					}
 				]
-			}
+			},
+			"what": "nps",
+			"where": "IN"
 		},
 		{
 			"id": "income",
@@ -510,7 +524,9 @@
 				"when": "until 65",
 				"says": "Opens at 65."
 			},
-			"about": "Mashu · from 65"
+			"about": "Mashu · from 65",
+			"what": "workplace_pension",
+			"where": "GB"
 		}
 	],
 	"name": "Pensions",

@@ -27,13 +27,16 @@ export class Front {
 	who = $state<string | undefined>();
 	where = $state<string | undefined>();
 	step = $state<{ way: TrailWay; of?: KindId | undefined } | undefined>();
+	/** What the search found (MA-502). */
+	only = $state.raw<ReadonlySet<string> | undefined>();
 
 	readonly records: ReadonlyMap<string, Rec> = $derived.by(() => recordsOf(this.page().isles, this.page().groups));
 	readonly asked: Asked = $derived.by(() => ({
 		who: this.who,
 		where: this.where,
 		word: this.tags.chosen,
-		step: this.step
+		step: this.step,
+		only: this.only
 	}));
 	readonly on: boolean = $derived(asksFor(this.asked));
 	/** The island in front; the first where the one asked for is not in this view. */
@@ -73,6 +76,14 @@ export class Front {
 		this.kind = kind;
 		this.thing = null;
 		this.level = 1;
+	}
+
+	/** What the search found (MA-502): a `whole` kind is its island as it is, and some of it, or a finer type, are those
+	 * records on theirs, the others pale. */
+	found(ids: readonly string[], whole = false): void {
+		if (whole) this.clear();
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- made whole and put in place of the last, never changed
+		else this.keep({ only: new Set(ids) });
 	}
 
 	/** Near to a record, on whichever island it stands. */
@@ -152,12 +163,14 @@ export class Front {
 	}
 
 	/** Keeps the records to a member, a country or a step; the same press again lets it go. A step shows every record behind
-	 * it, as its own list does, so it takes the place of whatever else was asked. */
-	keep(to: Partial<Pick<Front, 'who' | 'where' | 'step'>>): void {
-		if (to.step) this.clear();
+	 * it, as its own list does, and what the search found is all of its answer, so each takes the place of whatever else was
+	 * asked. */
+	keep(to: Partial<Pick<Front, 'who' | 'where' | 'step' | 'only'>>): void {
+		if (to.step || to.only) this.clear();
 		if ('who' in to) this.who = to.who === this.who ? undefined : to.who;
 		if ('where' in to) this.where = to.where === this.where ? undefined : to.where;
 		if ('step' in to) this.step = to.step;
+		if ('only' in to) this.only = to.only;
 		this.settle();
 	}
 
@@ -165,6 +178,7 @@ export class Front {
 		this.who = undefined;
 		this.where = undefined;
 		this.step = undefined;
+		this.only = undefined;
 		this.tags.pick(undefined);
 	}
 

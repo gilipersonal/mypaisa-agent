@@ -114,6 +114,20 @@
           "value": "Not applicable"
         },
         {
+          "edit": {
+            "current": "",
+            "field": "form",
+            "kind": "text",
+            "label": "Kind of home",
+            "note": "One word: house, flat, villa or plot. Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "property_2"
+          },
+          "id": "form",
+          "label": "Kind of home",
+          "note": "from its country",
+          "value": "Flat"
+        },
+        {
           "blank": true,
           "edit": {
             "current": "",

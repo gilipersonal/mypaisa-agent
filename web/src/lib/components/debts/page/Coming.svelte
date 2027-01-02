@@ -9,7 +9,6 @@
 	import Words from '#lib/components/records/Words.svelte';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { DatedRow } from '#lib/wealth/records.ts';
-	import { looksOf } from '../isle/look.ts';
 	import { leafOf } from './months.ts';
 	import { tint } from '../bits/tint.ts';
 	import type { Walk } from './walk.svelte.ts';
@@ -17,14 +16,13 @@
 	let { walk, phone }: { walk: Walk; phone: boolean } = $props();
 	const uid = $props.id();
 	const coming = $derived(walk.page.comingUp);
-	const looks = $derived(looksOf(walk.page.drawn.debts));
 	const debt = (r: DatedRow) => walk.page.drawn.debts.find((d) => d.id === r.id);
 	const KEPT = 3;
 </script>
 
 {#snippet leaf(r: DatedRow)}
 	{@const next = debt(r)?.next}
-	{@const look = looks.get(r.id)}
+	{@const look = walk.looks.get(r.id)}
 	<li class="dr-cr">
 		{#if next}
 			{@const day = leafOf(next.day)}

@@ -62,6 +62,10 @@ NOTE = "note"
 STARTED = "started"
 FORECAST_AGE = "forecast_age"
 FORECASTS = ("forecast_pot", "forecast_income")
+# What a home is (MA-503): the words a property's `form` takes, those `wealth/what.py` draws it by.
+FORM = "form"
+FORMS = ("house", "flat", "villa", "plot")
+FORM_SAYS = "A home is one of these: house, flat, villa or plot."
 
 # The events each method handles; a kind accepts a subset of its method's. A last_figure kind that carries a maturity
 # date takes a maturity as well (`handled`, MA-110).
@@ -183,8 +187,9 @@ def check_date(day: date, *, today: date, opened_on: date | None = None) -> None
 
 
 def check_facts(attrs: Mapping[str, AttrValue], *, today: date) -> None:
-    """What a record says of itself, held together (MA-474): a day it `started` is today or earlier, and a provider's
-    forecast is never on record without the age it is for, which the page says beside it. A `KindViolation`."""
+    """What a record says of itself, held together (MA-474): a day it `started` is today or earlier, a provider's
+    forecast is never on record without the age it is for, which the page says beside it, and a home's `form` is one of
+    the words there is a picture of (MA-503). A `KindViolation`."""
     started = attrs.get(STARTED)
     if isinstance(started, str) and started > today.isoformat():
         msg = "a start date is today or earlier, never in the future"
@@ -192,6 +197,8 @@ def check_facts(attrs: Mapping[str, AttrValue], *, today: date) -> None:
     if FORECAST_AGE not in attrs and any(name in attrs for name in FORECASTS):
         msg = "a forecast names the age it is for"
         raise KindViolation(msg)
+    if FORM in attrs and attrs[FORM] not in FORMS:
+        raise KindViolation(FORM_SAYS)
 
 
 def check_event(  # noqa: PLR0913 - the event and the record it is appended to

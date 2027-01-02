@@ -1,0 +1,1 @@
+{"clear": [["shot", "rest"], ["press", ".d-go[data-stop='-1']"], ["wait", 1200], ["shot", "half"], ["press", ".d-go[data-stop='-1']"], ["wait", 1000], ["shot", "start"], ["press", ".d-home"], ["wait", 1900], ["press", ".d-look"], ["wait", 600], ["shot", "near"], ["key", "Escape"], ["wait", 500]]}

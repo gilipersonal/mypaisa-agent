@@ -4,6 +4,7 @@
 import type { Bit } from './curve.ts';
 import type { Fig } from './overview.ts';
 import type { PartTone } from './records.ts';
+import type { DebtPicWhat, WhatForm } from './what.ts';
 
 export type Y = number;
 /** 'YYYY-MM-DD'; a mark for a planned payoff may be 'YYYY-MM'. */
@@ -48,6 +49,18 @@ export interface DebtOnPage {
 	at?: number;
 	pay?: { fig: Fig; own?: Fig; interestOnly?: boolean };
 	next?: { day: Day; what: string }; // comingUp's row with the same id has the amount and note
+	/** MA-503: what it is, which its picture shows; its country, "GB" or "IN"; and a variation of the picture. */
+	what: DebtPicWhat;
+	where: string;
+	form?: WhatForm;
+	/** MA-502: the lender, without what tells two of its loans apart. */
+	held?: string;
+}
+/** MA-502: one finer type of debt, as the search offers it. */
+export interface DebtType {
+	what: DebtPicWhat;
+	count: number;
+	fig: Fig;
 }
 export interface MonthEnds {
 	at: number;
@@ -66,6 +79,7 @@ export interface DebtsDrawn {
 	loans: number;
 	rail?: { fig: Fig; y: Y };
 	rateNote?: string;
+	types?: DebtType[];
 }
 
 /* ---------- GET /v1/debts/{id}: RecordSheet.drawn ---------- */
@@ -102,6 +116,18 @@ export interface LoanMonth {
 	still?: Fig;
 	/** `LoanDraw.all` cut in four at that month; the four make 1. */
 	cut?: { off: Y; interest: Y; interestLeft: Y; left: Y };
+	/** MA-505: that month's own payment; left out when nothing is paid. */
+	pay?: LoanPay;
+}
+/** One payment: what it came to, what of it came off the loan and what was interest, and what was paid beyond it. The two
+ * lengths are against the loan's own largest regular payment. */
+export interface LoanPay {
+	fig: Fig;
+	off?: Fig;
+	interest?: Fig;
+	over?: Fig;
+	offY?: Y;
+	interestY?: Y;
 }
 export interface LoanDraw {
 	kind: 'loan';
@@ -124,6 +150,11 @@ export interface LoanDraw {
 	months?: LoanMonth[];
 	planEnd?: { month: Month; label: string };
 	marks?: { id: string; day: Day }[]; // the id of a row in the `events` section
+	/** MA-505: what one course of the rock is of `top`. */
+	course?: Y;
+	/** The day the balance was read, and every dated balance on record where the payments are not known. */
+	read?: Day;
+	reads?: { day: Day; left: Fig; leftY: Y }[];
 }
 export interface CardDraw {
 	kind: 'card';
@@ -150,7 +181,13 @@ export interface DebtDrawn {
 	tone: PartTone;
 	who: string;
 	on?: string;
+	/** MA-505: the record `on` names, where a press leads; not there for a reader who cannot open that one. */
+	onId?: string;
 	beingBuilt?: boolean;
 	end: DebtEnd;
 	draw: LoanDraw | CardDraw;
+	/** MA-503: what it is, which its picture shows; its country, "GB" or "IN"; and a variation of the picture. */
+	what: DebtPicWhat;
+	where: string;
+	form?: WhatForm;
 }

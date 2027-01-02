@@ -222,6 +222,68 @@ type Drawing = Annotated[
 ]
 
 
+# ---------- through time (MA-501) ----------
+
+
+class TimePair(Wire):
+    key: str
+    label: str
+    fig: Fig | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    tone: Literal["own", "owed", "in", "grew", "up", "down"] | SkipJsonSchema[None] = None
+    apart: Literal[True] | SkipJsonSchema[None] = None
+
+
+class TimeStop(Wire):
+    id: str
+    mark: Literal[
+        "bought",
+        "value",
+        "opened",
+        "interest",
+        "payout",
+        "premium",
+        "credit",
+        "year",
+        "payment",
+        "balance",
+        "price",
+        "handover",
+        "unlock",
+        "end",
+    ]
+    name: str
+    label: str
+    short: str
+    day: str | SkipJsonSchema[None] = None
+    done: Literal[True] | SkipJsonSchema[None] = None
+    fig: Fig | SkipJsonSchema[None] = None
+    about: Literal[True] | SkipJsonSchema[None] = None
+    text: list[Bit]
+    quiet: list[Bit] | SkipJsonSchema[None] = None
+    pairs: list[TimePair] | SkipJsonSchema[None] = None
+    at: float
+    size: float | SkipJsonSchema[None] = None
+    line: float | SkipJsonSchema[None] = None
+    gone: float | SkipJsonSchema[None] = None
+    lights: list[str] | SkipJsonSchema[None] = None
+
+
+class TimeFlow(Wire):
+    day: str
+    at: float
+    way: Literal["in", "out", "fee"]
+
+
+class Timeline(Wire):
+    shows: Literal["owed", "gain", "coins", "term", "plain"]
+    here: int
+    today: float
+    stops: list[TimeStop]
+    flows: list[TimeFlow] | SkipJsonSchema[None] = None
+    share: SliceDraw | SkipJsonSchema[None] = None
+
+
 class Picture(Wire):
     today: str
     rest: list[Bit]
@@ -233,6 +295,7 @@ class Picture(Wire):
     notes: list[PicNote] | SkipJsonSchema[None] = None
     event: str | SkipJsonSchema[None] = None
     draw: Drawing | SkipJsonSchema[None] = None
+    time: Timeline | SkipJsonSchema[None] = None
 
 
 # ---------- from the domain's picture ----------
@@ -259,6 +322,10 @@ WIRES: Mapping[type[DomainModel], type[Wire]] = {
     p.GraphRead: GraphRead,
     p.GraphYear: GraphYear,
     p.GraphDraw: GraphDraw,
+    p.TimePair: TimePair,
+    p.TimeStop: TimeStop,
+    p.TimeFlow: TimeFlow,
+    p.Timeline: Timeline,
     p.Picture: Picture,
 }
 

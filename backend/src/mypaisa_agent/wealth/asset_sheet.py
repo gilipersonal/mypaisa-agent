@@ -133,7 +133,7 @@ from mypaisa_agent.wealth.rows import (
     value_edit,
 )
 from mypaisa_agent.wealth.sources import Sources, read_sources
-from mypaisa_agent.wealth.tags import ended_of, was_due
+from mypaisa_agent.wealth.tags import ended_early, ended_of, ran_until, was_due
 from mypaisa_agent.wealth.totals import amount_of, member_name
 from mypaisa_agent.wealth.trail import linked_ids, loan_against
 from mypaisa_agent.wealth.trail_sheet import Read, added_shown, sheet_trail, terms_of
@@ -161,6 +161,7 @@ ON_RECORD = "On record since"  # a value whose own day nobody gave, and what is 
 NO_DAY = "when it was valued is not on record"
 ONE_VALUE = "A line needs two. The chart starts with the next valuation or balance."
 NOT_FOUND = "Not found"
+NOT_ON_RECORD = "Not on record"  # in a figure's place, where the record has none
 CASH_KINDS = frozenset({"cash", "savings_account", "current_account"})
 # The kinds whose units are units, not shares (the stub's HOLDINGS word: BlackRock's fund is "units").
 UNIT_KINDS = frozenset({"oeic", "mutual_fund"})
@@ -259,6 +260,11 @@ class Sheet(NamedTuple):
     @property
     def today(self) -> str:
         return self.h.today.isoformat()
+
+    @property
+    def until(self) -> str:
+        """The last day the record ran, which its payouts and its interest are counted to."""
+        return ran_until(self.holding, self.a.history.get(self.holding.record.record_id, ()), self.today)
 
 
 # ---------- small words and figures ----------
@@ -605,7 +611,7 @@ def fund_sections(s: Sheet) -> Built:
                 icon="calendar-check",
                 title=f"SIP · {day_label(newest_first[0], with_year=True)}",
                 note=f"went through, {admin_name(s.a)} said so",
-                fig=fig(amount, ccy, MINUS),
+                fig=fig(amount, ccy, "+"),
             )
         )
     if len(newest_first) > 1:
@@ -615,7 +621,7 @@ def fund_sections(s: Sheet) -> Built:
                 icon="calendar-check",
                 title=f"SIP · {day_label(newest_first[1], with_year=True)}",
                 note="went through",
-                fig=fig(amount, ccy, MINUS),
+                fig=fig(amount, ccy, "+"),
             )
         )
     if n:
@@ -625,7 +631,7 @@ def fund_sections(s: Sheet) -> Built:
                 icon="flag",
                 title=f"First SIP · {day_label(first, with_year=True)}",
                 note=f"{n} in all, {money_words(amount, ccy)} each",
-                fig=fig(amount, ccy, MINUS),
+                fig=fig(amount, ccy, "+"),
             )
         )
     sections.extend(
@@ -782,7 +788,7 @@ def deposit_sections(s: Sheet) -> Built:
     compounds in another way, or pays another amount, is `as_recorded`."""
     if terms_of(s.holding) is None:
         return as_recorded(s)
-    ccy, head, today = s.ccy, s.head, s.today
+    ccy, head, today = s.ccy, s.head, s.until
     principal = money_attr(s.holding, "principal") or s.value
     opened = text_attr(s.holding, "opened") or today
     matures = text_attr(s.holding, "maturity_date") or today
@@ -853,7 +859,7 @@ def deposit_sections(s: Sheet) -> Built:
             "follows this one."
         ),
     )
-    next_q = next((q for q in qs if q.day > today), None)
+    next_q = None if ended_of(s.holding) is not None else next((q for q in qs if q.day > today), None)
     beside = beside_fig(at_maturity, ccy, head, s.h.rates)
     last_added = (
         f" Interest was last added on {day_label(done[-1].day if done else opened)}." if len(events) > 1 else ""
@@ -1028,9 +1034,9 @@ def mis_owners(s: Sheet, principal: Decimal, each: Decimal) -> StatsSection:
     )
 
 
-def payout_history(s: Sheet, paid: Sequence[str], each: Decimal, rate: str) -> History | None:
+def payout_history(s: Sheet, paid: Sequence[str], each: Decimal, at_rate: str) -> History | None:
     """Every payout so far, newest first, and the terms they were worked out from, with the file that gave them: no
-    payout is read one by one (MA-464)."""
+    payout is read one by one (MA-464). `at_rate` is " at 7.4% a year", or nothing with no rate on record."""
     ccy, n = s.ccy, plural(len(paid), "payout")
     principal = money_attr(s.holding, "principal") or s.value
     opened = text_attr(s.holding, "opened") or s.today
@@ -1054,10 +1060,70 @@ def payout_history(s: Sheet, paid: Sequence[str], each: Decimal, rate: str) -> H
             title=f"Worked out from the deposit\u2019s {'terms' if source is None else 'slip'}",
             text=(
                 Bit(fig=paise_fig(principal, ccy), strong=True),
-                Bit(text=f" at {rate}, opened {day_label(opened, with_year=True)}"),
+                Bit(text=f"{at_rate}, opened {day_label(opened, with_year=True)}"),
             ),
             source=source,
         ),
+    )
+
+
+def mis_rate(s: Sheet) -> Stat:
+    """An MIS's rate with its pencil. With none on record it says so, never "0%" (MA-505), and keeps the pencil, which
+    is the one its picture's own rate is corrected by (`rate_fact`)."""
+    rate = number_attr(s.holding, "rate")
+    return Stat(
+        id="rate",
+        label="Rate",
+        text=NOT_ON_RECORD if rate is None else rate_pct_text(rate),
+        note="" if rate is None else "a year",
+        edit=edit_for(
+            s.admin,
+            RecordEdit(
+                record_id=s.holding.record.record_id,
+                field="rate",
+                kind="rate",
+                label="Rate, a year",
+                current=rate_pct_text(rate or ZERO).removesuffix("%"),
+                unit="%",
+                note=SAVE_NOTE,
+            ),
+        ),
+    )
+
+
+def mis_opened(s: Sheet, opened: str) -> Stat:
+    """The day an MIS was opened, which its payouts fall on, with its pencil."""
+    return Stat(
+        id="opened",
+        label="Opened",
+        text=day_label(opened, with_year=True),
+        note=f"the payouts fall on the {ordinal(int(opened[8:10]))}",
+        edit=edit_for(
+            s.admin,
+            RecordEdit(
+                record_id=s.holding.record.record_id,
+                field="opened",
+                kind="date",
+                label="Opened on",
+                current=text_attr(s.holding, "opened") or "",
+                note=OPENED_NOTE,
+            ),
+        ),
+    )
+
+
+def mis_as_recorded(s: Sheet, opened: str) -> Built:
+    """An MIS with neither its payout nor its rate on record: nothing says what it pays, so no payout is counted
+    (MA-505), and its rate and its opening day are corrected in place."""
+    built = other_sections(s)
+    terms = (mis_rate(s), mis_opened(s, opened))
+    return built._replace(
+        sections=tuple(
+            section.model_copy(update={"stats": (*terms, *section.stats)})
+            if isinstance(section, StatsSection)
+            else section
+            for section in built.sections
+        )
     )
 
 
@@ -1067,21 +1133,24 @@ def mis_sections(s: Sheet) -> Built:
     maturity; each owner's share; the payouts as events. The payout is the record's own monthly figure, or the principal
     at its rate a year over twelve when it holds none; payouts fall monthly on the opening's day of the month, from a
     month after it to maturity, and are paid once their day is the household's day or before; every total is a count
-    times the payout, exact, its paise kept. An admin corrects the principal, the rate and the opening day in place."""
-    ccy, head, today, admin = s.ccy, s.head, s.today, s.admin
+    times the payout, exact, its paise kept. An admin corrects the principal, the rate and the opening day in place. One
+    that was closed before its day has the payouts it made by then, none to come and no principal back at maturity."""
+    ccy, head, today, admin = s.ccy, s.head, s.until, s.admin
+    early = ended_early(s.holding, s.a.history.get(s.holding.record.record_id, ()))
     principal = money_attr(s.holding, "principal") or s.value
     opened = text_attr(s.holding, "opened") or today
     matures = text_attr(s.holding, "maturity_date") or today
-    rate_pct = number_attr(s.holding, "rate") or ZERO
-    a_year = WIDE.divide(WIDE.multiply(principal, rate_pct), HUNDRED)
-    each = money_attr(s.holding, "monthly_payout") or WIDE.divide(a_year, Decimal(MONTHS_A_YEAR))
+    rate_pct, recorded = number_attr(s.holding, "rate"), money_attr(s.holding, "monthly_payout")
+    if rate_pct is None and recorded is None:
+        return mis_as_recorded(s, opened)
+    a_year = WIDE.divide(WIDE.multiply(principal, rate_pct or ZERO), HUNDRED)
+    each = recorded or WIDE.divide(a_year, Decimal(MONTHS_A_YEAR))
     days = payout_days(opened, matures)
     total = len(days)
     paid = sum(1 for d in days if d <= today)
-    left = total - paid
+    left = 0 if early else total - paid
     months = months_from(opened, matures)
     term = term_words(months)
-    rate_text = rate_pct_text(rate_pct)
     each_text = paise_text(each, ccy)
     on = ordinal(int(opened[8:10]))
     record_id = s.holding.record.record_id
@@ -1094,28 +1163,13 @@ def mis_sections(s: Sheet) -> Built:
         aside=f"on the {on} of each month",
         stats=(
             Stat(id="payout", label="Paid out", fig=paise_fig(each, ccy), note="a month"),
-            Stat(
-                id="rate",
-                label="Rate",
-                text=rate_text,
-                note="a year",
-                edit=edit_for(
-                    admin,
-                    RecordEdit(
-                        record_id=record_id,
-                        field="rate",
-                        kind="rate",
-                        label="Rate, a year",
-                        current=rate_text.removesuffix("%"),
-                        unit="%",
-                        note=SAVE_NOTE,
-                    ),
-                ),
-            ),
+            mis_rate(s),
         ),
         text=(
-            f"{rate_text} a year on {money_words(principal, ccy)} is {paise_text(a_year, ccy)} a year, paid monthly: "
-            f"{each_text} on the {on} of each month."
+            f"{each_text} on the {on} of each month. Its rate is not on record."
+            if rate_pct is None
+            else f"{rate_pct_text(rate_pct)} a year on {money_words(principal, ccy)} is {paise_text(a_year, ccy)} a "
+            f"year, paid monthly: {each_text} on the {on} of each month."
         ),
         foot=(
             f"{format_money(beside.amount, head, whole=True)} a month at today\u2019s rate, {pairs_text(ccy, head, s)}"
@@ -1144,7 +1198,8 @@ def mis_sections(s: Sheet) -> Built:
             note=f"{each_text}, the {ordinal(paid + 1)} of {total}",
         )
     else:
-        next_stat = Stat(id="next", label="Next payout", text="None", note=f"all {total} paid")
+        note = f"it was {ended_of(s.holding)} first" if early else f"all {total} paid"
+        next_stat = Stat(id="next", label="Next payout", text="None", note=note)
     payouts = PayoutsSection(
         kind="payouts",
         title="Payouts",
@@ -1163,23 +1218,7 @@ def mis_sections(s: Sheet) -> Built:
             else "No payouts on record"
         ),
         stats=(
-            Stat(
-                id="opened",
-                label="Opened",
-                text=day_label(opened, with_year=True),
-                note=f"the payouts fall on the {on}",
-                edit=edit_for(
-                    admin,
-                    RecordEdit(
-                        record_id=record_id,
-                        field="opened",
-                        kind="date",
-                        label="Opened on",
-                        current=text_attr(s.holding, "opened") or "",
-                        note=OPENED_NOTE,
-                    ),
-                ),
-            ),
+            mis_opened(s, opened),
             last_stat,
             next_stat,
         ),
@@ -1188,9 +1227,9 @@ def mis_sections(s: Sheet) -> Built:
     maturity = MaturitySection(
         kind="maturity",
         title="At maturity",
-        aside=time_to(today, matures),
+        aside=time_to(s.today, matures),
         head=(
-            f"{money_words(principal, ccy)} {'came' if matures < today else 'comes'} back on "
+            f"{money_words(principal, ccy)} {'came' if matures < s.today else 'comes'} back on "
             f"{day_label(matures, with_year=True)}"
         ),
         text=(
@@ -1224,7 +1263,7 @@ def mis_sections(s: Sheet) -> Built:
             id="opened",
             icon="flag",
             title=f"Opened · {day_label(opened, with_year=True)}",
-            note=f"for {term_count(months)} at {rate_text}",
+            note=f"for {term_count(months)}{'' if rate_pct is None else f' at {rate_pct_text(rate_pct)}'}",
             fig=fig(principal, ccy),
         )
     )
@@ -1233,7 +1272,9 @@ def mis_sections(s: Sheet) -> Built:
         title="Events",
         aside=plural(paid + 1, "event"),
         rows=tuple(rows),
-        history=payout_history(s, days[:paid], each, f"{rate_text} a year"),
+        history=payout_history(
+            s, days[:paid], each, "" if rate_pct is None else f" at {rate_pct_text(rate_pct)} a year"
+        ),
         foot=f"Next payout: {day_label(nxt, with_year=True)}." if nxt is not None else None,
     )
 
@@ -1267,7 +1308,7 @@ def mis_sections(s: Sheet) -> Built:
         sections=(
             payout,
             payouts,
-            maturity,
+            *(() if early else (maturity,)),
             mis_owners(s, principal, each),
             events,
             files_section("A deposit receipt", s),  # MA-148's Files, on the MIS board's place (MA-450)

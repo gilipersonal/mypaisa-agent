@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TestIDs } from '#lib/test-ids.ts';
 import { SAMPLES } from '../samples/samples.ts';
 import DebtCase from './DebtCase.svelte';
-import { caseOf } from './golden.ts';
+import { HARD, hardOf } from './hard.ts';
 import { carLoan } from './made-up.ts';
 import { openDebt } from './open.ts';
 import { partsOf } from './page.ts';
@@ -13,7 +13,8 @@ import type { DrawnSheet } from './picture.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 
-const DEBTS = { mortgage: SAMPLES.mortgage, homeloan: SAMPLES.homeloan, balance: SAMPLES.balance, card: SAMPLES.card };
+const { mortgage, homeloan, balance, card, cleared } = SAMPLES;
+const DEBTS = { mortgage, homeloan, balance, card, cleared };
 const CASES = Object.entries(DEBTS);
 
 async function drawn(sheet: DrawnSheet, more: { hidden?: boolean; bare?: boolean } = {}) {
@@ -48,12 +49,26 @@ describe('MA-496: a debt’s own page has all it had', () => {
 		const parts = partsOf(sheet);
 		const events = parts.events?.rows ?? [];
 		for (const row of events.length > 5 ? events.slice(0, 3) : events) expect(words).toContain(row.title);
-		if (parts.events?.history) expect(words).toContain('Show all 66 payments');
+		if (parts.events?.history) expect(words).toContain(parts.events.history.open);
 		if (parts.missing.length > 0) expect(words).toContain(`${String(parts.missing.length)} not on record`);
 		if (parts.files) expect(body).toContain(TestIDs.debtFiles);
 		for (const note of parts.notes) expect(words).toContain(note.text);
 		// one Update, whichever of the frame and the picture has it: a phone's level loan once had none
 		expect(words.split(`Update ${sheet.title}`)).toHaveLength(sheet.admin ? 2 : 1);
+	});
+
+	it('MA-505: a card in credit is never under nothing, on its bar or to a screen reader', async () => {
+		const { draw } = card.drawn;
+		if (draw.kind !== 'card') throw new Error('the sample is a card');
+		const sheet: DrawnSheet = {
+			...card,
+			value: { amount: '-35', currency: 'GBP' },
+			valueNote: 'in credit',
+			drawn: { ...card.drawn, draw: { ...draw, state: 'credit' } }
+		};
+		const words = read(await drawn(sheet));
+		expect(words).toMatch(/£35 *in credit/);
+		expect(words).not.toMatch(/[-−]£?35/);
 	});
 
 	it.each(CASES)('MA-496: %s: names itself, and what it is and owes, to a screen reader', async (_, sheet) => {
@@ -77,7 +92,6 @@ describe('MA-496: a debt’s own page has all it had', () => {
 	});
 
 	it('MA-496: a viewer is told who may correct it, and gets no Update', async () => {
-		const { mortgage } = SAMPLES;
 		const lock = 'Only an admin corrects a figure.';
 		const words = read(await drawn({ ...mortgage, admin: false, lock }));
 		expect(words).toContain(lock);
@@ -85,40 +99,69 @@ describe('MA-496: a debt’s own page has all it had', () => {
 	});
 });
 
-describe('MA-496: a loan that repays', () => {
-	it('MA-496: is walked by the keyboard as a slider that says its month', async () => {
-		const body = await drawn(SAMPLES.mortgage);
-		expect(body).toMatch(/role="slider"/);
-		expect(body).toContain('Walk through Mortgage · Willow, month by month');
-	});
+describe('MA-505: the island on its page', () => {
+	it.each(CASES)(
+		'MA-505: %s: its words, its ruler and its labels are on the page before it is drawn',
+		async (_, sheet) => {
+			const body = await drawn(sheet);
+			expect(body).toContain('dh-stage');
+			expect(body).toMatch(/role="slider"/);
+			expect(body).not.toMatch(/NaN|undefined|Infinity|\[object/);
+			expect(read(body), 'no em dash is read').not.toContain('—');
+		}
+	);
 
-	it('MA-496: can be looked into, and not while amounts are hidden, when its heights say so', async () => {
-		expect(read(await drawn(SAMPLES.mortgage))).toContain('Look inside');
-		const hidden = read(await drawn(SAMPLES.mortgage, { hidden: true }));
-		expect(hidden).not.toContain('Look inside');
-		expect(hidden).toContain('Heights are not drawn to the figures while amounts are hidden.');
-	});
-
-	it('MA-496: one whose rate is not on record has nothing to look into, and no notch where no payment is known', async () => {
+	it('MA-505: a loan that is paid on can be looked into; one whose payment is not on record cannot', async () => {
+		expect(read(await drawn(mortgage))).toContain('Look inside');
 		const words = read(await drawn(carLoan(false)));
 		expect(words).not.toContain('Look inside');
-		expect(words).toContain('Height is what is left.');
-		expect(words).not.toContain('Each notch is a payment.');
-		expect(words).toContain('To pay in all, to Apr 2027');
+		expect(words).toContain('Turn to Apr 2027');
 	});
 
-	it('MA-496: one with no interest has nothing to look into: it would open on what is seen already', async () => {
-		const sheet = caseOf('three_owners');
-		expect(
-			sheet.drawn.draw.months?.some((m) => m.cut),
-			'the case is cut'
-		).toBe(true);
-		expect(read(await drawn(sheet))).not.toContain('Look inside');
+	it('MA-505: hidden, it says that the line between what is owed and what is paid is not drawn', async () => {
+		const words = read(await drawn(mortgage, { hidden: true }));
+		expect(words).toMatch(/With amounts hidden, the line between .* is not drawn\./);
 	});
 
-	it('MA-496: one that knows its rate says all there is to pay as the loan and its interest', async () => {
-		const words = read(await drawn(carLoan()));
-		expect(words).toContain('Look inside');
-		expect(words).toMatch(/£960 the loan .*£40 interest/);
+	it('MA-505: a row of the events that the dial has a place for is pressed to turn there', async () => {
+		const body = await drawn(mortgage);
+		expect(body.match(/<button[^>]*class="dl-ev/g)?.length).toBeGreaterThan(2);
+		expect(await drawn(mortgage, { bare: true })).not.toMatch(/<button[^>]*class="dl-ev/);
+	});
+
+	it('MA-505 R1-f506: on the day its statement comes, the slider says the side of the card that is shown', async () => {
+		const said = (body: string) => /aria-valuetext="([^"]*)"/.exec(body)?.[1];
+		expect(said(await drawn(hardOf('today')))).toBe('Owed today · 24 Dec, £300');
+		expect(said(await drawn(hardOf('today_clear')))).toBe('Owed today · 24 Dec, £0');
+	});
+
+	it('MA-505 R1-f512: its picture is called what it is, and a ruler is named only where there is one to turn', async () => {
+		const called = async (sheet: DrawnSheet) => /role="group" aria-label="([^"]*)"/.exec(await drawn(sheet))?.[1];
+		expect(await called(card)).toMatch(
+			/: the island that is the card\. Its words and the ruler of dates say everything/
+		);
+		expect(await called(hardOf('closed_bare'))).toMatch(
+			/: the island that is the card\. Its words say everything in it\./
+		);
+		expect(await called(mortgage)).toMatch(/: the island that is the loan\. Its words and the ruler of dates say/);
+		expect(await called(hardOf('rate_no_payment'))).toMatch(/: the island that is the loan\. Its words say/);
+	});
+
+	it('MA-505 QA-d7: a loan leads to what it is on wherever the record names its page, and to nothing where it does not', async () => {
+		const own = { ...mortgage, drawn: { ...mortgage.drawn, on: 'The Lime house', onId: 'lime-house' } };
+		const body = await drawn(own);
+		expect(body).toMatch(/<a class="dl-d go" href="\/assets\/\[id\]"/);
+		expect(read(body)).toContain('What it is on The Lime house');
+		expect(read(await drawn(mortgage))).not.toContain('What it is on');
+	});
+
+	it('MA-505: every hard case is whole words, shown and hidden', async () => {
+		for (const [name, sheet] of HARD)
+			for (const hidden of [false, true]) {
+				const body = await drawn(sheet, { hidden });
+				expect(body, name).toContain('dh-stage');
+				expect(body, name).not.toMatch(/NaN|undefined|Infinity|\[object/);
+				if (hidden) expect(body, name).not.toMatch(/[£₹$€]\s?\d/);
+			}
 	});
 });

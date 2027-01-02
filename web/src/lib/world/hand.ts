@@ -1,8 +1,9 @@
-/** The hand on the picture (MA-497): a sideways drag turns what is in front one to one, a throw carries it on by its speed
- * and it settles with one soft spring; two fingers or a wheel sideways do the same; the arrow keys go one on, Esc goes
- * back; and a press that went nowhere is a press. Up and down is always the page's: the picture's `touch-action` leaves
- * it to the browser, which takes the finger away the moment it scrolls, and a mouse or pen that sets off up or down is let
- * go here. It knows nothing of what is drawn: it is told what turns, how many there are, and how many px a step is. */
+/** The hand on the picture (MA-497): a sideways drag turns what is in front one to one, a throw carries it on by its
+ * speed and it settles with one soft spring; two fingers or a wheel sideways do the same; the arrow keys go one on,
+ * Esc goes back; and a press that went nowhere is a press, said on the click. Up and down is always the page's: the
+ * picture's `touch-action` leaves it to the browser, which takes the finger away the moment it scrolls, and a mouse or
+ * pen that sets off up or down is let go here. It knows nothing of what is drawn: it is told what turns, how many
+ * there are, and how many px a step is. */
 import { clamp } from './ring.ts';
 import type { Turn } from './moves.ts';
 
@@ -116,6 +117,9 @@ export function takeHand(host: HandHost, o: HandOptions): Hand {
 	/** When it was last let go: a wheel's own glide after that asks for nothing more. */
 	let quiet = -Infinity;
 	let dragged = false;
+	/** Where a press was let go. The click says it, the last thing a tap sends: said as the finger lifts, what comes up
+	 * under it would get that click as well. */
+	let pressed: { x: number; y: number } | null = null;
 
 	const settle = ({ turn, many }: Turned, to: number, ms: number): void => {
 		o.spring(turn, round(many) ? Math.round(to) : clamp(Math.round(to), 0, Math.max(0, many - 1)), ms);
@@ -123,6 +127,7 @@ export function takeHand(host: HandHost, o: HandOptions): Hand {
 
 	function down(e: PointerEvent): void {
 		dragged = false;
+		pressed = null;
 		if (held || !o.awake() || (e.pointerType === 'mouse' && e.button !== 0) || within(e.target, STILL, host)) return;
 		const { turn } = o.what();
 		const caught = turn.moving && Math.abs(turn.v) > 0.25;
@@ -149,6 +154,12 @@ export function takeHand(host: HandHost, o: HandOptions): Hand {
 	function drag(e: PointerEvent): void {
 		if (held?.id !== e.pointerId) return;
 		const h = held;
+		if (e.pointerType === 'mouse' && e.buttons === 0) {
+			// it was let go outside the box, which says nothing here until the pointer is its own
+			if (h.on) putDown(h, 0);
+			else letGo(h);
+			return;
+		}
 		const { turn, many, step } = o.what();
 		const now = clock();
 		let dx = e.clientX - h.x;
@@ -196,31 +207,40 @@ export function takeHand(host: HandHost, o: HandOptions): Hand {
 		return true;
 	}
 
+	/** What was turned goes to the step it lands on, at the speed it is let go with. */
+	function putDown(h: Held, v: number): void {
+		const { turn, many } = o.what();
+		turn.v = v;
+		o.spring(turn, landing({ x: turn.x, v, from: h.from, many }), LAND_MS);
+		held = null;
+		host.classList.remove('is-held');
+	}
+
 	function up(e: PointerEvent): void {
 		if (held?.id !== e.pointerId) return;
 		const h = held;
-		host.classList.remove('is-held');
 		if (h.on) {
-			const { turn, many } = o.what();
 			// held still before it was let go: it is put down, not thrown
-			turn.v = clock() - h.at > 90 ? 0 : clamp(turn.v, -12, 12);
-			o.spring(turn, landing({ x: turn.x, v: turn.v, from: h.from, many }), LAND_MS);
-			held = null;
+			putDown(h, clock() - h.at > 90 ? 0 : clamp(o.what().turn.v, -12, 12));
 			dragged = true;
 			quiet = clock();
 			return;
 		}
 		if (letGo(h) || e.type === 'pointercancel' || within(h.target, PRESSED, host)) return;
-		if (Math.hypot(e.clientX - h.x, e.clientY - h.y) < SLOP) o.press(e.clientX, e.clientY);
+		if (Math.hypot(e.clientX - h.x, e.clientY - h.y) < SLOP) pressed = { x: e.clientX, y: e.clientY };
 	}
 
-	/** The end of a drag that began on a plate is not a press of the plate. */
+	/** The end of a drag that began on a plate is not a press of the plate; and a press on the picture is one only where the
+	 * click is the picture's too, for Safari gives a tap just beside a button to the button. */
 	function click(e: Event): void {
 		const its = dragged && clock() - quiet < 300;
+		const at = pressed;
 		dragged = false;
-		if (!its) return;
-		e.preventDefault();
-		e.stopPropagation();
+		pressed = null;
+		if (its) {
+			e.preventDefault();
+			e.stopPropagation();
+		} else if (at && !within(e.target, `${PRESSED},${STILL}`, host)) o.press(at.x, at.y);
 	}
 
 	/** Two fingers sideways turn it as a finger would, one step at most, and it settles when they stop. */

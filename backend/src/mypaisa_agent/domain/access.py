@@ -9,6 +9,10 @@ household's members in hand, and the household itself is the key every read is m
 Masking a viewer's figures is §11's, done at the API and on the screens (MA-388 on), not here: this rule decides only
 which records a reader may see at all. The household's totals come with MA-388.
 
+What Assets opens is wider for a member (`reads_asset`): every open record of the household's, shared or not (Arun, 11
+Dec 2026, MA-217 Q2), and for a viewer only what `can_see` allows (MA-396). Whatever names a record on another page, and
+so leads to its sheet, asks the same: a payout still to come on Home, and the home a loan is on.
+
 The tabs a reader has on Home (§4.5, Views; MA-388): the household's owner or an admin has a tab for every member who is
 not a viewer; a member has their own, then one for each other non-viewer who shares detail; a viewer one for each
 non-viewer who shares detail. Viewers never have a tab. The household view is everyone's, and is no tab.
@@ -34,6 +38,11 @@ def can_see(member: Member, record: Record, shared: frozenset[str]) -> bool:
     if any(o.member in shared for o in record.owners):
         return True
     return member.role is not Role.VIEWER and record.owned_by(member.member_id)
+
+
+def reads_asset(reader: Member, record: Record, shared: frozenset[str]) -> bool:
+    """Whether `GET /v1/assets` opens the record for `reader`: any for a member, a viewer's by `can_see`."""
+    return reader.role is not Role.VIEWER or can_see(reader, record, shared)
 
 
 def tabs(reader: Member, members: Sequence[Member]) -> tuple[str, ...]:

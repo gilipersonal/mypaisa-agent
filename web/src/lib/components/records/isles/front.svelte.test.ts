@@ -17,6 +17,17 @@ describe('MA-497: what Assets’ islands show', () => {
 		expect(open('cash').front.isle?.id).toBe('cash');
 	});
 
+	it('MA-502 R1-f707: what the search narrowed a kind to stays narrowed on its island, and a whole kind is all of it', () => {
+		const { front } = open();
+		const all = (page.isles.kinds.find((k) => k.id === 'deposits')?.things ?? []).map((t) => t.id);
+		front.found(all.slice(0, 3));
+		front.go('deposits');
+		expect(front.things.map((t) => t.id).sort()).toEqual(all.slice(0, 3).sort());
+		expect([front.on, front.count]).toEqual([true, 3]);
+		front.found(all, true);
+		expect([front.on, front.things.length]).toEqual([false, all.length]);
+	});
+
 	it('MA-497: the arrows go from island to island, and near to a record from record to record, round and round', () => {
 		const { front } = open();
 		expect(front.beside(-1)?.name).toBe('Cash');
@@ -106,6 +117,15 @@ describe('MA-497: what Assets’ islands show', () => {
 		front.keep({ step: { way: 'down' } });
 		expect([front.who, tags.chosen]).toEqual([undefined, undefined]);
 		expect(front.count).toBeGreaterThan(0);
+	});
+
+	it('MA-502: what the search found takes the place of whatever else was asked, until all are asked for', () => {
+		const { front, tags } = open();
+		tags.pick('illiquid');
+		front.keep({ only: new Set(['pune']) });
+		expect([tags.chosen, front.on, front.things.map((t) => t.id)]).toEqual([undefined, true, ['pune']]);
+		front.clear();
+		expect([front.only, front.on]).toEqual([undefined, false]);
 	});
 
 	it('MA-497: Assets come back to is as it was left, but an address that names a kind wins', () => {

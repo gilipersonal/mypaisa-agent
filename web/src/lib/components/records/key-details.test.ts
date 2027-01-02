@@ -216,6 +216,40 @@ describe('MA-452 AC1: every row in the api’s order, Not applicable where the r
 	});
 });
 
+describe('MA-503: what a home is', () => {
+	const sheet = (id: string, form?: string) => {
+		const h = new StubHousehold();
+		const home = h.assets.find((a) => a.id === id);
+		if (!home) throw new Error(id);
+		const details = keyDetails(form === undefined ? home : { ...home, form }, 'asset', true);
+		if (details.kind !== 'details') throw new Error(details.kind);
+		return details.rows.find((r) => r.id === 'form');
+	};
+
+	it('MA-503: a home says its kind, and what said so where its record does not', () => {
+		expect(sheet('home')).toMatchObject({ label: 'Kind of home', value: 'House', note: 'from its country' });
+		expect(sheet('pune')).toMatchObject({ value: 'Flat', note: 'from its name', edit: { field: 'form', current: '' } });
+		const villa = sheet('pune', 'villa');
+		expect(villa).toMatchObject({ value: 'Villa', edit: { current: 'villa' } });
+		expect(villa).not.toHaveProperty('note');
+	});
+
+	it('MA-503: nothing but a home that stands has one', () => {
+		for (const id of ['property_under_construction_1', 'endowment_1']) expect(sheet(id), id).toBeUndefined();
+	});
+
+	it('MA-503: it takes one of four words, in any case, and no other', () => {
+		const h = new StubHousehold();
+		const at = new Date(Date.UTC(2026, 11, 2, 10));
+		correctRecord(h, { recordId: 'pune', field: 'form', value: ' Villa ', seen: '' }, at);
+		expect(h.assets.find((a) => a.id === 'pune')?.form).toBe('villa');
+		const castle = { recordId: 'pune', field: 'form', value: 'castle', seen: 'villa' };
+		expect(() => {
+			correctRecord(h, castle, at);
+		}).toThrow(/a house, a flat, a villa or a plot/);
+	});
+});
+
 describe('MA-452 AC2: the account number in full, with Copy', () => {
 	it('MA-452 AC2: the number shows in tabular figures with Copy and its pencil beside it', () => {
 		const m = html({ on: false, rows: MIS, foot: FOOT });

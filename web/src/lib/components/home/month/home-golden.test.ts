@@ -56,11 +56,12 @@ const leaks = (h: string): string[] =>
 const written = (fig: Fig) => formatMoney(fig.amount, fig.currency, { whole: true });
 const BROKEN = /undefined|NaN|\[object|Infinity/;
 
-/** A golden without its islands: how Home is drawn for a household that has none (MA-497). With them it is fetched and
- * drawn after the figures, and `isles-home.test.ts` draws every one of these documents that way. */
+/** A golden without its house: how Home is drawn from a document that has none, or should the picture not arrive
+ * (MA-504). With it the page is fetched and drawn after the figures, and `house.test.ts` draws every one of these
+ * documents that way. */
 function flat(name: string): unknown {
-	const whole = read(`home-page/${name}.json`) as { page?: { isles?: unknown } };
-	delete whole.page?.isles;
+	const whole = read(`home-page/${name}.json`) as { page?: { house?: unknown } };
+	delete whole.page?.house;
 	return whole;
 }
 

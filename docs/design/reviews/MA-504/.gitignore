@@ -1,0 +1,4 @@
+# made again by kit/build.py, kit/check.cjs and kit/look.cjs
+shots/
+views/
+__pycache__/

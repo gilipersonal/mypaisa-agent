@@ -1,5 +1,6 @@
 {
 	"isles": {
+		"today": "2026-12-02",
 		"kinds": [
 			{
 				"id": "property",
@@ -27,6 +28,11 @@
 					{"id": "IN", "label": "India", "fig": {"amount": "118219", "currency": "GBP"}, "share": 0.3629, "count": 4}
 				],
 				"soon": [{"id": "illiquid", "label": "Illiquid", "fig": {"amount": "325719", "currency": "GBP"}, "share": 1.0, "count": 5}],
+				"types": [
+					{"what": "house", "count": 1, "fig": {"amount": "207500", "currency": "GBP"}},
+					{"what": "flat", "count": 3, "fig": {"amount": "107889", "currency": "GBP"}},
+					{"what": "building", "count": 1, "fig": {"amount": "10330", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/property",
 				"things": [
 					{
@@ -54,7 +60,8 @@
 							]
 						},
 						"who": ["akash", "mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "house"
 					},
 					{
 						"id": "pune",
@@ -82,7 +89,8 @@
 							]
 						},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "flat"
 					},
 					{
 						"id": "property_2",
@@ -95,7 +103,8 @@
 						"part": 0.1562,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "flat"
 					},
 					{
 						"id": "property_1",
@@ -108,7 +117,8 @@
 						"part": 0.1232,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash", "mashu", "mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "flat"
 					},
 					{
 						"id": "property_under_construction_1",
@@ -120,9 +130,12 @@
 						"note": "Being built · handover 2029",
 						"part": 0.0498,
 						"built": false,
+						"drawn": 0.3238,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash", "mashu", "mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "building",
+						"handover": "2029"
 					}
 				]
 			},
@@ -140,6 +153,7 @@
 				"who": [],
 				"where": [{"id": "GB", "label": "United Kingdom", "fig": {"amount": "150796", "currency": "GBP"}, "share": 1.0, "count": 2}],
 				"soon": [{"id": "locked_in", "label": "Locked in", "fig": {"amount": "150796", "currency": "GBP"}, "share": 1.0, "count": 2}],
+				"types": [{"what": "workplace_pension", "count": 2, "fig": {"amount": "150796", "currency": "GBP"}}],
 				"href": "/assets/kind/pensions",
 				"things": [
 					{
@@ -153,7 +167,9 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until 57", "says": "Opens at 57."},
 						"who": ["akash"],
-						"where": "GB"
+						"where": "GB",
+						"what": "workplace_pension",
+						"held": "Aviva"
 					},
 					{
 						"id": "workplace_pension_1",
@@ -166,7 +182,9 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until 57", "says": "Opens at 57."},
 						"who": ["akash"],
-						"where": "GB"
+						"where": "GB",
+						"what": "workplace_pension",
+						"held": "Aviva"
 					}
 				]
 			},
@@ -204,42 +222,49 @@
 					{"id": "IN", "label": "India", "fig": {"amount": "98778", "currency": "GBP"}, "share": 0.6202, "count": 23}
 				],
 				"soon": [{"id": "marketable", "label": "Marketable", "fig": {"amount": "159260", "currency": "GBP"}, "share": 1.0, "count": 27}],
+				"types": [
+					{"what": "share", "count": 23, "fig": {"amount": "130068", "currency": "GBP"}},
+					{"what": "oeic", "count": 1, "fig": {"amount": "22925", "currency": "GBP"}},
+					{"what": "mutual_fund", "count": 1, "fig": {"amount": "5775", "currency": "GBP"}},
+					{"what": "etf", "count": 1, "fig": {"amount": "304", "currency": "GBP"}},
+					{"what": "commodity", "count": 1, "fig": {"amount": "188", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/investments",
 				"things": [
-					{"id": "share_1", "name": "Stocks and shares ISA", "short": "Stocks and shares ISA", "href": "/assets/share_1", "fig": {"amount": "37065", "currency": "GBP"}, "note": "ISA", "part": 1.0, "up": 0.1428, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "5293", "currency": "GBP"}, "pct": "16.7%", "size": "medium", "note": [{"fig": {"amount": "5293", "currency": "GBP"}}, {"text": " more than the "}, {"fig": {"amount": "31772", "currency": "GBP"}}, {"text": " put in"}]}, "who": ["akash"], "where": "GB"},
-					{"id": "balanced", "name": "Balanced (BlackRock MyMap 5)", "short": "Balanced", "href": "/assets/balanced", "fig": {"amount": "22925", "currency": "GBP"}, "note": "ISA · Monzo", "part": 0.6185, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "GB"},
-					{"id": "share_14", "name": "Websol", "short": "Websol", "href": "/assets/share_14", "fig": {"amount": "1757273", "currency": "INR"}, "alt": {"amount": "15949", "currency": "GBP"}, "note": "India", "part": 0.4303, "up": 0.4991, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "877049", "currency": "INR"}, "pct": "99.6%", "size": "large", "note": [{"fig": {"amount": "877049", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "880224", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_18", "name": "Adani Ports & SEZ", "short": "Adani Ports & SEZ", "href": "/assets/share_18", "fig": {"amount": "1179201", "currency": "INR"}, "alt": {"amount": "10702", "currency": "GBP"}, "note": "India", "part": 0.2887, "up": 0.3102, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "365821", "currency": "INR"}, "pct": "45.0%", "size": "medium", "note": [{"fig": {"amount": "365821", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "813380", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_11", "name": "TCS", "short": "TCS", "href": "/assets/share_11", "fig": {"amount": "1029569", "currency": "INR"}, "alt": {"amount": "9344", "currency": "GBP"}, "note": "Your 85.13% · India", "part": 0.2521, "up": 0.6174, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "635634", "currency": "INR"}, "pct": "161.4%", "size": "large", "note": [{"fig": {"amount": "635634", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "393935", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN"},
-					{"id": "share_5", "name": "Cipla", "short": "Cipla", "href": "/assets/share_5", "fig": {"amount": "834874", "currency": "INR"}, "alt": {"amount": "7577", "currency": "GBP"}, "note": "India", "part": 0.2044, "up": 0.5342, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "446022", "currency": "INR"}, "pct": "114.7%", "size": "large", "note": [{"fig": {"amount": "446022", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "388852", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_7", "name": "Infosys", "short": "Infosys", "href": "/assets/share_7", "fig": {"amount": "791509", "currency": "INR"}, "alt": {"amount": "7184", "currency": "GBP"}, "note": "Your 79.98% · India", "part": 0.1938, "up": 0.5379, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "425742", "currency": "INR"}, "pct": "116.4%", "size": "large", "note": [{"fig": {"amount": "425742", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "365767", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN"},
-					{"id": "mutual_fund_1", "name": "Mutual funds · Akash", "short": "Mutual funds", "href": "/assets/mutual_fund_1", "fig": {"amount": "636274", "currency": "INR"}, "alt": {"amount": "5775", "currency": "GBP"}, "note": "India", "part": 0.1558, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "IN"},
-					{"id": "share_17", "name": "Tata Steel", "short": "Tata Steel", "href": "/assets/share_17", "fig": {"amount": "555046", "currency": "INR"}, "alt": {"amount": "5038", "currency": "GBP"}, "note": "Your 73.32% · India", "part": 0.1359, "up": 0.0, "down": 0.0486, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "down", "good": false, "fig": {"amount": "26997", "currency": "INR"}, "pct": "4.6%", "size": "small", "note": [{"fig": {"amount": "26997", "currency": "INR"}}, {"text": " less than the "}, {"fig": {"amount": "582042", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN"},
-					{"id": "share_3", "name": "Axis Bank", "short": "Axis Bank", "href": "/assets/share_3", "fig": {"amount": "553743", "currency": "INR"}, "alt": {"amount": "5026", "currency": "GBP"}, "note": "India", "part": 0.1356, "up": 0.6404, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "354628", "currency": "INR"}, "pct": "178.1%", "size": "large", "note": [{"fig": {"amount": "354628", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "199116", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_22", "name": "Laurus Labs", "short": "Laurus Labs", "href": "/assets/share_22", "fig": {"amount": "547689", "currency": "INR"}, "alt": {"amount": "4971", "currency": "GBP"}, "note": "India", "part": 0.1341, "up": 0.5372, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "294221", "currency": "INR"}, "pct": "116.1%", "size": "large", "note": [{"fig": {"amount": "294221", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "253468", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_4", "name": "Biocon", "short": "Biocon", "href": "/assets/share_4", "fig": {"amount": "459949", "currency": "INR"}, "alt": {"amount": "4175", "currency": "GBP"}, "note": "India", "part": 0.1126, "up": 0.6025, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "277107", "currency": "INR"}, "pct": "151.6%", "size": "large", "note": [{"fig": {"amount": "277107", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "182842", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_20", "name": "UTI AMC", "short": "UTI AMC", "href": "/assets/share_20", "fig": {"amount": "405251", "currency": "INR"}, "alt": {"amount": "3678", "currency": "GBP"}, "note": "India", "part": 0.0992, "up": 0.5938, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "240642", "currency": "INR"}, "pct": "146.2%", "size": "large", "note": [{"fig": {"amount": "240642", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "164609", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_2", "name": "Aurobindo Pharma", "short": "Aurobindo Pharma", "href": "/assets/share_2", "fig": {"amount": "370793", "currency": "INR"}, "alt": {"amount": "3365", "currency": "GBP"}, "note": "Your 74.51% · India", "part": 0.0908, "up": 0.623, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "231011", "currency": "INR"}, "pct": "165.3%", "size": "large", "note": [{"fig": {"amount": "231011", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "139782", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN"},
-					{"id": "share_10", "name": "Suzlon", "short": "Suzlon", "href": "/assets/share_10", "fig": {"amount": "344571", "currency": "INR"}, "alt": {"amount": "3127", "currency": "GBP"}, "note": "India", "part": 0.0844, "up": 0.4533, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "156192", "currency": "INR"}, "pct": "82.9%", "size": "large", "note": [{"fig": {"amount": "156192", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "188379", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_8", "name": "IRCTC", "short": "IRCTC", "href": "/assets/share_8", "fig": {"amount": "310910", "currency": "INR"}, "alt": {"amount": "2822", "currency": "GBP"}, "note": "India", "part": 0.0761, "up": 0.277, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "86126", "currency": "INR"}, "pct": "38.3%", "size": "medium", "note": [{"fig": {"amount": "86126", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "224784", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_19", "name": "Vodafone Idea", "short": "Vodafone Idea", "href": "/assets/share_19", "fig": {"amount": "281349", "currency": "INR"}, "alt": {"amount": "2554", "currency": "GBP"}, "note": "India", "part": 0.0689, "up": 0.4369, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "122909", "currency": "INR"}, "pct": "77.6%", "size": "large", "note": [{"fig": {"amount": "122909", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "158439", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_9", "name": "Reliance", "short": "Reliance", "href": "/assets/share_9", "fig": {"amount": "247483", "currency": "INR"}, "alt": {"amount": "2246", "currency": "GBP"}, "note": "Your 73.06% · India", "part": 0.0606, "up": 0.4688, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "116031", "currency": "INR"}, "pct": "88.3%", "size": "large", "note": [{"fig": {"amount": "116031", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "131452", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN"},
-					{"id": "share_6", "name": "HDFC Bank", "short": "HDFC Bank", "href": "/assets/share_6", "fig": {"amount": "210739", "currency": "INR"}, "alt": {"amount": "1913", "currency": "GBP"}, "note": "Your 81.59% · India", "part": 0.0516, "up": 0.6313, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "133050", "currency": "INR"}, "pct": "171.3%", "size": "large", "note": [{"fig": {"amount": "133050", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "77689", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN"},
-					{"id": "infosys", "name": "Infosys", "short": "Infosys", "href": "/assets/infosys", "fig": {"amount": "177660", "currency": "INR"}, "alt": {"amount": "1612", "currency": "GBP"}, "note": "India", "part": 0.0435, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "IN"},
-					{"id": "share_15", "name": "Larsen & Toubro", "short": "Larsen & Toubro", "href": "/assets/share_15", "fig": {"amount": "143719", "currency": "INR"}, "alt": {"amount": "1304", "currency": "GBP"}, "note": "India", "part": 0.0352, "up": 0.5483, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "78799", "currency": "INR"}, "pct": "121.4%", "size": "large", "note": [{"fig": {"amount": "78799", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "64921", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "robotics", "name": "Robotics ETF", "short": "Robotics ETF", "href": "/assets/robotics", "fig": {"amount": "304", "currency": "GBP"}, "note": "GIA", "part": 0.0082, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "GB"},
-					{"id": "share_16", "name": "Lupin", "short": "Lupin", "href": "/assets/share_16", "fig": {"amount": "23369", "currency": "INR"}, "alt": {"amount": "212", "currency": "GBP"}, "note": "India", "part": 0.0057, "up": 0.0414, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "967", "currency": "INR"}, "pct": "4.3%", "size": "small", "note": [{"fig": {"amount": "967", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "22402", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_21", "name": "ICICI Bank", "short": "ICICI Bank", "href": "/assets/share_21", "fig": {"amount": "20918", "currency": "INR"}, "alt": {"amount": "190", "currency": "GBP"}, "note": "India", "part": 0.0051, "up": 0.6239, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "13051", "currency": "INR"}, "pct": "165.9%", "size": "large", "note": [{"fig": {"amount": "13051", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "7867", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "silver", "name": "Silver ETC", "short": "Silver ETC", "href": "/assets/silver", "fig": {"amount": "188", "currency": "GBP"}, "note": "GIA", "part": 0.0051, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "GB"},
-					{"id": "share_13", "name": "URJA Global", "short": "URJA Global", "href": "/assets/share_13", "fig": {"amount": "1486", "currency": "INR"}, "alt": {"amount": "13", "currency": "GBP"}, "note": "India", "part": 0.0004, "up": 0.3365, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "500", "currency": "INR"}, "pct": "50.7%", "size": "large", "note": [{"fig": {"amount": "500", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "986", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"},
-					{"id": "share_12", "name": "UJAAS", "short": "UJAAS", "href": "/assets/share_12", "fig": {"amount": "0", "currency": "INR"}, "alt": {"amount": "0", "currency": "GBP"}, "note": "India", "part": 0.0, "up": 0.0, "down": 1.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "down", "good": false, "fig": {"amount": "469193", "currency": "INR"}, "pct": "100.0%", "size": "large", "note": [{"fig": {"amount": "469193", "currency": "INR"}}, {"text": " less than the "}, {"fig": {"amount": "469193", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN"}
+					{"id": "share_1", "name": "Stocks and shares ISA", "short": "Stocks and shares ISA", "href": "/assets/share_1", "fig": {"amount": "37065", "currency": "GBP"}, "note": "ISA", "part": 1.0, "up": 0.1428, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "5293", "currency": "GBP"}, "pct": "16.7%", "size": "medium", "note": [{"fig": {"amount": "5293", "currency": "GBP"}}, {"text": " more than the "}, {"fig": {"amount": "31772", "currency": "GBP"}}, {"text": " put in"}]}, "who": ["akash"], "where": "GB", "what": "share"},
+					{"id": "balanced", "name": "Balanced (BlackRock MyMap 5)", "short": "Balanced", "href": "/assets/balanced", "fig": {"amount": "22925", "currency": "GBP"}, "note": "ISA · Monzo", "part": 0.6185, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "GB", "what": "oeic"},
+					{"id": "share_14", "name": "Websol", "short": "Websol", "href": "/assets/share_14", "fig": {"amount": "1757273", "currency": "INR"}, "alt": {"amount": "15949", "currency": "GBP"}, "note": "India", "part": 0.4303, "up": 0.4991, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "877049", "currency": "INR"}, "pct": "99.6%", "size": "large", "note": [{"fig": {"amount": "877049", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "880224", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_18", "name": "Adani Ports & SEZ", "short": "Adani Ports & SEZ", "href": "/assets/share_18", "fig": {"amount": "1179201", "currency": "INR"}, "alt": {"amount": "10702", "currency": "GBP"}, "note": "India", "part": 0.2887, "up": 0.3102, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "365821", "currency": "INR"}, "pct": "45.0%", "size": "medium", "note": [{"fig": {"amount": "365821", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "813380", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_11", "name": "TCS", "short": "TCS", "href": "/assets/share_11", "fig": {"amount": "1029569", "currency": "INR"}, "alt": {"amount": "9344", "currency": "GBP"}, "note": "Your 85.13% · India", "part": 0.2521, "up": 0.6174, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "635634", "currency": "INR"}, "pct": "161.4%", "size": "large", "note": [{"fig": {"amount": "635634", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "393935", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN", "what": "share"},
+					{"id": "share_5", "name": "Cipla", "short": "Cipla", "href": "/assets/share_5", "fig": {"amount": "834874", "currency": "INR"}, "alt": {"amount": "7577", "currency": "GBP"}, "note": "India", "part": 0.2044, "up": 0.5342, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "446022", "currency": "INR"}, "pct": "114.7%", "size": "large", "note": [{"fig": {"amount": "446022", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "388852", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_7", "name": "Infosys", "short": "Infosys", "href": "/assets/share_7", "fig": {"amount": "791509", "currency": "INR"}, "alt": {"amount": "7184", "currency": "GBP"}, "note": "Your 79.98% · India", "part": 0.1938, "up": 0.5379, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "425742", "currency": "INR"}, "pct": "116.4%", "size": "large", "note": [{"fig": {"amount": "425742", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "365767", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN", "what": "share"},
+					{"id": "mutual_fund_1", "name": "Mutual funds · Akash", "short": "Mutual funds", "href": "/assets/mutual_fund_1", "fig": {"amount": "636274", "currency": "INR"}, "alt": {"amount": "5775", "currency": "GBP"}, "note": "India", "part": 0.1558, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "IN", "what": "mutual_fund"},
+					{"id": "share_17", "name": "Tata Steel", "short": "Tata Steel", "href": "/assets/share_17", "fig": {"amount": "555046", "currency": "INR"}, "alt": {"amount": "5038", "currency": "GBP"}, "note": "Your 73.32% · India", "part": 0.1359, "up": 0.0, "down": 0.0486, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "down", "good": false, "fig": {"amount": "26997", "currency": "INR"}, "pct": "4.6%", "size": "small", "note": [{"fig": {"amount": "26997", "currency": "INR"}}, {"text": " less than the "}, {"fig": {"amount": "582042", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN", "what": "share"},
+					{"id": "share_3", "name": "Axis Bank", "short": "Axis Bank", "href": "/assets/share_3", "fig": {"amount": "553743", "currency": "INR"}, "alt": {"amount": "5026", "currency": "GBP"}, "note": "India", "part": 0.1356, "up": 0.6404, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "354628", "currency": "INR"}, "pct": "178.1%", "size": "large", "note": [{"fig": {"amount": "354628", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "199116", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_22", "name": "Laurus Labs", "short": "Laurus Labs", "href": "/assets/share_22", "fig": {"amount": "547689", "currency": "INR"}, "alt": {"amount": "4971", "currency": "GBP"}, "note": "India", "part": 0.1341, "up": 0.5372, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "294221", "currency": "INR"}, "pct": "116.1%", "size": "large", "note": [{"fig": {"amount": "294221", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "253468", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_4", "name": "Biocon", "short": "Biocon", "href": "/assets/share_4", "fig": {"amount": "459949", "currency": "INR"}, "alt": {"amount": "4175", "currency": "GBP"}, "note": "India", "part": 0.1126, "up": 0.6025, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "277107", "currency": "INR"}, "pct": "151.6%", "size": "large", "note": [{"fig": {"amount": "277107", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "182842", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_20", "name": "UTI AMC", "short": "UTI AMC", "href": "/assets/share_20", "fig": {"amount": "405251", "currency": "INR"}, "alt": {"amount": "3678", "currency": "GBP"}, "note": "India", "part": 0.0992, "up": 0.5938, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "240642", "currency": "INR"}, "pct": "146.2%", "size": "large", "note": [{"fig": {"amount": "240642", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "164609", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_2", "name": "Aurobindo Pharma", "short": "Aurobindo Pharma", "href": "/assets/share_2", "fig": {"amount": "370793", "currency": "INR"}, "alt": {"amount": "3365", "currency": "GBP"}, "note": "Your 74.51% · India", "part": 0.0908, "up": 0.623, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "231011", "currency": "INR"}, "pct": "165.3%", "size": "large", "note": [{"fig": {"amount": "231011", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "139782", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN", "what": "share"},
+					{"id": "share_10", "name": "Suzlon", "short": "Suzlon", "href": "/assets/share_10", "fig": {"amount": "344571", "currency": "INR"}, "alt": {"amount": "3127", "currency": "GBP"}, "note": "India", "part": 0.0844, "up": 0.4533, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "156192", "currency": "INR"}, "pct": "82.9%", "size": "large", "note": [{"fig": {"amount": "156192", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "188379", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_8", "name": "IRCTC", "short": "IRCTC", "href": "/assets/share_8", "fig": {"amount": "310910", "currency": "INR"}, "alt": {"amount": "2822", "currency": "GBP"}, "note": "India", "part": 0.0761, "up": 0.277, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "86126", "currency": "INR"}, "pct": "38.3%", "size": "medium", "note": [{"fig": {"amount": "86126", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "224784", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_19", "name": "Vodafone Idea", "short": "Vodafone Idea", "href": "/assets/share_19", "fig": {"amount": "281349", "currency": "INR"}, "alt": {"amount": "2554", "currency": "GBP"}, "note": "India", "part": 0.0689, "up": 0.4369, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "122909", "currency": "INR"}, "pct": "77.6%", "size": "large", "note": [{"fig": {"amount": "122909", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "158439", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_9", "name": "Reliance", "short": "Reliance", "href": "/assets/share_9", "fig": {"amount": "247483", "currency": "INR"}, "alt": {"amount": "2246", "currency": "GBP"}, "note": "Your 73.06% · India", "part": 0.0606, "up": 0.4688, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "116031", "currency": "INR"}, "pct": "88.3%", "size": "large", "note": [{"fig": {"amount": "116031", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "131452", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN", "what": "share"},
+					{"id": "share_6", "name": "HDFC Bank", "short": "HDFC Bank", "href": "/assets/share_6", "fig": {"amount": "210739", "currency": "INR"}, "alt": {"amount": "1913", "currency": "GBP"}, "note": "Your 81.59% · India", "part": 0.0516, "up": 0.6313, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "133050", "currency": "INR"}, "pct": "171.3%", "size": "large", "note": [{"fig": {"amount": "133050", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "77689", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash", "mashu"], "where": "IN", "what": "share"},
+					{"id": "infosys", "name": "Infosys", "short": "Infosys", "href": "/assets/infosys", "fig": {"amount": "177660", "currency": "INR"}, "alt": {"amount": "1612", "currency": "GBP"}, "note": "India", "part": 0.0435, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_15", "name": "Larsen & Toubro", "short": "Larsen & Toubro", "href": "/assets/share_15", "fig": {"amount": "143719", "currency": "INR"}, "alt": {"amount": "1304", "currency": "GBP"}, "note": "India", "part": 0.0352, "up": 0.5483, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "78799", "currency": "INR"}, "pct": "121.4%", "size": "large", "note": [{"fig": {"amount": "78799", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "64921", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "robotics", "name": "Robotics ETF", "short": "Robotics ETF", "href": "/assets/robotics", "fig": {"amount": "304", "currency": "GBP"}, "note": "GIA", "part": 0.0082, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "GB", "what": "etf"},
+					{"id": "share_16", "name": "Lupin", "short": "Lupin", "href": "/assets/share_16", "fig": {"amount": "23369", "currency": "INR"}, "alt": {"amount": "212", "currency": "GBP"}, "note": "India", "part": 0.0057, "up": 0.0414, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "967", "currency": "INR"}, "pct": "4.3%", "size": "small", "note": [{"fig": {"amount": "967", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "22402", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_21", "name": "ICICI Bank", "short": "ICICI Bank", "href": "/assets/share_21", "fig": {"amount": "20918", "currency": "INR"}, "alt": {"amount": "190", "currency": "GBP"}, "note": "India", "part": 0.0051, "up": 0.6239, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "13051", "currency": "INR"}, "pct": "165.9%", "size": "large", "note": [{"fig": {"amount": "13051", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "7867", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "silver", "name": "Silver ETC", "short": "Silver ETC", "href": "/assets/silver", "fig": {"amount": "188", "currency": "GBP"}, "note": "GIA", "part": 0.0051, "tags": {"nature": "movable", "liquidity": "marketable"}, "who": ["akash"], "where": "GB", "what": "commodity", "form": "silver"},
+					{"id": "share_13", "name": "URJA Global", "short": "URJA Global", "href": "/assets/share_13", "fig": {"amount": "1486", "currency": "INR"}, "alt": {"amount": "13", "currency": "GBP"}, "note": "India", "part": 0.0004, "up": 0.3365, "down": 0.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "up", "good": true, "fig": {"amount": "500", "currency": "INR"}, "pct": "50.7%", "size": "large", "note": [{"fig": {"amount": "500", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "986", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"},
+					{"id": "share_12", "name": "UJAAS", "short": "UJAAS", "href": "/assets/share_12", "fig": {"amount": "0", "currency": "INR"}, "alt": {"amount": "0", "currency": "GBP"}, "note": "India", "part": 0.0, "up": 0.0, "down": 1.0, "tags": {"nature": "movable", "liquidity": "marketable"}, "change": {"way": "down", "good": false, "fig": {"amount": "469193", "currency": "INR"}, "pct": "100.0%", "size": "large", "note": [{"fig": {"amount": "469193", "currency": "INR"}}, {"text": " less than the "}, {"fig": {"amount": "469193", "currency": "INR"}}, {"text": " put in"}]}, "who": ["akash"], "where": "IN", "what": "share"}
 				]
 			},
 			{
 				"id": "deposits",
 				"tone": "c5",
 				"label": "Deposits",
-				"count": "10 fixed terms",
+				"count": "10 deposits",
 				"fig": {"amount": "45623", "currency": "GBP"},
 				"alt": {"amount": "5026777", "currency": "INR"},
 				"brief": "£46k",
@@ -264,6 +289,13 @@
 					{"id": "fixed_term", "label": "Fixed term", "fig": {"amount": "4700", "currency": "GBP"}, "share": 0.103, "count": 1},
 					{"id": "locked_in", "label": "Locked in", "fig": {"amount": "40923", "currency": "GBP"}, "share": 0.897, "count": 9}
 				],
+				"types": [
+					{"what": "life_policy", "count": 5, "fig": {"amount": "26148", "currency": "GBP"}},
+					{"what": "fixed_deposit", "count": 2, "fig": {"amount": "7859", "currency": "GBP"}},
+					{"what": "ppf", "count": 1, "fig": {"amount": "6172", "currency": "GBP"}},
+					{"what": "ulip", "count": 1, "fig": {"amount": "3394", "currency": "GBP"}},
+					{"what": "rent_deposit", "count": 1, "fig": {"amount": "2050", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/deposits",
 				"things": [
 					{
@@ -279,7 +311,9 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Mar 2031", "says": "Pays on Mon 31 Mar 2031, not before."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "ppf",
+						"held": "SBI"
 					},
 					{
 						"id": "endowment_4",
@@ -294,7 +328,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Dec 2045", "says": "Pays on Fri 22 Dec 2045, not before."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "life_policy"
 					},
 					{
 						"id": "endowment_2",
@@ -309,7 +344,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Mar 2041", "says": "Pays on Wed 13 Mar 2041, not before."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "life_policy"
 					},
 					{
 						"id": "endowment_1",
@@ -324,7 +360,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Apr 2034", "says": "Pays on Sat 29 Apr 2034, not before."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "life_policy"
 					},
 					{
 						"id": "endowment_3",
@@ -339,7 +376,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Sep 2041", "says": "Pays on Mon 9 Sep 2041, not before."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "life_policy"
 					},
 					{
 						"id": "sbi_fd",
@@ -364,7 +402,9 @@
 							"note": [{"fig": {"amount": "17908", "currency": "INR"}}, {"text": " more than the "}, {"fig": {"amount": "500000", "currency": "INR"}}, {"text": " put in"}]
 						},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "SBI"
 					},
 					{
 						"id": "endowment_5",
@@ -379,7 +419,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Dec 2033", "says": "Pays on Wed 7 Dec 2033, not before."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "life_policy"
 					},
 					{
 						"id": "ulip_1",
@@ -394,7 +435,8 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "until Oct 2035", "says": "Pays on Mon 8 Oct 2035, not before."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "ulip"
 					},
 					{
 						"id": "fixed_deposit_21",
@@ -408,7 +450,9 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "no date", "says": "No date is on record, so it counts as locked."},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "HDFC"
 					},
 					{
 						"id": "rent_deposit_1",
@@ -421,7 +465,9 @@
 						"locked": true,
 						"tags": {"nature": "movable", "liquidity": "locked_in", "when": "no date", "says": "No date is on record, so it counts as locked."},
 						"who": ["akash"],
-						"where": "GB"
+						"where": "GB",
+						"what": "rent_deposit",
+						"held": "Scotland safe deposit scheme"
 					}
 				]
 			},
@@ -442,6 +488,10 @@
 					{"id": "IN", "label": "India", "fig": {"amount": "2511", "currency": "GBP"}, "share": 0.2185, "count": 3}
 				],
 				"soon": [{"id": "liquid", "label": "Liquid", "fig": {"amount": "11489", "currency": "GBP"}, "share": 1.0, "count": 6}],
+				"types": [
+					{"what": "cash", "count": 2, "fig": {"amount": "7942", "currency": "GBP"}},
+					{"what": "savings_account", "count": 4, "fig": {"amount": "3547", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/cash",
 				"things": [
 					{
@@ -454,7 +504,8 @@
 						"part": 1.0,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash"],
-						"where": "GB"
+						"where": "GB",
+						"what": "cash"
 					},
 					{
 						"id": "nre",
@@ -467,7 +518,9 @@
 						"part": 0.2485,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "HDFC"
 					},
 					{
 						"id": "savings_account_13",
@@ -479,7 +532,9 @@
 						"part": 0.1319,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash"],
-						"where": "GB"
+						"where": "GB",
+						"what": "savings_account",
+						"held": "Monzo"
 					},
 					{
 						"id": "savings_account_11",
@@ -492,7 +547,9 @@
 						"part": 0.0372,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "SBI"
 					},
 					{
 						"id": "savings_account_12",
@@ -505,7 +562,8 @@
 						"part": 0.0341,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash", "mashu"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account"
 					},
 					{
 						"id": "pot",
@@ -517,7 +575,8 @@
 						"part": 0.0115,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["akash", "mashu"],
-						"where": "GB"
+						"where": "GB",
+						"what": "cash"
 					}
 				]
 			}

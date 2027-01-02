@@ -1,20 +1,16 @@
-/** Deposits (MA-497): a hill of violet terraces with a lidded jar for each, the soonest to pay lowest and nearest. A jar's
- * width is true to its amount; it is filled to exactly how far its term has gone; a padlock hangs on it while it cannot
- * be opened, and it flies a flag when it pays within the month. three.js comes in through `Stuff`. */
+/** Deposits (MA-497, MA-503): a hill of violet terraces, the soonest to pay lowest and nearest, and on it the very thing
+ * each record is (`#lib/pictures/solid/`). The area of a thing's front is true to its amount, whatever its shape. Its gold
+ * ring is how far its term has gone, a padlock hangs on it while it cannot be opened, and it flies a flag when it pays
+ * within the month. three.js comes in through `Stuff`. */
+import { fitOf, heapsOf, pour, pouredOut, sizeOf } from '#lib/pictures/solid/things.ts';
+import type { ThingLook } from '#lib/pictures/solid/things.ts';
+import { lookOf, whatOf } from '#lib/pictures/tone.ts';
+import type { AssetWhat } from '#lib/wealth/what.ts';
+import { londonDay, soon } from './day.ts';
 import { isle as makeIsle } from './land.ts';
-import { TAU, between, clamp, gem, heap, lengthOf, mix, most, nth, thrown, wideAt } from './things.ts';
+import { TAU, gem, heap, lengthOf, mix, most, nth } from './things.ts';
 import type { Pair } from './things.ts';
-import type {
-	Builder,
-	IsleModel,
-	IsleTone,
-	KindModel,
-	PartOptions,
-	Stuff,
-	ThingModel,
-	Vec3,
-	WorldThing
-} from './types.ts';
+import type { IsleModel, IsleTone, KindMaker, Stuff, ThingModel, Vec3, WorldThing } from './types.ts';
 import type * as THREE from 'three';
 
 const PI = Math.PI;
@@ -23,160 +19,93 @@ const PI = Math.PI;
 
 /** The stretches of time, the soonest first: this year and before, next year, the one after, up to five years, later,
  * and no day at all. One with nothing in it is not drawn. */
-function stretchesOf(jars: readonly Jar[], today: string): Jar[][] {
+function stretchesOf(all: readonly Kept[], today: string): Kept[][] {
 	const year = Number(today.slice(0, 4));
-	const stretches: Jar[][] = [[], [], [], [], [], []];
-	for (const jar of jars) {
-		const { pays } = jar.record;
+	const stretches: Kept[][] = [[], [], [], [], [], []];
+	for (const one of all) {
+		const { pays } = one.record;
 		const ahead = pays === undefined ? null : Number(pays.slice(0, 4)) - year;
 		const which = ahead === null ? 5 : ahead <= 0 ? 0 : ahead <= 2 ? ahead : ahead <= 5 ? 3 : 4;
-		stretches[which]?.push(jar);
+		stretches[which]?.push(one);
 	}
 	return stretches.filter((stretch) => stretch.length);
 }
 
-/** Whether a day is within a month from today. */
-function soon(pays: string | undefined, today: string): boolean {
-	if (pays === undefined) return false;
-	const days = (Date.parse(`${pays.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 864e5;
-	return days >= 0 && days <= 31;
+/** By the day they pay, then by name. */
+function byDay(a: WorldThing, b: WorldThing): number {
+	const [x, y] = [(a.pays ?? '9999') + a.id, (b.pays ?? '9999') + b.id];
+	return x < y ? -1 : x > y ? 1 : 0;
 }
 
-/* ---------- a jar, one unit across at its widest ---------- */
+/* ---------- a thing, before it has a place ---------- */
 
-interface Jar {
+interface Kept {
 	record: WorldThing;
-	/** Its width against the largest's. */
+	what: AssetWhat;
+	look: ThingLook;
+	/** Its length against the largest's. */
 	size: number;
-	flag: boolean;
+	/** The ground it takes, its height, and how much it is scaled, on a hill whose measure is 1. */
+	wide: number;
+	deep: number;
+	high: number;
+	k: number;
 	/** One of the many small ones that share a bed. */
-	low: boolean;
-	/** The hill is so full that every jar is made simply. */
-	many: boolean;
-	/** How many sides one in the bed has. */
-	few: number;
+	bed: boolean;
 	at: Vec3;
 	yaw: number;
 }
 
-const NECK = 0.82;
-const OUTLINE: readonly Pair[] = [
-	[0.24, 0],
-	[0.4, 0.1],
-	[0.5, 0.32],
-	[0.49, 0.54],
-	[0.38, 0.74],
-	[0.29, NECK]
-];
-/** The same jar with fewer rings, and as one of a crowd. */
-const PLAIN: readonly Pair[] = [
-	[0.24, 0],
-	[0.4, 0.1],
-	[0.49, 0.54],
-	[0.29, NECK]
-];
-const CROWD: readonly Pair[] = [
-	[0.24, 0],
-	[0.5, 0.42],
-	[0.29, NECK]
-];
+/** What the front of the largest covers on a hill whose measure is 1. */
+const FRONT = 0.8;
+/** The least length, so that a small one is still seen and can be pressed. */
+const SMALLEST = 0.055;
+/** An umbrella's rim may pass over its neighbour: it needs less ground than it is wide. */
+const RIM = 0.84;
+/** What a flag adds to a thing's height, as it is made. */
+const FLAG = 0.95;
 
-const white = (s: Stuff): THREE.Color => new s.T.Color(1, 1, 1);
+/** Past this the hill is a crowd, and its smallest share one bed. */
+const MANY = 40;
+/** How many are drawn with all or most of their corners; the rest in a few triangles each. */
+const nearOf = (count: number): number =>
+	count > 120 ? 11 : count > 80 ? 20 : count > MANY ? 26 : count > 34 ? 32 : count;
+/** How many of those have all of them, so that the whole island stays light enough for a phone. */
+function fineOf(count: number, near: number): number {
+	if (count < 9) return 8;
+	return Math.max(0, Math.floor((10300 - 290 * near - 35 * (count - near)) / 800));
+}
 
-/** Throws one jar, `k` across, its foot at `at`. The clay is dark as far up as its term has gone and pale above; one whose
- * term is not known is plain. Gives its height. */
-function throwJar(s: Stuff, b: Builder, tone: IsleTone, jar: Jar, k: number, at: Vec3, r: number): number {
-	const { T } = s;
-	const { record, low, many, yaw } = jar;
-	const known = record.gone !== undefined;
-	const gone = clamp(record.gone ?? 0, 0, 1);
-	const fine = !low && k / r > (many ? 0.085 : 0.06);
-	const outline = low ? CROWD : fine ? OUTLINE : PLAIN;
-	const sides = low ? jar.few : k / r > 0.13 && !many ? 14 : fine ? 10 : many ? 6 : 7;
-	const clay = s.paint(tone);
-	const cream = s.paint('cream');
-	const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
-	const turn: Vec3 = [0, yaw, 0];
-	/** A point of the jar, wherever it stands and whichever way it faces. */
-	const spot = (x: number, y: number, z: number): Vec3 => [
-		at[0] + (x * cos + z * sin) * k,
-		at[1] + y * k,
-		at[2] + (z * cos - x * sin) * k
-	];
-	const turned = (rings: readonly Pair[], o: PartOptions): void => {
-		b.add(thrown(T, rings, sides), { ...o, at, scale: k, turn, soft: true });
-	};
-
-	const cut = NECK * gone;
-	const glaze = clay.clone().lerp(white(s), known ? 0.62 : 0.22);
-	if (gone > 0.01) turned(between(outline, 0, cut), { col: s.paint(tone, 'deep'), top: clay });
-	if (gone < 0.99)
-		turned(between(outline, cut, NECK), {
-			col: known ? glaze : clay.clone().lerp(white(s), 0.14),
-			top: glaze.clone().lerp(white(s), known ? 0.3 : 0.16)
-		});
-	if (known && gone > 0.03 && gone < 0.97 && !low && (fine || !many)) {
-		const wide = wideAt(OUTLINE, cut);
-		const line: Pair[] = [
-			[wide * 0.99, cut - 0.022],
-			[wide + 0.02, cut],
-			[wide * 0.97, cut + 0.022]
-		];
-		turned(line, { col: cream });
-	}
-	lid();
-	if (record.locked && !low) padlock();
-	if (jar.flag) flag();
-	return (NECK + 0.24 + (jar.flag ? 0.58 : 0)) * k;
-
-	/** Cloth tied over the mouth, with a knob to lift it by. */
-	function lid(): void {
-		if (low) {
-			const cone: Pair[] = [
-				[0.36, NECK - 0.02],
-				[0, NECK + 0.2]
-			];
-			turned(cone, { col: cream });
-			return;
-		}
-		const cloth: Pair[] = [
-			[0.3, NECK - 0.03],
-			[0.375, NECK - 0.02],
-			[0.385, NECK + 0.05]
-		];
-		if (fine) cloth.push([0.24, NECK + 0.15]);
-		cloth.push([0, NECK + 0.18]);
-		turned(cloth, { col: cream.clone().lerp(clay, 0.12), top: cream });
-		b.drum(0.055, 0.085, 0.085, { at: spot(0, NECK + 0.16, 0), scale: k, sides: fine ? 5 : 3, col: clay });
-	}
-
-	/** Cream on the dark clay and dark on the pale, so that it is always seen. */
-	function padlock(): void {
-		const dark = s.paint(tone, 'dark');
-		const [iron, hole] = cut > 0.46 ? [cream, dark] : [dark, cream];
-		const big = jar.size < 0.3 ? 1.25 : 1;
-		b.box(0.27 * big, 0.2 * big, 0.09, { at: spot(0, 0.28, 0.5), scale: k, turn, col: iron });
-		if (fine || !many) b.box(0.045, 0.085, 0.02, { at: spot(0, 0.335, 0.55), scale: k, turn, col: hole });
-		const bow = new T.TorusGeometry(0.085 * big, 0.026 * big, 3, fine ? 6 : 4, PI);
-		b.add(bow, { at: spot(0, 0.28 + 0.2 * big, 0.5), scale: k, turn, col: iron });
-	}
-
-	function flag(): void {
-		const top = NECK + 0.24;
-		const pole = new T.CylinderGeometry(0.014, 0.02, 0.6, many ? 3 : 4, 1, true).translate(0, 0.3, 0);
-		b.add(pole, { at: spot(0, top - 0.02, 0), scale: k, col: s.paint(tone, 'dark') });
-		const [high, foot, long] = [top + 0.57, top + 0.27, 0.4];
-		const middle = (high + foot) / 2;
-		const cloth = heap(T);
-		for (const z of [0.014, -0.014]) {
-			const out: Vec3 = [0, 0, z];
-			const low1: Vec3 = [long * 0.55, middle - 0.125, z + 0.03];
-			const high1: Vec3 = [long * 0.55, middle + 0.155, z + 0.03];
-			cloth.quad([0.012, foot, z], low1, high1, [0.012, high, z], out).tri(low1, [long, middle + 0.02, z], high1, out);
-		}
-		const gold = s.paint('gold');
-		b.add(cloth.done(), { at, scale: k, turn, col: gold, top: s.night ? gold : s.paint('gold', 'lit'), glow: true });
-	}
+/** What each record is, how it is drawn and the ground it needs. */
+function keptOf(s: Stuff, records: readonly WorldThing[], hidden: boolean, today: string): Kept[] {
+	const count = records.length;
+	const near = nearOf(count);
+	const fine = fineOf(count, near);
+	/* Of the small ones, a few that pay within the month are drawn larger, so that their flag has a thing to fly from. */
+	let flagged = 0;
+	return records.map((record, i): Kept => {
+		const what = whatOf('deposits', record);
+		const flag = soon(record.pays, today);
+		const low = i >= near && !(flag && flagged++ < 4);
+		const look = { ...lookOf(record, hidden), soon: flag, low, plain: i >= fine };
+		const size = Math.max(SMALLEST, lengthOf(record));
+		const front = FRONT * size * size;
+		const made = sizeOf(s, what, look);
+		const k = fitOf(s, what, look, front);
+		return {
+			record,
+			what,
+			look,
+			size,
+			wide: made.w * k * (what === 'life_policy' || what === 'ulip' ? RIM : 1),
+			deep: Math.min(made.d, made.w * 0.8) * k,
+			high: made.h * k,
+			k,
+			bed: low && count > MANY,
+			at: [0, 0, 0],
+			yaw: 0
+		};
+	});
 }
 
 /* ---------- the hill ---------- */
@@ -184,7 +113,7 @@ function throwJar(s: Stuff, b: Builder, tone: IsleTone, jar: Jar, k: number, at:
 interface Step {
 	/** Its place from the foot of the hill, which is step 0. */
 	q: number;
-	jars: Jar[];
+	kept: Kept[];
 	/** Half its width, where its front and its back are, how much of it is seen, and how high it stands. */
 	half: number;
 	front: number;
@@ -197,12 +126,12 @@ interface Step {
 
 interface Hill {
 	steps: Step[];
-	/** How wide the largest jar is. */
+	/** What the hill's measure comes to: what a thing that covers `FRONT` is scaled by. */
 	scale: number;
 	rise: number;
 	/** Half the room the way up takes. */
 	stair: number;
-	/** How far to either side of the way up the jars of a step may stand. */
+	/** How much room a step has from side to side, without the way up. */
 	across: (step: number) => number;
 	outline: (step: Step, grow: number) => Pair[];
 }
@@ -211,38 +140,51 @@ interface Hill {
 const CORNERS = 34;
 /** The outline is a squared circle, which leaves more room along its front. */
 const SQUARED = 2.35;
+/** The ground a thing has to itself from side to side, against its width. */
+const APART = 1.05;
 
-/** The jars in lines, the biggest first, none wider than `wide`. */
-function linesOf(jars: readonly Jar[], scale: number, wide: number): Jar[][] {
-	const lines: Jar[][] = [];
+/** The most any of them needs of something. */
+const largestOf = (kept: readonly Kept[], what: 'wide' | 'deep'): number =>
+	kept.reduce((largest, one) => Math.max(largest, one[what]), 0);
+
+/** The things in lines, the biggest first, none wider than `wide`. */
+function linesOf(kept: readonly Kept[], scale: number, wide: number): Kept[][] {
+	const lines: Kept[][] = [];
 	let taken = Infinity;
-	for (const jar of jars) {
-		const room = jar.size * scale * 1.05;
+	for (const one of kept) {
+		const room = one.wide * scale * APART;
 		if (taken + room > wide) {
 			lines.push([]);
 			taken = 0;
 		}
-		lines.at(-1)?.push(jar);
+		lines.at(-1)?.push(one);
 		taken += room;
 	}
 	return lines;
 }
 
-/** As many lines, each as wide as the others, or the last would be a jar or two on its own. */
-function evenLines(jars: readonly Jar[], scale: number, wide: number): Jar[][] {
-	const lines = linesOf(jars, scale, wide);
+/** As many lines, each as wide as the others, or the last would be one or two on their own. */
+function evenLines(kept: readonly Kept[], scale: number, wide: number): Kept[][] {
+	const lines = linesOf(kept, scale, wide);
 	if (lines.length < 2) return lines;
 	let [low, high] = [wide * 0.3, wide];
 	for (let i = 0; i < 12; i++) {
 		const middle = (low + high) / 2;
-		if (linesOf(jars, scale, middle).length <= lines.length) high = middle;
+		if (linesOf(kept, scale, middle).length <= lines.length) high = middle;
 		else low = middle;
 	}
-	return linesOf(jars, scale, high);
+	return linesOf(kept, scale, high);
 }
 
-/** Plans the steps so that the largest jar is as wide as the hill allows. */
-function hillOf(s: Stuff, land: IsleModel, r: number, stretches: readonly Jar[][], few: boolean): Hill {
+/** Plans the steps so that the things stand as large as the hill allows, never larger than `largest`; `fair` is the size
+ * a second line is taken for. */
+function hillOf(
+	s: Stuff,
+	land: IsleModel,
+	r: number,
+	stretches: readonly Kept[][],
+	{ largest, fair }: { largest: number; fair: number }
+): Hill {
 	const die = s.dice('hill');
 	const [wave1, wave2] = [die() * TAU, die() * TAU];
 	const found = stretches.length;
@@ -257,30 +199,30 @@ function hillOf(s: Stuff, land: IsleModel, r: number, stretches: readonly Jar[][
 	const taper = count > 5 ? 0.074 : count > 4 ? 0.09 : 0.12;
 	const halfOf = (q: number): number => half * (1 - q * taper);
 
-	/** The most lines a step may have: one while that leaves the jars a fair size, more only for a crowd. */
+	/** The most lines a step may have: one while that leaves the things a fair size, more only for a crowd. */
 	let limit = 1;
 	const across = (q: number): number =>
 		2 * (halfOf(q) * 0.88 - (q < count - 1 ? stair * 1.12 : 0)) * (limit > 1 ? 0.92 : 0.99);
 
-	/** How deep each step must be for its jars when the largest is `scale` wide; null when the hill has no such room. */
+	/** How deep each step must be for its things at a scale; null when the hill has no such room. */
 	function depths(scale: number): number[] | null {
 		const deep: number[] = [];
 		for (let q = 0; q < count; q++) {
-			const jars = stretches[q] ?? [];
+			const kept = stretches[q] ?? [];
 			const wide = across(q);
-			const lines = linesOf(jars, scale, wide);
-			if (lines.length > limit || (jars[0]?.size ?? 0) * scale > wide / 2) return null;
-			const needs = lines.reduce((sum, [first]) => sum + (first?.size ?? 0) * scale * (lines.length > 1 ? 1 : 1.12), 0);
-			deep.push(Math.max(needs, (jars.length ? 0.15 : 0.1) * r));
+			const lines = linesOf(kept, scale, wide);
+			if (lines.length > limit || largestOf(kept, 'wide') * scale > wide / 2) return null;
+			const air = lines.length > 1 ? 1.06 : 1.16;
+			const needs = lines.reduce((sum, line) => sum + largestOf(line, 'deep') * scale * air, 0);
+			deep.push(Math.max(needs, (kept.length ? 0.15 : 0.1) * r));
 		}
 		return deep.reduce((sum, d) => sum + d, 0) <= room ? deep : null;
 	}
-	const least = 0.001 * r;
-	const largest = (): number => most(least, r * (few ? 0.44 : 0.4), (scale) => depths(scale) !== null);
-	let scale = largest();
+	const biggest = (): number => most(0.001 * r, largest * r, (scale) => depths(scale) !== null);
+	let scale = biggest();
 	let lines = 1;
-	for (limit = 2; scale < 0.145 * r && limit <= 6; limit++) {
-		const larger = largest();
+	for (limit = 2; scale < fair * r && limit <= 6; limit++) {
+		const larger = biggest();
 		if (larger > scale) [scale, lines] = [larger, limit];
 	}
 	limit = lines;
@@ -321,7 +263,7 @@ function hillOf(s: Stuff, land: IsleModel, r: number, stretches: readonly Jar[][
 		const deep = nth(plan, q) + spare;
 		const step: Step = {
 			q,
-			jars: stretches[q] ?? [],
+			kept: stretches[q] ?? [],
 			half: halfOf(q),
 			front: from,
 			back: back + q * 0.035 * r,
@@ -345,100 +287,164 @@ function deepAt(hill: Hill, step: Step, x: number): { front: number; deep: numbe
 	return { front, deep: front - back };
 }
 
-/** Stands the jars. In a line the biggest go beside the way up and the rest away from it, a line of small ones in front
+/** Where a thing stands, and what it takes there. */
+interface Foot {
+	x: number;
+	y: number;
+	z: number;
+	wide: number;
+	deep: number;
+	high: number;
+}
+interface Spot extends Foot {
+	one: Kept;
+}
+/** One way to stand the things of a line, and what it costs. */
+interface Way {
+	spots: Spot[];
+	cost: number;
+}
+const cheaper = (a: Way, b: Way): Way => (b.cost < a.cost - 1e-6 ? b : a);
+
+/** How far out, of the room they leave, the things left and right of the way up may stand: by it, half way, at the edge. */
+const OUTS: readonly Pair[] = [
+	[0, 0],
+	[0.5, 0],
+	[0, 0.5],
+	[0.5, 0.5],
+	[1, 0],
+	[0, 1],
+	[1, 0.5],
+	[0.5, 1],
+	[1, 1]
+];
+const HALVES = [0, 0.5, 1] as const;
+
+/** Stands the things. In a line the biggest go beside the way up and the rest away from it, a line of small ones in front
  * of a line of big ones; of a few ways to stand, the one that hides the least. */
-function standJars(hill: Hill, r: number): void {
+function standAll(hill: Hill, r: number, crowd: boolean): void {
 	const { steps, scale, stair } = hill;
-	const stood: { x: number; y: number; z: number; wide: number; high: number }[] = [];
-	interface Spot {
-		jar: Jar;
-		x: number;
-		z: number;
+	/* A step with one or two things keeps them by the way up, half way out or at its edge: whichever leaves the most in
+	   sight above it. */
+	const loose = crowd
+		? []
+		: steps.slice(0, -1).flatMap(({ q, kept }) => (kept.length === 1 || kept.length === 2 ? [q] : []));
+	let ways = [new Map<number, number>()];
+	for (const q of loose.slice(0, 3)) ways = HALVES.flatMap((out) => ways.map((way) => new Map(way).set(q, out)));
+	const best = ways.map(standing).reduce(cheaper);
+	for (const { one, x, y, z } of best.spots) {
+		one.at = [x, y + (y ? 0.003 * r : 0), z];
+		one.yaw = (x / r) * 0.35;
 	}
 
-	for (const step of steps) {
-		const lines = evenLines(step.jars, scale, hill.across(step.q));
-		const used = lines.reduce((sum, [first]) => sum + (first?.size ?? 0) * scale, 0);
-		const air = (step.deep - used) / (lines.length + 1);
-		let behind = step.deep - air;
-		lines.forEach((line, i) => {
-			const wide = nth(line, 0).size * scale;
-			const middle = behind - wide / 2;
-			behind -= wide + air;
-			const best = [false, true]
-				.flatMap((small) => [0, 1].map((tie) => arrange(step, line, { tie, small, middle, out: i % 2 === 1 })))
-				.reduce((a, b) => (b.cost < a.cost - 1e-6 ? b : a));
-			for (const { jar, x, z } of best.spots) {
-				jar.at = [x, step.y + (step.q ? 0.003 * r : 0), z];
-				jar.yaw = (x / r) * 0.35;
-				stood.push({ x, y: step.y, z, wide: jar.size * scale, high: jar.size * scale * 1.05 });
+	/** All of them, from the front of the hill up, with how far out some steps must keep theirs. */
+	function standing(outs: ReadonlyMap<number, number>): Way {
+		const all: Way = { spots: [], cost: 0 };
+		for (const step of steps) {
+			const lines = evenLines(step.kept, scale, hill.across(step.q));
+			const used = lines.reduce((sum, line) => sum + largestOf(line, 'deep') * scale, 0);
+			const air = (step.deep - used) / (lines.length + 1);
+			const out = outs.get(step.q);
+			let behind = step.deep - air;
+			for (const [i, line] of lines.entries()) {
+				const deep = largestOf(line, 'deep') * scale;
+				const middle = behind - deep / 2;
+				behind -= deep + air;
+				/* Few to a line: either side may also stand further out, clear of what stands before it. */
+				const sides = out === undefined ? OUTS.slice(0, line.length < 5 ? OUTS.length : 1) : [[out, out] as const];
+				const found = (line.length === 1 ? [false] : [false, true])
+					.flatMap((small) => [0, 1].map((tie) => ({ small, tie })))
+					.flatMap((way) =>
+						sides.map((far) => arrange(step, line, { ...way, far, middle, odd: i % 2 === 1 }, all.spots))
+					)
+					.reduce(cheaper);
+				all.spots.push(...found.spots);
+				all.cost += found.cost;
 			}
-		});
+		}
+		return all;
 	}
 
-	/** One way to stand a line, its middle `middle` behind the step's edge: its first jar left (0) or right (1) of the
-	 * way up, and from its smallest or from its biggest. */
+	/** One way to stand a line, its middle `middle` behind the step's edge: its first thing left (0) or right (1) of the
+	 * way up, from its smallest or from its biggest, and each side `far` out. */
 	function arrange(
 		step: Step,
-		line: readonly Jar[],
-		{ tie, small, middle, out }: { tie: number; small: boolean; middle: number; out: boolean }
-	) {
-		const far = step.half * 0.9;
+		line: readonly Kept[],
+		{ tie, small, far, middle, odd }: { tie: number; small: boolean; far: Pair; middle: number; odd: boolean },
+		before: readonly Spot[]
+	): Way {
+		const reach = step.half * 0.9;
 		const inner = step.q < steps.length - 1 ? stair * 1.12 : 0;
-		const left = { sign: -1, jars: [] as Jar[], taken: inner };
-		const right = { sign: 1, jars: [] as Jar[], taken: inner };
-		for (const jar of small ? line.toReversed() : line) {
+		const left = { sign: -1, kept: [] as Kept[], taken: inner, out: far[0] };
+		const right = { sign: 1, kept: [] as Kept[], taken: inner, out: far[1] };
+		for (const one of small ? line.toReversed() : line) {
 			const even = left.taken === right.taken;
 			const side = (even ? tie === 0 : left.taken < right.taken) ? left : right;
-			side.jars.push(jar);
-			side.taken += jar.size * scale * 1.05;
+			side.kept.push(one);
+			side.taken += one.wide * scale * APART;
 		}
 		let cost = small ? 0.02 * scale * scale : 0;
 		const spots: Spot[] = [];
-		for (const { sign, jars, taken } of [left, right]) {
-			const free = Math.max(0, far - taken);
-			const gap = Math.min(free / (jars.length || 1), scale * (step.jars.length < 4 ? 0.3 : 0.16));
-			let x = inner + (jars.length < 3 ? gap * 0.4 : 0);
+		for (const { sign, kept, taken, out } of [left, right]) {
+			const [first] = kept;
+			if (!first) continue;
+			const free = Math.max(0, reach - taken);
+			const gap = Math.min(free / kept.length, scale * (step.kept.length < 4 ? 0.3 : 0.16));
+			let x = inner + (kept.length < 3 ? gap * 0.4 : 0) + Math.max(0, free - gap * kept.length) * out * 0.9;
 			/* Every other line looks through the gaps of the one before. */
-			if (out) x += Math.min(free * 0.5, (jars[0]?.size ?? 0) * scale * 0.5);
-			for (const jar of jars) {
-				const room = jar.size * scale * 1.05 + gap;
+			if (odd) x += Math.min(free * 0.5, first.wide * scale * 0.5);
+			cost += out * 0.03 * scale * scale + Math.max(0, taken - reach) * 9;
+			for (const one of kept) {
+				const room = one.wide * scale * APART + gap;
 				x += room / 2;
 				const { front, deep } = deepAt(hill, step, sign * x);
-				spots.push({ jar, x: sign * x, z: front - (deep * middle) / step.deep });
+				spots.push({
+					one,
+					x: sign * x,
+					y: step.y,
+					z: front - (deep * middle) / step.deep,
+					wide: one.wide * scale,
+					deep: one.deep * scale,
+					high: one.high * scale
+				});
 				x += room / 2;
 			}
-			if (taken > far) cost += (taken - far) * 9;
 		}
-		for (const spot of spots) cost += hides(step.y, spot);
+		for (const spot of spots) cost += hides(spot, before) * (0.5 + spot.one.size);
 		return { spots, cost };
-	}
-
-	/** How much of a jar those already standing before it hide, seen from the usual height of the camera. */
-	function hides(y: number, { jar, x, z }: Spot): number {
-		const wide = jar.size * scale;
-		const foot = y * 0.94 - z * 0.35;
-		return stood.reduce((sum, front) => {
-			const hidden = (front.y + front.high) * 0.94 - front.z * 0.35 - foot;
-			const both = (front.wide + wide) / 2 - Math.abs(front.x - x);
-			return hidden > 0 && both > 0 && front.z > z ? sum + both * Math.min(hidden, wide) * (0.5 + jar.size) : sum;
-		}, 0);
 	}
 }
 
-/** How far apart the two closest jars of a step stand, against what they need; under 1 one is in the other. */
+/** How much of a thing those already standing before it hide, seen from the usual height of the camera. */
+function hides(thing: Foot, before: readonly Foot[]): number {
+	const foot = thing.y * 0.95 - thing.z * 0.32;
+	return before.reduce((sum, front) => {
+		const head = (front.y + front.high) * 0.95 - (front.z - front.deep / 2) * 0.32;
+		const both = (front.wide * 1.14 + thing.wide) / 2 - Math.abs(front.x * 1.06 - thing.x);
+		return head > foot && both > 0 && front.z > thing.z ? sum + both * Math.min(head - foot, thing.high) : sum;
+	}, 0);
+}
+
+/** How far apart the two closest things of a step stand, against what they need; under 1 one is in the other. */
 function crowding({ steps, scale }: Hill): number {
 	let least = Infinity;
-	for (const { jars } of steps) {
-		for (const [i, a] of jars.entries())
-			for (const b of jars.slice(0, i))
-				least = Math.min(least, Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) / (((a.size + b.size) / 2) * scale));
+	for (const { kept } of steps) {
+		for (const [i, a] of kept.entries())
+			for (const b of kept.slice(0, i))
+				least = Math.min(least, Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) / (((a.wide + b.wide) / 2) * scale));
 	}
 	return least;
 }
 
-/** The terraces, the way up, the pavilion, and what grows where no jar stands. */
-function terraces(s: Stuff, tone: IsleTone, land: IsleModel, r: number, hill: Hill, jars: readonly Jar[]): THREE.Group {
+/** The terraces, the way up, the pavilion, and what grows where nothing else stands. */
+function terraces(
+	s: Stuff,
+	tone: IsleTone,
+	land: IsleModel,
+	r: number,
+	hill: Hill,
+	kept: readonly Kept[]
+): THREE.Group {
 	const { T } = s;
 	const b = s.build();
 	const { steps, scale, rise, stair, outline } = hill;
@@ -450,10 +456,11 @@ function terraces(s: Stuff, tone: IsleTone, land: IsleModel, r: number, hill: Hi
 	const deep = s.paint(tone, 'deep');
 	const cream = s.paint('cream');
 	const gold = s.paint('gold');
-	const lighter = (much: number): THREE.Color => base.clone().lerp(white(s), much);
-	const crowded = jars.length > 80;
+	const white = new T.Color(1, 1, 1);
+	const lighter = (much: number): THREE.Color => base.clone().lerp(white, much);
+	const crowded = kept.length > 80;
 	const top = nth(steps, steps.length - 1);
-	const peak = top.jars.length ? top.back + 0.13 * r : (top.edge(0) + top.back) / 2 - 0.02 * r;
+	const peak = top.kept.length ? top.back + 0.13 * r : (top.edge(0) + top.back) / 2 - 0.02 * r;
 
 	for (const step of steps.slice(1)) terrace(step);
 	for (const step of steps.slice(0, -1)) flight(step, nth(steps, step.q + 1));
@@ -526,7 +533,7 @@ function terraces(s: Stuff, tone: IsleTone, land: IsleModel, r: number, hill: Hi
 
 	/** Six posts, a wide roof with a lifted edge, a lamp inside. */
 	function pavilion(): void {
-		const k = r * (top.jars.length ? 0.105 : 0.13);
+		const k = r * (top.kept.length ? 0.105 : 0.13);
 		const deck = 0.02 * r;
 		const at = (y: number): Vec3 => [0, top.y + y, peak];
 		const facing: Vec3 = [0, PI / 6, 0];
@@ -550,8 +557,8 @@ function terraces(s: Stuff, tone: IsleTone, land: IsleModel, r: number, hill: Hi
 	}
 
 	function clear(x: number, z: number, gap: number): boolean {
-		return jars.every(({ at, size }) => {
-			const room = (size * scale) / 2 + gap;
+		return kept.every(({ at, wide }) => {
+			const room = (wide * scale) / 2 + gap;
 			return Math.abs(at[0] - x) > room || Math.abs(at[2] - z) > room;
 		});
 	}
@@ -612,66 +619,46 @@ function terraces(s: Stuff, tone: IsleTone, land: IsleModel, r: number, hill: Hi
 	}
 }
 
-/** Past this the hill is a crowd. */
-const MANY = 32;
-/** How many jars of a crowd are their own; the rest are poured into one bed. */
-const ownOf = (count: number): number => (count > 120 ? 11 : count > 80 ? 20 : count > MANY ? 26 : count);
-
-/** A `KindMaker` that also takes the day the document is of, `now`; today when left out. It decides which step a jar
- * stands on and which jars fly a flag. */
-export const deposits = (
-	s: Stuff,
-	o: { things: WorldThing[]; r: number; tone: IsleTone; seed?: string; now?: string }
-): KindModel => {
-	const { things: records, r, tone, seed = 'terrace0' } = o;
-	const today = (o.now ?? new Date().toISOString()).slice(0, 10);
+/** The document's day decides which step a thing stands on and which fly a flag. */
+export const deposits: KindMaker = (s, o) => {
+	const { things: given, r, tone, seed = 'terrace0', hidden = false } = o;
+	const today = o.now?.slice(0, 10) ?? londonDay();
 	const node = new s.T.Group();
 	node.name = 'deposits';
 	const land = makeIsle(s, { tone, r, seed });
 	node.add(land.node);
 
-	const count = records.length;
-	/* Of the small ones, a few that pay within the month keep a jar of their own, so that their flag has a jar to fly
-	 * from. */
-	let flagged = 0;
-	const jars = records.map((record, i): Jar => {
-		const flag = soon(record.pays, today);
-		const low = i >= ownOf(count) && !(flag && flagged++ < 4);
-		return {
-			record,
-			size: Math.max(0.055, lengthOf(record)),
-			flag,
-			low,
-			many: count > MANY,
-			few: count > 80 ? 4 : 5,
-			at: [0, 0, 0],
-			yaw: 0
-		};
+	/* With amounts hidden every part is the same, and nothing in the order may tell them: it is the days'. */
+	const same = hidden || given.every(({ part }) => part === given[0]?.part);
+	const count = given.length;
+	const kept = keptOf(s, same ? given.toSorted(byDay) : given, hidden, today);
+	const hill = hillOf(s, land, r, stretchesOf(kept, today), {
+		largest: count < 3 ? 0.44 : count < 6 ? 0.4 : 0.34,
+		fair: same ? 0.1 : 0.145
 	});
-	const hill = hillOf(s, land, r, stretchesOf(jars, today), count < 3);
-	standJars(hill, r);
-	/* Where a step narrows at its sides its lines draw together: all shrink, on one scale, until no jar is in another. */
+	const crowd = count > MANY;
+	standAll(hill, r, crowd);
+	/* Where a step narrows at its sides its lines draw together: all shrink, on one scale, until none is in another. */
 	for (let tries = 0; tries < 12 && crowding(hill) < 1; tries++) {
 		hill.scale *= 0.96;
-		standJars(hill, r);
+		standAll(hill, r, crowd);
 	}
-	node.add(terraces(s, tone, land, r, hill, jars));
+	node.add(terraces(s, tone, land, r, hill, kept));
 
 	const things: Record<string, ThingModel> = {};
-	const bed = s.build();
-	for (const jar of jars) {
-		const { record, size, low, at } = jar;
-		const k = hill.scale * size;
-		const own = low ? bed : s.build();
-		const h = throwJar(s, own, tone, jar, k, low ? at : [0, 0, 0], r);
+	const bed = heapsOf(s);
+	for (const { record, what, look, wide, k, bed: shared, at, yaw } of kept) {
+		const scale = hill.scale * k;
+		const own = shared ? bed : heapsOf(s);
+		const { h } = pour(s, own, what, look, { at: shared ? at : [0, 0, 0], turn: yaw, scale });
 		let one: THREE.Group | null = null;
-		if (!low) {
-			one = own.done(record.id);
+		if (!shared) {
+			one = pouredOut(s, own, record.id);
 			one.position.set(...at);
 			node.add(one);
 		}
-		things[record.id] = { at, h, r: k / 2, node: one };
+		things[record.id] = { at, h: h + (look.soon ? FLAG * scale : 0), r: (wide * hill.scale) / 2, node: one };
 	}
-	if (jars.some(({ low }) => low)) node.add(bed.done('bed'));
+	if (crowd) node.add(pouredOut(s, bed, 'bed'));
 	return { node, hooks: land.hooks, things };
 };

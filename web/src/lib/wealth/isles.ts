@@ -7,6 +7,7 @@ import type { Change } from './change.ts';
 import type { Fig } from './overview.ts';
 import type { KindId } from './records.ts';
 import type { LiquidityId, Tags } from './tags.ts';
+import type { AssetWhat, WhatForm } from './what.ts';
 
 export interface IsleThing {
 	/** The record's id; its row in Assets' `groups` has the same. */
@@ -26,6 +27,8 @@ export interface IsleThing {
 	down?: number;
 	/** False for a home still being built. */
 	built?: boolean;
+	/** For a home being built alone: how much of its loan is drawn, 0 to 1. A viewer is not sent it. */
+	drawn?: number;
 	pays?: string;
 	/** How far through its term it is: time, so it stays with amounts hidden. */
 	gone?: number;
@@ -35,6 +38,20 @@ export interface IsleThing {
 	/** The members and the country it counts for: "akash", "GB". */
 	who: string[];
 	where: string;
+	/** MA-503: what it is, which its picture shows, and a variation of the picture. */
+	what?: AssetWhat;
+	form?: WhatForm;
+	/** MA-502: the bank, provider or broker it is with. */
+	held?: string;
+	/** MA-502: when a home being built is handed over, "2028" or "2028-03". */
+	handover?: string;
+}
+
+/** MA-502: one finer type on an island, as the search offers it: how many there are and what they come to. */
+export interface IsleType {
+	what: AssetWhat;
+	count: number;
+	fig: Fig;
 }
 
 /** A part of one island: a member's, a country's, or what is as soon to be money. */
@@ -70,6 +87,8 @@ export interface Isle {
 	href: string;
 	/** Largest first, every record. */
 	things: IsleThing[];
+	/** MA-502: its finer types, largest first; in a viewer's copy, in the order of the words. */
+	types?: IsleType[];
 }
 
 export interface IsleStone {
@@ -105,6 +124,8 @@ export interface IslesOf {
 export interface Isles {
 	/** Amounts are hidden from this reader: every island, thing and stone is drawn the same size. */
 	even?: true;
+	/** MA-502: the household's day, "2026-12-02", which "this year" goes by and not this device's. */
+	today?: string;
 	/** In ring order; a kind with nothing is left out. */
 	kinds: Isle[];
 	/** Largest first. Assets leaves them out. */

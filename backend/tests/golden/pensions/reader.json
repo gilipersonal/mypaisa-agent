@@ -5845,7 +5845,10 @@
 						0.378,
 						0.378,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.3855
+					}
 				},
 				{
 					"say": {
@@ -5874,7 +5877,10 @@
 						0.378,
 						0.3973,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4053
+					}
 				},
 				{
 					"say": {
@@ -5903,7 +5909,10 @@
 						0.378,
 						0.4175,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4259
+					}
 				},
 				{
 					"say": {
@@ -5932,7 +5941,10 @@
 						0.378,
 						0.4387,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4474
+					}
 				},
 				{
 					"say": {
@@ -5961,7 +5973,10 @@
 						0.378,
 						0.4608,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.47
+					}
 				},
 				{
 					"say": {
@@ -5990,7 +6005,10 @@
 						0.378,
 						0.4838,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4935
+					}
 				},
 				{
 					"say": {
@@ -6019,7 +6037,10 @@
 						0.378,
 						0.508,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5181
+					}
 				},
 				{
 					"say": {
@@ -6048,7 +6069,10 @@
 						0.378,
 						0.5332,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5439
+					}
 				},
 				{
 					"say": {
@@ -6077,7 +6101,10 @@
 						0.378,
 						0.5595,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5707
+					}
 				},
 				{
 					"say": {
@@ -6106,7 +6133,10 @@
 						0.378,
 						0.587,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5987
+					}
 				},
 				{
 					"say": {
@@ -6135,7 +6165,10 @@
 						0.378,
 						0.6157,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.628
+					}
 				},
 				{
 					"say": {
@@ -6164,7 +6197,10 @@
 						0.378,
 						0.6457,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.6586
+					}
 				},
 				{
 					"say": {
@@ -6193,7 +6229,10 @@
 						0.378,
 						0.6769,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.6904
+					}
 				},
 				{
 					"say": {
@@ -6222,7 +6261,10 @@
 						0.378,
 						0.7095,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.7237
+					}
 				},
 				{
 					"say": {
@@ -6251,7 +6293,10 @@
 						0.378,
 						0.7435,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.7584
+					}
 				},
 				{
 					"say": {
@@ -6280,7 +6325,10 @@
 						0.378,
 						0.779,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.7946
+					}
 				},
 				{
 					"say": {
@@ -6309,7 +6357,10 @@
 						0.378,
 						0.816,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.8324
+					}
 				},
 				{
 					"say": {
@@ -6338,7 +6389,10 @@
 						0.378,
 						0.8546,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.8717
+					}
 				},
 				{
 					"say": {
@@ -6367,7 +6421,10 @@
 						0.378,
 						0.8948,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.9127
+					}
 				},
 				{
 					"say": {
@@ -6396,7 +6453,10 @@
 						0.378,
 						0.9367,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.9555
+					}
 				},
 				{
 					"say": {
@@ -6425,7 +6485,10 @@
 						0.378,
 						0.9804,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 1.0
+					}
 				}
 			]
 		}
@@ -13767,6 +13830,4446 @@
 					"y": 0.3119
 				}
 			]
+		},
+		"time": {
+			"shows": "gain",
+			"here": 60,
+			"today": 0.9,
+			"stops": [
+				{
+					"id": "value:0",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Dec 2021",
+					"short": "Dec 2021",
+					"day": "2021-12-23",
+					"done": true,
+					"fig": {
+						"amount": "3240",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". Its growth is counted from here."
+						}
+					],
+					"at": 0.0,
+					"size": 0.0593,
+					"line": 1.0,
+					"lights": [
+						"at:2021-12-23"
+					]
+				},
+				{
+					"id": "value:1",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Jan 2022",
+					"short": "Jan 2022",
+					"day": "2022-01-23",
+					"done": true,
+					"fig": {
+						"amount": "3448",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "3448",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "3",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "211",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "3",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0153,
+					"size": 0.0631,
+					"line": 1.0,
+					"lights": [
+						"at:2022-01-23"
+					]
+				},
+				{
+					"id": "value:2",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Feb 2022",
+					"short": "Feb 2022",
+					"day": "2022-02-23",
+					"done": true,
+					"fig": {
+						"amount": "3650",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "3650",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "13",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "423",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "13",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0306,
+					"size": 0.0668,
+					"line": 1.0,
+					"lights": [
+						"at:2022-02-23"
+					]
+				},
+				{
+					"id": "value:3",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Mar 2022",
+					"short": "Mar 2022",
+					"day": "2022-03-23",
+					"done": true,
+					"fig": {
+						"amount": "3874",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "3874",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "20",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "614",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "20",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0444,
+					"size": 0.0709,
+					"line": 0.9948,
+					"lights": [
+						"at:2022-03-23"
+					]
+				},
+				{
+					"id": "value:4",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Apr 2022",
+					"short": "Apr 2022",
+					"day": "2022-04-23",
+					"done": true,
+					"fig": {
+						"amount": "3966",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "3966",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "99",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "825",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "99",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0596,
+					"size": 0.0726,
+					"line": 1.0,
+					"lights": [
+						"at:2022-04-23"
+					]
+				},
+				{
+					"id": "value:5",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 May 2022",
+					"short": "May 2022",
+					"day": "2022-05-23",
+					"done": true,
+					"fig": {
+						"amount": "4078",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4078",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "192",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "1030",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "192",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0744,
+					"size": 0.0747,
+					"line": 1.0,
+					"lights": [
+						"at:2022-05-23"
+					]
+				},
+				{
+					"id": "value:6",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Jun 2022",
+					"short": "Jun 2022",
+					"day": "2022-06-23",
+					"done": true,
+					"fig": {
+						"amount": "4179",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4179",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "303",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "1242",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "303",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0897,
+					"size": 0.0765,
+					"line": 1.0,
+					"lights": [
+						"at:2022-06-23"
+					]
+				},
+				{
+					"id": "value:7",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Jul 2022",
+					"short": "Jul 2022",
+					"day": "2022-07-23",
+					"done": true,
+					"fig": {
+						"amount": "4253",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4253",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "433",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "1446",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "433",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1045,
+					"size": 0.0779,
+					"line": 1.0,
+					"lights": [
+						"at:2022-07-23"
+					]
+				},
+				{
+					"id": "value:8",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Aug 2022",
+					"short": "Aug 2022",
+					"day": "2022-08-23",
+					"done": true,
+					"fig": {
+						"amount": "4349",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4349",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "549",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "1658",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "549",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1198,
+					"size": 0.0796,
+					"line": 1.0,
+					"lights": [
+						"at:2022-08-23"
+					]
+				},
+				{
+					"id": "value:9",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Sep 2022",
+					"short": "Sep 2022",
+					"day": "2022-09-23",
+					"done": true,
+					"fig": {
+						"amount": "4418",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4418",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "691",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "1869",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "691",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.135,
+					"size": 0.0809,
+					"line": 1.0,
+					"lights": [
+						"at:2022-09-23"
+					]
+				},
+				{
+					"id": "value:10",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Oct 2022",
+					"short": "Oct 2022",
+					"day": "2022-10-23",
+					"done": true,
+					"fig": {
+						"amount": "4582",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4582",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "732",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "2074",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "732",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1498,
+					"size": 0.0839,
+					"line": 1.0,
+					"lights": [
+						"at:2022-10-23"
+					]
+				},
+				{
+					"id": "value:11",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Nov 2022",
+					"short": "Nov 2022",
+					"day": "2022-11-23",
+					"done": true,
+					"fig": {
+						"amount": "4724",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4724",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "801",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "2285",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "801",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1651,
+					"size": 0.0865,
+					"line": 1.0,
+					"lights": [
+						"at:2022-11-23"
+					]
+				},
+				{
+					"id": "value:12",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Dec 2022",
+					"short": "Dec 2022",
+					"day": "2022-12-23",
+					"done": true,
+					"fig": {
+						"amount": "4866",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "4866",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "864",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "2490",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "864",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1799,
+					"size": 0.0891,
+					"line": 1.0,
+					"lights": [
+						"at:2022-12-23"
+					]
+				},
+				{
+					"id": "value:13",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Jan 2023",
+					"short": "Jan 2023",
+					"day": "2023-01-23",
+					"done": true,
+					"fig": {
+						"amount": "5132",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "5132",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "809",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "2701",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "809",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1952,
+					"size": 0.094,
+					"line": 1.0,
+					"lights": [
+						"at:2023-01-23"
+					]
+				},
+				{
+					"id": "value:14",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Feb 2023",
+					"short": "Feb 2023",
+					"day": "2023-02-23",
+					"done": true,
+					"fig": {
+						"amount": "5426",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "5426",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "727",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "2913",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "727",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2105,
+					"size": 0.0994,
+					"line": 1.0,
+					"lights": [
+						"at:2023-02-23"
+					]
+				},
+				{
+					"id": "value:15",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Mar 2023",
+					"short": "Mar 2023",
+					"day": "2023-03-23",
+					"done": true,
+					"fig": {
+						"amount": "5678",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "5678",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "666",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "3104",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "666",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2243,
+					"size": 0.104,
+					"line": 1.0,
+					"lights": [
+						"at:2023-03-23"
+					]
+				},
+				{
+					"id": "value:16",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Apr 2023",
+					"short": "Apr 2023",
+					"day": "2023-04-23",
+					"done": true,
+					"fig": {
+						"amount": "5923",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "5923",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "632",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "3315",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "632",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2395,
+					"size": 0.1085,
+					"line": 1.0,
+					"lights": [
+						"at:2023-04-23"
+					]
+				},
+				{
+					"id": "value:17",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 May 2023",
+					"short": "May 2023",
+					"day": "2023-05-23",
+					"done": true,
+					"fig": {
+						"amount": "6198",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "6198",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "562",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "3520",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "562",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2543,
+					"size": 0.1135,
+					"line": 1.0,
+					"lights": [
+						"at:2023-05-23"
+					]
+				},
+				{
+					"id": "value:18",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Jun 2023",
+					"short": "Jun 2023",
+					"day": "2023-06-23",
+					"done": true,
+					"fig": {
+						"amount": "6500",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "6500",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "472",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "3732",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "472",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2696,
+					"size": 0.119,
+					"line": 1.0,
+					"lights": [
+						"at:2023-06-23"
+					]
+				},
+				{
+					"id": "value:19",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Jul 2023",
+					"short": "Jul 2023",
+					"day": "2023-07-23",
+					"done": true,
+					"fig": {
+						"amount": "6762",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "6762",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "414",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "3936",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "414",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2844,
+					"size": 0.1238,
+					"line": 1.0,
+					"lights": [
+						"at:2023-07-23"
+					]
+				},
+				{
+					"id": "value:20",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Aug 2023",
+					"short": "Aug 2023",
+					"day": "2023-08-23",
+					"done": true,
+					"fig": {
+						"amount": "7012",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "7012",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "376",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "4148",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "376",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2997,
+					"size": 0.1284,
+					"line": 1.0,
+					"lights": [
+						"at:2023-08-23"
+					]
+				},
+				{
+					"id": "value:21",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Sep 2023",
+					"short": "Sep 2023",
+					"day": "2023-09-23",
+					"done": true,
+					"fig": {
+						"amount": "7311",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "7311",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "288",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "4359",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "288",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.315,
+					"size": 0.1339,
+					"line": 1.0,
+					"lights": [
+						"at:2023-09-23"
+					]
+				},
+				{
+					"id": "value:22",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Oct 2023",
+					"short": "Oct 2023",
+					"day": "2023-10-23",
+					"done": true,
+					"fig": {
+						"amount": "7467",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "7467",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "337",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "4564",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "337",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.3297,
+					"size": 0.1367,
+					"line": 1.0,
+					"lights": [
+						"at:2023-10-23"
+					]
+				},
+				{
+					"id": "value:23",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Nov 2023",
+					"short": "Nov 2023",
+					"day": "2023-11-23",
+					"done": true,
+					"fig": {
+						"amount": "7694",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "7694",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "321",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "4775",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "321",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.345,
+					"size": 0.1409,
+					"line": 1.0,
+					"lights": [
+						"at:2023-11-23"
+					]
+				},
+				{
+					"id": "value:24",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Dec 2023",
+					"short": "Dec 2023",
+					"day": "2023-12-23",
+					"done": true,
+					"fig": {
+						"amount": "7869",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "351",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "4980",
+								"currency": "GBP"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "351",
+								"currency": "GBP"
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.3598,
+					"size": 0.1441,
+					"line": 1.0,
+					"lights": [
+						"at:2023-12-23"
+					]
+				},
+				{
+					"id": "value:25",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Jan 2024",
+					"short": "Jan 2024",
+					"day": "2024-01-23",
+					"done": true,
+					"fig": {
+						"amount": "8226",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "8226",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "236",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "5222",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "236",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.3751,
+					"size": 0.1506,
+					"line": 1.0,
+					"lights": [
+						"at:2024-01-23"
+					]
+				},
+				{
+					"id": "value:26",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Feb 2024",
+					"short": "Feb 2024",
+					"day": "2024-02-23",
+					"done": true,
+					"fig": {
+						"amount": "8585",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "8585",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "118",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "5463",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "118",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.3904,
+					"size": 0.1572,
+					"line": 1.0,
+					"lights": [
+						"at:2024-02-23"
+					]
+				},
+				{
+					"id": "value:27",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Mar 2024",
+					"short": "Mar 2024",
+					"day": "2024-03-23",
+					"done": true,
+					"fig": {
+						"amount": "8970",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "8970",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "40",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "5690",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "40",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4047,
+					"size": 0.1642,
+					"line": 0.9955,
+					"lights": [
+						"at:2024-03-23"
+					]
+				},
+				{
+					"id": "value:28",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Apr 2024",
+					"short": "Apr 2024",
+					"day": "2024-04-23",
+					"done": true,
+					"fig": {
+						"amount": "9366",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "9366",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "195",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "5931",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "195",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4199,
+					"size": 0.1715,
+					"line": 0.9792,
+					"lights": [
+						"at:2024-04-23"
+					]
+				},
+				{
+					"id": "value:29",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 May 2024",
+					"short": "May 2024",
+					"day": "2024-05-23",
+					"done": true,
+					"fig": {
+						"amount": "9697",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "9697",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "292",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "6165",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "292",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4347,
+					"size": 0.1776,
+					"line": 0.9699,
+					"lights": [
+						"at:2024-05-23"
+					]
+				},
+				{
+					"id": "value:30",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Jun 2024",
+					"short": "Jun 2024",
+					"day": "2024-06-23",
+					"done": true,
+					"fig": {
+						"amount": "10079",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "10079",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "432",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "6407",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "432",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.45,
+					"size": 0.1845,
+					"line": 0.9571,
+					"lights": [
+						"at:2024-06-23"
+					]
+				},
+				{
+					"id": "value:31",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Jul 2024",
+					"short": "Jul 2024",
+					"day": "2024-07-23",
+					"done": true,
+					"fig": {
+						"amount": "10380",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "10380",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "499",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "6641",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "499",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4648,
+					"size": 0.1901,
+					"line": 0.9519,
+					"lights": [
+						"at:2024-07-23"
+					]
+				},
+				{
+					"id": "value:32",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Aug 2024",
+					"short": "Aug 2024",
+					"day": "2024-08-23",
+					"done": true,
+					"fig": {
+						"amount": "10649",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "10649",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "526",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "6883",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "526",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4801,
+					"size": 0.195,
+					"line": 0.9506,
+					"lights": [
+						"at:2024-08-23"
+					]
+				},
+				{
+					"id": "value:33",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Sep 2024",
+					"short": "Sep 2024",
+					"day": "2024-09-23",
+					"done": true,
+					"fig": {
+						"amount": "10942",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "10942",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "578",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "7124",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "578",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4953,
+					"size": 0.2004,
+					"line": 0.9472,
+					"lights": [
+						"at:2024-09-23"
+					]
+				},
+				{
+					"id": "value:34",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Oct 2024",
+					"short": "Oct 2024",
+					"day": "2024-10-23",
+					"done": true,
+					"fig": {
+						"amount": "11220",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "11220",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "622",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "7358",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "622",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5101,
+					"size": 0.2054,
+					"line": 0.9446,
+					"lights": [
+						"at:2024-10-23"
+					]
+				},
+				{
+					"id": "value:35",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Nov 2024",
+					"short": "Nov 2024",
+					"day": "2024-11-23",
+					"done": true,
+					"fig": {
+						"amount": "11499",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "11499",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "659",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "7600",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "659",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5254,
+					"size": 0.2106,
+					"line": 0.9427,
+					"lights": [
+						"at:2024-11-23"
+					]
+				},
+				{
+					"id": "value:36",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Dec 2024",
+					"short": "Dec 2024",
+					"day": "2024-12-23",
+					"done": true,
+					"fig": {
+						"amount": "11800",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "11800",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "726",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "7834",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "726",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5402,
+					"size": 0.2161,
+					"line": 0.9385,
+					"lights": [
+						"at:2024-12-23"
+					]
+				},
+				{
+					"id": "value:37",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Jan 2025",
+					"short": "Jan 2025",
+					"day": "2025-01-23",
+					"done": true,
+					"fig": {
+						"amount": "12212",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12212",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "896",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "8076",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "896",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5555,
+					"size": 0.2236,
+					"line": 0.9266,
+					"lights": [
+						"at:2025-01-23"
+					]
+				},
+				{
+					"id": "value:38",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Feb 2025",
+					"short": "Feb 2025",
+					"day": "2025-02-23",
+					"done": true,
+					"fig": {
+						"amount": "12593",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12593",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "1036",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "8317",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "1036",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5708,
+					"size": 0.2306,
+					"line": 0.9177,
+					"lights": [
+						"at:2025-02-23"
+					]
+				},
+				{
+					"id": "value:39",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Mar 2025",
+					"short": "Mar 2025",
+					"day": "2025-03-23",
+					"done": true,
+					"fig": {
+						"amount": "12961",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12961",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "1185",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "8536",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "1185",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5846,
+					"size": 0.2373,
+					"line": 0.9086,
+					"lights": [
+						"at:2025-03-23"
+					]
+				},
+				{
+					"id": "value:40",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Apr 2025",
+					"short": "Apr 2025",
+					"day": "2025-04-23",
+					"done": true,
+					"fig": {
+						"amount": "12921",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12921",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "904",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "8777",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "904",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5998,
+					"size": 0.2366,
+					"line": 0.93,
+					"lights": [
+						"at:2025-04-23"
+					]
+				},
+				{
+					"id": "value:41",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 May 2025",
+					"short": "May 2025",
+					"day": "2025-05-23",
+					"done": true,
+					"fig": {
+						"amount": "12862",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12862",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "611",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "9011",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "611",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6146,
+					"size": 0.2355,
+					"line": 0.9525,
+					"lights": [
+						"at:2025-05-23"
+					]
+				},
+				{
+					"id": "value:42",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Jun 2025",
+					"short": "Jun 2025",
+					"day": "2025-06-23",
+					"done": true,
+					"fig": {
+						"amount": "12780",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12780",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "287",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "9253",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "287",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6299,
+					"size": 0.234,
+					"line": 0.9775,
+					"lights": [
+						"at:2025-06-23"
+					]
+				},
+				{
+					"id": "value:43",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Jul 2025",
+					"short": "Jul 2025",
+					"day": "2025-07-23",
+					"done": true,
+					"fig": {
+						"amount": "13292",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "13292",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "565",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "9487",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "565",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6447,
+					"size": 0.2434,
+					"line": 0.9575,
+					"lights": [
+						"at:2025-07-23"
+					]
+				},
+				{
+					"id": "value:44",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Aug 2025",
+					"short": "Aug 2025",
+					"day": "2025-08-23",
+					"done": true,
+					"fig": {
+						"amount": "13799",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "13799",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "830",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "9729",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "830",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.66,
+					"size": 0.2527,
+					"line": 0.9399,
+					"lights": [
+						"at:2025-08-23"
+					]
+				},
+				{
+					"id": "value:45",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Sep 2025",
+					"short": "Sep 2025",
+					"day": "2025-09-23",
+					"done": true,
+					"fig": {
+						"amount": "14241",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "14241",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "1031",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "9970",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "1031",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6752,
+					"size": 0.2608,
+					"line": 0.9276,
+					"lights": [
+						"at:2025-09-23"
+					]
+				},
+				{
+					"id": "value:46",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Oct 2025",
+					"short": "Oct 2025",
+					"day": "2025-10-23",
+					"done": true,
+					"fig": {
+						"amount": "14750",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "14750",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "1306",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "10204",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "1306",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.69,
+					"size": 0.2701,
+					"line": 0.9115,
+					"lights": [
+						"at:2025-10-23"
+					]
+				},
+				{
+					"id": "value:47",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Nov 2025",
+					"short": "Nov 2025",
+					"day": "2025-11-23",
+					"done": true,
+					"fig": {
+						"amount": "15260",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "15260",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "1574",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "10446",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "1574",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7053,
+					"size": 0.2794,
+					"line": 0.8969,
+					"lights": [
+						"at:2025-11-23"
+					]
+				},
+				{
+					"id": "value:48",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Dec 2025",
+					"short": "Dec 2025",
+					"day": "2025-12-23",
+					"done": true,
+					"fig": {
+						"amount": "15843",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "1923",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "10680",
+								"currency": "GBP"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "1923",
+								"currency": "GBP"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7201,
+					"size": 0.2901,
+					"line": 0.8786,
+					"lights": [
+						"at:2025-12-23"
+					]
+				},
+				{
+					"id": "value:49",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Jan 2026",
+					"short": "Jan 2026",
+					"day": "2026-01-23",
+					"done": true,
+					"fig": {
+						"amount": "16348",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "16348",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "2163",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "10945",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "2163",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7354,
+					"size": 0.2993,
+					"line": 0.8677,
+					"lights": [
+						"at:2026-01-23"
+					]
+				},
+				{
+					"id": "value:50",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Feb 2026",
+					"short": "Feb 2026",
+					"day": "2026-02-23",
+					"done": true,
+					"fig": {
+						"amount": "16773",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "16773",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "2324",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "11209",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "2324",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7507,
+					"size": 0.3071,
+					"line": 0.8614,
+					"lights": [
+						"at:2026-02-23"
+					]
+				},
+				{
+					"id": "value:51",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Mar 2026",
+					"short": "Mar 2026",
+					"day": "2026-03-23",
+					"done": true,
+					"fig": {
+						"amount": "17342",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "17342",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "2653",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "11449",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "2653",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7645,
+					"size": 0.3175,
+					"line": 0.847,
+					"lights": [
+						"at:2026-03-23"
+					]
+				},
+				{
+					"id": "value:52",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Apr 2026",
+					"short": "Apr 2026",
+					"day": "2026-04-23",
+					"done": true,
+					"fig": {
+						"amount": "17650",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "17650",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "2697",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "11713",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "2697",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7797,
+					"size": 0.3232,
+					"line": 0.8472,
+					"lights": [
+						"at:2026-04-23"
+					]
+				},
+				{
+					"id": "value:53",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 May 2026",
+					"short": "May 2026",
+					"day": "2026-05-23",
+					"done": true,
+					"fig": {
+						"amount": "18022",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "18022",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "2812",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "11970",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "2812",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7945,
+					"size": 0.33,
+					"line": 0.844,
+					"lights": [
+						"at:2026-05-23"
+					]
+				},
+				{
+					"id": "value:54",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Jun 2026",
+					"short": "Jun 2026",
+					"day": "2026-06-23",
+					"done": true,
+					"fig": {
+						"amount": "18470",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "18470",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "2996",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "12234",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "2996",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8098,
+					"size": 0.3382,
+					"line": 0.8378,
+					"lights": [
+						"at:2026-06-23"
+					]
+				},
+				{
+					"id": "value:55",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Jul 2026",
+					"short": "Jul 2026",
+					"day": "2026-07-23",
+					"done": true,
+					"fig": {
+						"amount": "18967",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "18967",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "3236",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "12491",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "3236",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8246,
+					"size": 0.3473,
+					"line": 0.8294,
+					"lights": [
+						"at:2026-07-23"
+					]
+				},
+				{
+					"id": "value:56",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Aug 2026",
+					"short": "Aug 2026",
+					"day": "2026-08-23",
+					"done": true,
+					"fig": {
+						"amount": "19547",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "19547",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "3552",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "12755",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "3552",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8399,
+					"size": 0.3579,
+					"line": 0.8183,
+					"lights": [
+						"at:2026-08-23"
+					]
+				},
+				{
+					"id": "value:57",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Sep 2026",
+					"short": "Sep 2026",
+					"day": "2026-09-23",
+					"done": true,
+					"fig": {
+						"amount": "20031",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "3771",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "13020",
+								"currency": "GBP"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "3771",
+								"currency": "GBP"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8551,
+					"size": 0.3668,
+					"line": 0.8117,
+					"lights": [
+						"at:2026-09-23"
+					]
+				},
+				{
+					"id": "value:58",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Oct 2026",
+					"short": "Oct 2026",
+					"day": "2026-10-23",
+					"done": true,
+					"fig": {
+						"amount": "20371",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "3854",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "13277",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "3854",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8699,
+					"size": 0.373,
+					"line": 0.8108,
+					"lights": [
+						"at:2026-10-23"
+					]
+				},
+				{
+					"id": "value:59",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Nov 2026",
+					"short": "Nov 2026",
+					"day": "2026-11-23",
+					"done": true,
+					"fig": {
+						"amount": "20737",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "3954",
+								"currency": "GBP",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "13543",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "3954",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8852,
+					"size": 0.3797,
+					"line": 0.8093,
+					"lights": [
+						"at:2026-11-23"
+					]
+				},
+				{
+					"id": "value:60",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-23",
+					"done": true,
+					"fig": {
+						"amount": "21056",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "4016",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "13800",
+								"currency": "GBP"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "4016",
+								"currency": "GBP"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.9,
+					"size": 0.3855,
+					"line": 0.8093,
+					"lights": [
+						"at:2026-12-23",
+						"now",
+						"gain",
+						"in"
+					]
+				},
+				{
+					"id": "unlock",
+					"mark": "unlock",
+					"name": "It opens",
+					"label": "At 57",
+					"short": "At 57",
+					"text": [
+						{
+							"text": "Nothing can be taken before then. What it will be worth then is not known."
+						}
+					],
+					"pairs": [
+						{
+							"key": "later",
+							"label": "May pay later",
+							"fig": {
+								"amount": "5200",
+								"currency": "GBP",
+								"post": " a year"
+							}
+						}
+					],
+					"at": 1.0,
+					"lights": [
+						"later"
+					]
+				}
+			]
 		}
-	}
+	},
+	"what": "workplace_pension",
+	"where": "GB"
 }

@@ -344,7 +344,7 @@
 							"text": "Drag along the graph to read each value on record."
 						},
 						{
-							"text": " What was paid in is on record only as a total over 5 years, so the graph does not show when."
+							"text": " What was paid in is on record only as a total over 5 years, so the day of each is not known."
 						}
 					],
 					"points": [
@@ -645,7 +645,10 @@
 						0.378,
 						0.378,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.3855
+					}
 				},
 				{
 					"say": {
@@ -674,7 +677,10 @@
 						0.378,
 						0.3973,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4053
+					}
 				},
 				{
 					"say": {
@@ -703,7 +709,10 @@
 						0.378,
 						0.4175,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4259
+					}
 				},
 				{
 					"say": {
@@ -732,7 +741,10 @@
 						0.378,
 						0.4387,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4474
+					}
 				},
 				{
 					"say": {
@@ -761,7 +773,10 @@
 						0.378,
 						0.4608,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.47
+					}
 				},
 				{
 					"say": {
@@ -790,7 +805,10 @@
 						0.378,
 						0.4838,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.4935
+					}
 				},
 				{
 					"say": {
@@ -819,7 +837,10 @@
 						0.378,
 						0.508,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5181
+					}
 				},
 				{
 					"say": {
@@ -848,7 +869,10 @@
 						0.378,
 						0.5332,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5439
+					}
 				},
 				{
 					"say": {
@@ -877,7 +901,10 @@
 						0.378,
 						0.5595,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5707
+					}
 				},
 				{
 					"say": {
@@ -906,7 +933,10 @@
 						0.378,
 						0.587,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.5987
+					}
 				},
 				{
 					"say": {
@@ -935,7 +965,10 @@
 						0.378,
 						0.6157,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.628
+					}
 				},
 				{
 					"say": {
@@ -964,7 +997,10 @@
 						0.378,
 						0.6457,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.6586
+					}
 				},
 				{
 					"say": {
@@ -993,7 +1029,10 @@
 						0.378,
 						0.6769,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.6904
+					}
 				},
 				{
 					"say": {
@@ -1022,7 +1061,10 @@
 						0.378,
 						0.7095,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.7237
+					}
 				},
 				{
 					"say": {
@@ -1051,7 +1093,10 @@
 						0.378,
 						0.7435,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.7584
+					}
 				},
 				{
 					"say": {
@@ -1080,7 +1125,10 @@
 						0.378,
 						0.779,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.7946
+					}
 				},
 				{
 					"say": {
@@ -1109,7 +1157,10 @@
 						0.378,
 						0.816,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.8324
+					}
 				},
 				{
 					"say": {
@@ -1138,7 +1189,10 @@
 						0.378,
 						0.8546,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.8717
+					}
 				},
 				{
 					"say": {
@@ -1167,7 +1221,10 @@
 						0.378,
 						0.8948,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.9127
+					}
 				},
 				{
 					"say": {
@@ -1196,7 +1253,10 @@
 						0.378,
 						0.9367,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 0.9555
+					}
 				},
 				{
 					"say": {
@@ -1225,7 +1285,10 @@
 						0.378,
 						0.9804,
 						0.4488
-					]
+					],
+					"time": {
+						"size": 1.0
+					}
 				}
 			]
 		}
@@ -1655,11 +1718,11 @@
 		],
 		"notes": [
 			{
-				"label": "About the graph",
+				"label": "About these figures",
 				"title": "How it grew",
 				"text": [
 					{
-						"text": "What was paid in is on record only as a total over 5 years, so the graph does not show when."
+						"text": "What was paid in is on record only as a total over 5 years, so the day of each is not known."
 					}
 				]
 			}
@@ -2622,6 +2685,518 @@
 					]
 				}
 			]
+		},
+		"time": {
+			"shows": "gain",
+			"here": 13,
+			"today": 0.9,
+			"stops": [
+				{
+					"id": "value:0",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Dec 2021",
+					"short": "Dec 2021",
+					"day": "2021-12-23",
+					"done": true,
+					"fig": {
+						"amount": "3240",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". Its growth is counted from here."
+						}
+					],
+					"at": 0.0,
+					"size": 0.0593,
+					"line": 1.0,
+					"lights": [
+						"at:2021-12-23"
+					]
+				},
+				{
+					"id": "value:1",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 12 May 2022",
+					"short": "May 2022",
+					"day": "2022-05-12",
+					"done": true,
+					"fig": {
+						"amount": "8900",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.069,
+					"size": 0.163,
+					"lights": [
+						"at:2022-05-12"
+					]
+				},
+				{
+					"id": "value:2",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 30 Sep 2022",
+					"short": "Sep 2022",
+					"day": "2022-09-30",
+					"done": true,
+					"fig": {
+						"amount": "9150",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "9150",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.1385,
+					"size": 0.1675,
+					"lights": [
+						"at:2022-09-30"
+					]
+				},
+				{
+					"id": "value:3",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 17 Feb 2023",
+					"short": "Feb 2023",
+					"day": "2023-02-17",
+					"done": true,
+					"fig": {
+						"amount": "9480",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "9480",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.2075,
+					"size": 0.1736,
+					"lights": [
+						"at:2023-02-17"
+					]
+				},
+				{
+					"id": "value:4",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 8 Jul 2023",
+					"short": "Jul 2023",
+					"day": "2023-07-08",
+					"done": true,
+					"fig": {
+						"amount": "9900",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "9900",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.277,
+					"size": 0.1813,
+					"lights": [
+						"at:2023-07-08"
+					]
+				},
+				{
+					"id": "value:5",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 25 Nov 2023",
+					"short": "Nov 2023",
+					"day": "2023-11-25",
+					"done": true,
+					"fig": {
+						"amount": "10120",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "10120",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.346,
+					"size": 0.1853,
+					"lights": [
+						"at:2023-11-25"
+					]
+				},
+				{
+					"id": "value:6",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 14 Apr 2024",
+					"short": "Apr 2024",
+					"day": "2024-04-14",
+					"done": true,
+					"fig": {
+						"amount": "10980",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "10980",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.4155,
+					"size": 0.201,
+					"lights": [
+						"at:2024-04-14"
+					]
+				},
+				{
+					"id": "value:7",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 1 Sep 2024",
+					"short": "Sep 2024",
+					"day": "2024-09-01",
+					"done": true,
+					"fig": {
+						"amount": "11420",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "11420",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.4845,
+					"size": 0.2091,
+					"lights": [
+						"at:2024-09-01"
+					]
+				},
+				{
+					"id": "value:8",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 20 Jan 2025",
+					"short": "Jan 2025",
+					"day": "2025-01-20",
+					"done": true,
+					"fig": {
+						"amount": "12260",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12260",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.554,
+					"size": 0.2245,
+					"lights": [
+						"at:2025-01-20"
+					]
+				},
+				{
+					"id": "value:9",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 9 Jun 2025",
+					"short": "Jun 2025",
+					"day": "2025-06-09",
+					"done": true,
+					"fig": {
+						"amount": "12180",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "12180",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.623,
+					"size": 0.223,
+					"lights": [
+						"at:2025-06-09"
+					]
+				},
+				{
+					"id": "value:10",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 28 Oct 2025",
+					"short": "Oct 2025",
+					"day": "2025-10-28",
+					"done": true,
+					"fig": {
+						"amount": "13740",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "13740",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.6925,
+					"size": 0.2516,
+					"lights": [
+						"at:2025-10-28"
+					]
+				},
+				{
+					"id": "value:11",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 17 Mar 2026",
+					"short": "Mar 2026",
+					"day": "2026-03-17",
+					"done": true,
+					"fig": {
+						"amount": "15060",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "15060",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.7615,
+					"size": 0.2758,
+					"lights": [
+						"at:2026-03-17"
+					]
+				},
+				{
+					"id": "value:12",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 5 Aug 2026",
+					"short": "Aug 2026",
+					"day": "2026-08-05",
+					"done": true,
+					"fig": {
+						"amount": "17980",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "17980",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". How much of it was paid in is not on record."
+						}
+					],
+					"at": 0.831,
+					"size": 0.3292,
+					"lights": [
+						"at:2026-08-05"
+					]
+				},
+				{
+					"id": "value:13",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-23",
+					"done": true,
+					"fig": {
+						"amount": "21056",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "4016",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "13800",
+								"currency": "GBP"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "4016",
+								"currency": "GBP"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.9,
+					"size": 0.3855,
+					"line": 0.8093,
+					"lights": [
+						"at:2026-12-23",
+						"now",
+						"gain",
+						"in"
+					]
+				},
+				{
+					"id": "unlock",
+					"mark": "unlock",
+					"name": "It opens",
+					"label": "At 57",
+					"short": "At 57",
+					"text": [
+						{
+							"text": "Nothing can be taken before then. What it will be worth then is not known."
+						}
+					],
+					"at": 1.0
+				}
+			]
 		}
-	}
+	},
+	"what": "workplace_pension",
+	"where": "GB"
 }

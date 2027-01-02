@@ -1,5 +1,5 @@
 import * as three from 'three';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { ringPose, type Glass } from './camera.ts';
 import { angleAt, LAND, roomOf, standOf } from './ring.ts';
 import { makeStage, tagOf, thingsOf, type Moment, type Stage, type StageOptions } from './stage.ts';
@@ -134,6 +134,22 @@ describe('what stands in the world', () => {
 		expect(meshes(s.isles[0]?.body ?? new three.Group()).some((m) => m.material.shadowSide === three.DoubleSide)).toBe(
 			false
 		);
+	});
+});
+
+describe('the day it is', () => {
+	it('MA-497 R2-f403: a deposit flies its flag by the day of the document, not by this device’s', () => {
+		const kvp = { id: 'kvp', what: 'kvp' as const, part: 1, pays: '2026-12-20' };
+		const isles = [{ ...isle('deposits', 'c5', 1, 0), things: [kvp] }];
+		const high = (today?: string) =>
+			stageOf({ isles, stones: [], ...(today === undefined ? {} : { today }) }).isles[0]?.things.kvp?.h ?? NaN;
+		vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-05T12:00:00Z') });
+		try {
+			expect(high('2026-12-02')).toBeGreaterThan(high('2026-10-02') * 1.05);
+			expect(high()).toBe(high('2026-12-02'));
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 

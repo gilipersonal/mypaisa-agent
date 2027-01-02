@@ -36,8 +36,8 @@
 			"kind": "one_value",
 			"title": "How it grew",
 			"head": "One value so far",
-			"text": "so there is no line yet",
-			"note": "Send a picture of the provider’s own graph, or an older statement. The line, what was paid in and the growth are drawn from it.",
+			"text": "so there is no growth to show yet",
+			"note": "Send a picture of the provider’s own graph, or an older statement. What it was worth on other days, what was paid in and the growth are then shown.",
 			"ask": "Send a picture of the graph for NPS · Mashu"
 		},
 		{
@@ -560,7 +560,7 @@
 				}
 			},
 			{
-				"text": " on Thu 8 Oct 2026 is the one value so far, so there is no line yet."
+				"text": " on Thu 8 Oct 2026 is the one value so far, so there is no growth to show yet."
 			}
 		],
 		"says": [
@@ -600,10 +600,61 @@
 		],
 		"asks": [
 			{
-				"title": "Send a picture of its graph",
-				"note": "Send a picture of the provider’s own graph, or an older statement. The line, what was paid in and the growth are drawn from it.",
+				"title": "Send a picture of its past values",
+				"note": "Send a picture of the provider’s own graph, or an older statement. What it was worth on other days, what was paid in and the growth are then shown.",
 				"ask": "Send a picture of the graph for NPS · Mashu"
 			}
-		]
-	}
+		],
+		"time": {
+			"shows": "plain",
+			"here": 0,
+			"today": 0.9,
+			"stops": [
+				{
+					"id": "now",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 8 Oct 2026",
+					"short": "Oct 2026",
+					"day": "2026-10-08",
+					"done": true,
+					"fig": {
+						"amount": "482679",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "482679",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is the one value on record."
+						}
+					],
+					"at": 0.0,
+					"size": 1.0,
+					"lights": [
+						"now"
+					]
+				},
+				{
+					"id": "unlock",
+					"mark": "unlock",
+					"name": "It opens",
+					"label": "At 60",
+					"short": "At 60",
+					"text": [
+						{
+							"text": "Nothing can be taken before then. What it will be worth then is not known."
+						}
+					],
+					"at": 1.0
+				}
+			]
+		}
+	},
+	"what": "nps",
+	"where": "IN"
 }

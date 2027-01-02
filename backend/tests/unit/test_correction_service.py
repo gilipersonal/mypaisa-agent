@@ -48,6 +48,7 @@ from tests.household import ARUN, GUEST, HOUSEHOLD, KABIR, MEERA, OTHER_PID, PID
 pytestmark = pytest.mark.anyio
 
 SPECS = newest(load_catalogue())
+PROPERTIES = tuple(s for s in load_catalogue() if s.kind == "property" and s.version in {4, 5})
 OPENED = date(2026, 6, 1)
 LOST = OptimisticLockError("Another change landed first.")
 
@@ -156,13 +157,25 @@ class World:
             await self.writes.append_event(as_principal(ARUN), rid, event, seq, f"event-{seq}")
         return rid
 
+    async def home(self, version: int = 5, **attrs: str) -> str:
+        draft = RecordDraft(
+            kind="property",
+            kind_version=version,
+            for_member="arun",
+            country="GB",
+            ccy="GBP",
+            attrs={"name": "Made up cottage", **attrs},
+            opening=OpeningDraft(effective_date=OPENED, value=gbp("200000")),
+        )
+        return (await self.writes.register(as_principal(ARUN), draft, f"register-home-{version}")).record.record_id
+
 
 @pytest.fixture
 def world() -> World:
     store = FakeStore()
     for member in HOUSEHOLD:
         store.add_member(PID, member)
-    for spec in (SPECS["cash"], SPECS["investment_account"], SPECS["share"]):
+    for spec in (SPECS["cash"], SPECS["investment_account"], SPECS["share"], *PROPERTIES):
         store.of(PID).kinds[spec.kind, spec.version] = spec
     uow, records, clock = Racing(store), ReadLog(store), FixedClock(T0)
     kinds, members = FakeKinds(store), FakeMembers(store)
@@ -487,3 +500,41 @@ async def test_ma459_a_holding_s_units_are_held_back(world: World) -> None:
     with pytest.raises(FigureFollowsError):
         await correct(world, rid, ask("units", "13", "12"))
     assert len(world.events(rid)) == 1
+
+
+# ---------- what a home is (MA-503) ----------
+
+
+async def test_ma503_an_admin_says_what_a_home_is_through_the_one_route_and_it_is_kept_in_small_letters(
+    world: World,
+) -> None:
+    rid = await world.home()
+    before = world.size()
+    kept = await correct(world, rid, ask("form", " Villa ", ""))
+    assert world.store.of(PID).states[rid].attrs["form"] == "villa"
+    assert kept.changed
+    assert world.size() == tuple(n + 1 for n in before), "one event, one audit row and one request"
+    assert not (await correct(world, rid, ask("form", "VILLA", "villa"))).changed
+    assert world.size() == tuple(n + 1 for n in before), "the word it holds already writes nothing"
+    await correct(world, rid, ask("form", "plot", "villa"))
+    assert world.store.of(PID).states[rid].attrs["form"] == "plot"
+
+
+async def test_ma503_another_word_a_member_and_a_property_without_the_field_write_nothing(world: World) -> None:
+    rid, old = await world.home(), await world.home(version=4)
+    before = world.size()
+    with pytest.raises(DoesNotFitKindError, match="house, flat, villa or plot"):
+        await correct(world, rid, ask("form", "castle", ""))
+    with pytest.raises(NotAWriterError):
+        await correct(world, rid, ask("form", "villa", ""), by=MEERA)
+    with pytest.raises(NotCorrectableError):
+        await correct(world, old, ask("form", "villa", ""))
+    assert world.size() == before
+
+
+async def test_ma503_a_home_is_never_opened_as_something_there_is_no_picture_of(world: World) -> None:
+    with pytest.raises(DoesNotFitKindError, match="house, flat, villa or plot"):
+        await world.home(form="castle")
+    assert world.store.of(PID).records == {}
+    rid = await world.home(form="flat")
+    assert world.store.of(PID).states[rid].attrs["form"] == "flat"

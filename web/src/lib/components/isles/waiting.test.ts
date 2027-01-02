@@ -1,5 +1,6 @@
-// MA-497: the place held for the islands, while the figures or the islands' own file are read, is a file of its own. It is
-// fetched when it is first drawn, and never by a page whose figures are here and have no islands.
+// MA-497, MA-504: the place held for Home's house and for Assets' islands, while the figures or the picture's own file are
+// read, is a file of its own. It is fetched when it is first drawn, and never by a page whose figures are here and have
+// no picture.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { QueryClient } from '@tanstack/svelte-query';
@@ -16,7 +17,7 @@ import type { Home } from '#lib/wealth/home.ts';
 import { NO_FILTERS } from '#lib/wealth/records.ts';
 
 const asked = vi.hoisted(() => [] as string[]);
-vi.mock('#lib/components/home/isles/HomeWait.svelte', () => {
+vi.mock('#lib/components/home/house/HouseWait.svelte', () => {
 	asked.push('home');
 	return { default: () => undefined };
 });
@@ -27,9 +28,9 @@ vi.mock('#lib/components/records/isles/IslesShape.svelte', () => {
 
 const GOLDEN = fileURLToPath(new URL('../../../../../backend/tests/golden/', import.meta.url));
 const golden = (file: string): unknown => JSON.parse(readFileSync(`${GOLDEN}${file}`, 'utf8'));
-/** The pages of a household with no islands: Home's document without them, and Assets' as it was written before them. */
+/** The pages of a household with no picture: Home's document without its house, and Assets' as it was before the islands. */
 const HOME = golden('home-page/v5.akash.household.GBP.json') as Home;
-delete HOME.page?.isles;
+delete HOME.page?.house;
 const DOCS: Record<string, unknown> = {
 	'/v1/home': HOME,
 	'/v1/assets': golden('assets/assets.akash.household.GBP.json')
@@ -54,7 +55,7 @@ describe('MA-497: the place held while the figures are read', () => {
 	});
 
 	it.each(['home', 'assets'] as const)(
-		'MA-497: %s, its figures here with no islands, never asks for it',
+		'MA-497: %s, its figures here with no picture, never asks for it',
 		async (page) => {
 			const client = new QueryClient();
 			if (page === 'home') await client.query(homeQuery(source, 'household', 'GBP'));

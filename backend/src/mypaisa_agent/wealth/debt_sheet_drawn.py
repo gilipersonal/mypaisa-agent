@@ -6,13 +6,16 @@ Nothing is worked out a second way: every payment is `loan_of`'s, past, ahead an
 interest and principal only where its terms lead to the balance on record, to one unit, and its rate never changed: a
 split that ends anywhere else would be made up. Figures are rounded so that what is shown adds up. What has come off is
 the top less what is left; what was interest is what was paid less that; and a year is where its last month stands less
-where the year before left it, so the years make the whole. Pure."""
+where the year before left it, so the years make the whole. A month's own payment is the schedule's, rounded once as the
+payments list rounds it (MA-505): two rounded totals may be a unit further apart than what was paid between them.
+Pure."""
 
 from collections.abc import Mapping, Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Literal, NamedTuple
 
+from mypaisa_agent.domain.access import reads_asset, sharers
 from mypaisa_agent.domain.asset_sheet import EventsSection
 from mypaisa_agent.domain.assets import AssetFigures
 from mypaisa_agent.domain.bits import Bit
@@ -26,12 +29,15 @@ from mypaisa_agent.domain.debt_drawn import (
     LoanDraw,
     LoanMark,
     LoanMonth,
+    LoanPay,
+    LoanRead,
     LoanWay,
     LoanYear,
     PlanEnd,
     SoFar,
 )
 from mypaisa_agent.domain.debt_sheet import DebtSheet
+from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
@@ -43,6 +49,7 @@ from mypaisa_agent.wealth.debt_drawn import (
     named_apart,
     over_words,
     pays_interest_only,
+    rail_of,
     said,
     some,
     thing_of,
@@ -65,13 +72,18 @@ from mypaisa_agent.wealth.debts import (
     overpaid_in,
     paid_since,
     payment_in,
+    regular_of,
 )
 from mypaisa_agent.wealth.deposits import add_months, months_from
+from mypaisa_agent.wealth.ledger import entries
 from mypaisa_agent.wealth.loans import Payment, left_after
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of
+from mypaisa_agent.wealth.what import debt_what, form_of_home
 
 PLACES = Decimal("0.0001")
+MOST_COURSES = 15  # of a loan's rock, past which they are too thin to count
+MOST_EACH = 40  # the most payments of a loan that is over to have a course each
 
 type Top = tuple[Decimal, Literal["borrowed", "sanctioned", "today"]]
 
@@ -82,7 +94,8 @@ type Top = tuple[Decimal, Literal["borrowed", "sanctioned", "today"]]
 class Paid(NamedTuple):
     """A month of a loan as it is drawn: how many payments had been made by then, what they came to and the interest in
     them, unrounded, and what is left; `made` once it is paid. A month whose payment nobody has recorded has none, and
-    leaves the loan where it was."""
+    leaves the loan where it was. `due` is the month's own payment, without `over`, what was overpaid that month, and
+    without what is cleared at once at the end; `interest` is the interest in it."""
 
     month: str
     n: int
@@ -90,6 +103,9 @@ class Paid(NamedTuple):
     left: Decimal
     made: bool
     pays: int
+    due: Decimal = ZERO
+    interest: Decimal = ZERO
+    over: Decimal = ZERO
 
 
 class Shown(NamedTuple):
@@ -102,8 +118,8 @@ class Shown(NamedTuple):
 
 
 class Read(NamedTuple):
-    """One loan, read once: what its drawing's length of 1 is, its past where its terms give one, and its months from
-    the first of those, or from today."""
+    """One loan, read once: what its drawing's length of 1 is, its past where its terms give one, its months from the
+    first of those, or from today, and the balances read of it where its terms give no past."""
 
     d: Debt
     loan: Loan
@@ -112,6 +128,7 @@ class Read(NamedTuple):
     past: tuple[Payment, ...] | None
     months: tuple[Paid, ...]
     shown: tuple[Shown, ...]
+    reads: tuple[tuple[str, Decimal], ...]
 
     @property
     def splits(self) -> bool:
@@ -131,15 +148,15 @@ class Read(NamedTuple):
         return ratio(n, self.top[0])
 
 
-def top_of(d: Debt) -> Top:
-    """What a length of 1 stands for: what was borrowed, else what was sanctioned, else what is owed today. An amount
-    the loan has outgrown is no scale for it."""
+def top_of(d: Debt, reads: Sequence[tuple[str, Decimal]]) -> Top:
+    """What a length of 1 stands for: what was borrowed, else what was sanctioned, else what is owed today, or the most
+    that was ever read of it. An amount the loan has outgrown is no scale for it."""
     if d.principal is not None and d.principal >= d.balance:
         return d.principal, "borrowed"
     sanctioned = money_attr(d.holding, "sanctioned")
     if sanctioned is not None and sanctioned >= d.balance:
         return sanctioned, "sanctioned"
-    return max(d.balance, ZERO), "today"
+    return max(d.balance, ZERO, *(left for _, left in reads)), "today"
 
 
 def past_of(d: Debt, loan: Loan, events: Sequence[Event]) -> tuple[Payment, ...] | None:
@@ -157,6 +174,21 @@ def past_of(d: Debt, loan: Loan, events: Sequence[Event]) -> tuple[Payment, ...]
     return None
 
 
+def reads_of(events: Sequence[Event]) -> tuple[tuple[str, Decimal], ...]:
+    """The record's dated balances as they stand, soonest first; none where there is only one, which is today's."""
+    read = sorted((e.day.isoformat(), max(e.amount, ZERO)) for e in entries(events) if e.is_balance and not e.is_empty)
+    return tuple(read) if len(read) > 1 else ()
+
+
+def tells_left_on(today: str, holding: Holding, events: Sequence[Event], day: str) -> bool:
+    """Whether the loan's own page says what was left of it on an earlier day: its terms give its past, or a balance of
+    it had been read by then. What is bought with it then does not say that nobody knows."""
+    d = debt_of(holding, events)
+    if d.is_loan and past_of(d, loan_of(today, d), events) is not None:
+        return True
+    return any(e.is_balance and not e.is_empty and e.day.isoformat() <= day for e in entries(events))
+
+
 def way_of(d: Debt, loan: Loan) -> LoanWay:
     if is_clear(d):
         return "clear"
@@ -165,15 +197,19 @@ def way_of(d: Debt, loan: Loan) -> LoanWay:
     return "repays" if loan.amortises else "level"
 
 
-def months_of(d: Debt, loan: Loan, way: LoanWay, past: Sequence[Payment] | None) -> tuple[Paid, ...]:
+def months_of(d: Debt, loan: Loan, way: LoanWay, past: Sequence[Payment] | None, lump: Decimal) -> tuple[Paid, ...]:
     """Every month from the loan's first payment, where its past is known, or from its next, to its end. The balance on
-    record takes the place of the terms' own at the last of the past, a unit away at most."""
+    record takes the place of the terms' own at the last of the past, a unit away at most. `lump` is what is cleared at
+    once in the last month, which is in that month's total and in no payment."""
     out: list[Paid] = []
-    paid, n = ZERO, 0
+    paid, n, over = ZERO, 0, overpaid_in(d)
     for i, p in enumerate(past or ()):
         paid, n = WIDE.add(paid, WIDE.add(p.interest, p.principal)), n + 1
         last = i + 1 == len(past or ())
-        out.append(Paid(p.month, n, paid, max(d.balance, ZERO) if last else p.balance, made=True, pays=1))
+        left, extra = max(d.balance, ZERO) if last else p.balance, over.get(p.month, ZERO)
+        out.append(
+            Paid(p.month, n, paid, left, made=True, pays=1, due=regular_of(p, extra), interest=p.interest, over=extra)
+        )
     if way in {"clear", "open"}:
         return tuple(out)
     if out:  # the months since the last on record, whose payments nobody has recorded
@@ -192,14 +228,16 @@ def months_of(d: Debt, loan: Loan, way: LoanWay, past: Sequence[Payment] | None)
         else:
             due = payment_in(d, p.month)
         paid = WIDE.add(paid, due)
-        out.append(Paid(p.month, n, paid, p.balance, made=False, pays=1 if pays else 0))
+        its = WIDE.subtract(due, lump) if p is loan.left[-1] else due
+        out.append(Paid(p.month, n, paid, p.balance, made=False, pays=1 if pays else 0, due=its, interest=p.interest))
     return tuple(out)
 
 
-def shown_of(way: LoanWay, base: Decimal, months: Sequence[Paid]) -> tuple[Shown, ...]:
+def shown_of(way: LoanWay, base: Decimal, months: Sequence[Paid], to_come: Decimal | None = None) -> tuple[Shown, ...]:
     """The months' figures, adding up: `off` is `base` less what is left, and nothing for a loan that stays level, and
     `interest` is what was paid less that. Interest never falls from one month to the next, nor passes what it comes to
-    in the end: where a rounding would have it, the payments take the unit."""
+    in the end: where a rounding would have it, the payments take the unit. `to_come` is the interest still to pay
+    today, which is rounded once, as the sheet's own figures have it: the whole is that and what was paid by now."""
     if not months:
         return ()
 
@@ -209,19 +247,28 @@ def shown_of(way: LoanWay, base: Decimal, months: Sequence[Paid]) -> tuple[Shown
     whole = max(WIDE.subtract(js_round(months[-1].paid), off_at(months[-1])), ZERO)
     out: list[Shown] = []
     so_far = ZERO
-    for m in months:
+    today = next((i for i, m in enumerate(months) if not m.made), None)
+    for i, m in enumerate(months):
         off = off_at(m)
-        so_far = min(max(WIDE.subtract(js_round(m.paid), off), so_far), whole)
+        if i == today and to_come is not None:
+            whole = WIDE.add(so_far, js_round(to_come))
+        least = whole if i + 1 == len(months) else so_far
+        so_far = min(max(WIDE.subtract(js_round(m.paid), off), least), whole)
         out.append(Shown(WIDE.add(off, so_far), so_far, off, js_round(m.left)))
     return tuple(out)
 
 
 def read_loan(today: str, d: Debt, events: Sequence[Event]) -> Read:
     loan = loan_of(today, d)
-    way, top, past = way_of(d, loan), top_of(d), past_of(d, loan, events)
-    months = months_of(d, loan, way, past)
+    way, past = way_of(d, loan), past_of(d, loan, events)
+    reads = reads_of(events) if past is None else ()
+    top = top_of(d, reads)
+    lump = end_of(today, d, loan, fig(d.balance, d.ccy)).lump if way == "repays" else ZERO
+    months = months_of(d, loan, way, past, lump)
     base = js_round(top[0] if past is not None else d.balance)
-    return Read(d, loan, way, top, past, months, shown_of(way, base, months))
+    splits = d.rate is not None and (way == "repays" or pays_interest_only(d, loan))
+    shown = shown_of(way, base, months, loan.interest_left if splits and way in {"repays", "level"} else None)
+    return Read(d, loan, way, top, past, months, shown, reads)
 
 
 def lump_of(r: Read, today: str) -> Decimal:
@@ -283,7 +330,51 @@ def strays(r: Read) -> bool:
     )
 
 
-def month_out(r: Read, m: Paid, s: Shown, whole: Shown, planned: Decimal | None) -> LoanMonth:
+def largest_payment(r: Read) -> Decimal:
+    """What a payment's length of 1 stands for: the most its terms ask in any of its months, which is its payment unless
+    that changes; for a loan that is over, the largest it was paid."""
+    asked = [m.due if r.way == "clear" else payment_in(r.d, m.month) for m in r.months if m.pays]
+    return max(asked, default=ZERO)
+
+
+def pay_out(r: Read, m: Paid, largest: Decimal) -> LoanPay | None:
+    """A month's own payment, rounded once, as the payments list has it; what came off the loan is that less its
+    interest. All of an interest only loan's is interest, as in its years."""
+    paid = js_round(m.due)
+    if not m.pays or paid <= 0:
+        return None
+    over = some(m.over, r.d.ccy)
+    if not r.splits:
+        return LoanPay(fig=r.fig(paid), over=over)
+    of_it = m.due if r.way == "level" else min(m.interest, m.due)
+    interest, length = js_round(of_it), min(ratio(of_it, largest), ONE)
+    return LoanPay(
+        fig=r.fig(paid),
+        off=r.fig(WIDE.subtract(paid, interest)),
+        interest=r.fig(interest),
+        over=over,
+        # the last payment may take a balance under one unit with it, and is drawn no longer than the others
+        off_y=min(ratio(WIDE.subtract(m.due, of_it), largest), WIDE.subtract(ONE, length)),
+        interest_y=length,
+    )
+
+
+def course_of(r: Read) -> Decimal | None:
+    """How much of the scale one course of the rock stands for: a round step that leaves fifteen or fewer, or one
+    payment of a loan that is over and was paid in a few equal ones, so that each has a course of its own. None when all
+    of it is under the smallest step."""
+    dues = [m.due for m in r.months if m.pays]
+    if r.way == "clear" and 0 < len(dues) <= MOST_EACH and not any(m.over for m in r.months):
+        first, last = dues[0], dues[-1]
+        if first > 0 and last < WIDE.add(first, ONE) and all(abs(WIDE.subtract(n, first)) < ONE for n in dues[:-1]):
+            return min(r.y(first), ONE)
+    rail = rail_of(r.top[0], r.d.ccy, MOST_COURSES)
+    return None if rail is None else rail.y
+
+
+def month_out(  # noqa: PLR0913, PLR0917 - a month, and what every month of its loan is set against
+    r: Read, m: Paid, s: Shown, whole: Shown, planned: Decimal | None, largest: Decimal
+) -> LoanMonth:
     """One month, with the figures its terms can give it and no other."""
     counted = m.n > 0 or m.made
     to_come = WIDE.subtract(whole.interest, s.interest)
@@ -303,15 +394,16 @@ def month_out(r: Read, m: Paid, s: Shown, whole: Shown, planned: Decimal | None)
         interest_left=r.fig(to_come) if splits else None,
         still=r.fig(WIDE.add(s.left, to_come)) if splits else None,
         cut=cut_of(s.off, s.interest, to_come, r.months[-1].paid) if cuts else None,
+        pay=pay_out(r, m, largest),
     )
 
 
 def months_out(r: Read) -> tuple[LoanMonth, ...]:
     if not r.months:
         return ()
-    off_plan, whole = strays(r), r.shown[-1]
+    off_plan, whole, largest = strays(r), r.shown[-1], largest_payment(r)
     return tuple(
-        month_out(r, m, s, whole, left_after(r.loan.plan, m.month, r.top[0]) if off_plan else None)
+        month_out(r, m, s, whole, left_after(r.loan.plan, m.month, r.top[0]) if off_plan else None, largest)
         for m, s in zip(r.months, r.shown, strict=True)
     )
 
@@ -365,6 +457,9 @@ def loan_draw(today: str, d: Debt, events: Sequence[Event], sheet: DebtSheet) ->
         months=months_out(r) if drawn else (),
         plan_end=None if plan_end is None else PlanEnd(month=plan_end, label=month_year(plan_end)),
         marks=marks_of(d, r.loan, sheet),
+        course=course_of(r),
+        read=d.holding.state.as_of.isoformat(),
+        reads=tuple(LoanRead(day=day, left=r.fig(n), left_y=min(r.y(n), ONE)) for day, n in r.reads),
     )
 
 
@@ -490,33 +585,37 @@ def end_out(today: str, d: Debt, loan: Loan | None) -> DebtEnd:
 BUILDING = " (under construction)"
 
 
-def bought_with(a: AssetFigures, d: Debt) -> str | None:
-    """The name of what a loan is on, as the picture writes it by its island; none where no asset stands under it.
-    A home still being built is said to be, once: its own name does not say it again."""
-    under = asset_under(a, d)
-    if under is None:
-        return None
-    return name_of(under).removesuffix(BUILDING) if being_built(a, d) else name_of(under)
+def bought_with(asset: Holding, *, built: bool) -> str:
+    """The name of what a loan is on, as the picture writes it by its island. A home still being built is said to be,
+    once: its own name does not say it again."""
+    return name_of(asset).removesuffix(BUILDING) if built else name_of(asset)
 
 
-def debt_drawn(a: AssetFigures, record_id: str, sheet: DebtSheet) -> DebtDrawn | None:
-    """What the drawing of a debt's own page is drawn from, whole and in its own currency; none with no debt there."""
+def debt_drawn(a: AssetFigures, reader: Reader, record_id: str, sheet: DebtSheet) -> DebtDrawn | None:
+    """What the drawing of a debt's own page is drawn from, whole and in its own currency; none with no debt there. The
+    asset it is on is named to everyone, and its id, which leads to it, goes only where `reader` can open it."""
     holding = debt_holding(a, record_id)
     if holding is None:
         return None
     today, events = a.figures.today.isoformat(), a.history.get(record_id, ())
     d = debt_of(holding, events)
     loan = loan_of(today, d) if d.is_loan else None
-    (kind, tone), (title, by) = thing_of(d), named_apart(d)
+    (kind, tone), (title, by), built = thing_of(d), named_apart(d), being_built(a.figures, d)
+    under = asset_under(a.figures, d)
+    opens = under is not None and reads_asset(reader.member, under.record, sharers(a.figures.members))
     return DebtDrawn(
         today=today,
         kind=kind,
+        what=debt_what(d.kind, being_built=built),
+        where=holding.record.country,
+        form=form_of_home(under),
         title=title,
         by=by,
         tone=tone,
         who=whose_split(a, d.owners),
-        on=bought_with(a, d),
-        being_built=being_built(a, d),
+        on=None if under is None else bought_with(under, built=built),
+        on_id=under.record.record_id if under is not None and opens else None,
+        being_built=built,
         end=end_out(today, d, loan),
         draw=loan_draw(today, d, events, sheet) if d.is_loan else card_draw(today, d, events),
     )

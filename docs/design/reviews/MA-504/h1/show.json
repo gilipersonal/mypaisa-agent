@@ -1,0 +1,17 @@
+{
+ "name": "The home being paid for",
+ "line": "One tall house stands for everything you own: the finished part is yours, the part in scaffolding is still the lenders', and the scaffolding comes down as the loans are paid off.",
+ "best": "Seeing in one look what you own, what you owe and when the owing ends, and feeling it finish when you move through the months.",
+ "gives": "The house fills most of a phone's first screen, so the cards wait in the sheet below it, and the smallest loans are too thin on the scaffolding to tell apart without the list.",
+ "pages": {
+  "home": {
+   "try": [
+    "Drag the white handle along the months: each loan's cloth falls as it is paid off, and the house shows through.",
+    "Press the gold flag: the last month, every window lit, the flag up and nothing owed.",
+    "Press the scaffolding, or Owed, for every loan. Press a finished floor to go to that part of Assets.",
+    "On a phone, pull the dark sheet up for the cards. On a laptop they stand beside the house.",
+    "Press Mani under Whose: only what Mani owns is painted. Press All to see the whole house again."
+   ]
+  }
+ }
+}

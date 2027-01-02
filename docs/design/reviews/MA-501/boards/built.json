@@ -1,0 +1,271 @@
+[
+	{
+		"key": "home",
+		"name": "Web v8 · Home, being paid for",
+		"keys": "MA-504",
+		"lead": "Home as it is built, in the states the board draws: today, the months run to the end, what is owed, the cards and payouts, amounts hidden, and nothing on record. The house, the strip of months and the order of the cards match the board; the notes say what does not. Home is being drawn again round its charts (MA-509), so these pictures are the record of this round.",
+		"shots": [
+			{
+				"cap": "As built · Laptop 1440 · Today · Light",
+				"world": "v5",
+				"spec": "/@desk"
+			},
+			{
+				"cap": "As built · Phone 390 · Today · Dark",
+				"world": "v5",
+				"spec": "/@phone@dark"
+			},
+			{
+				"cap": "As built · Laptop 1440 · All ours, Oct 2045 · Dark",
+				"world": "v5",
+				"spec": "/@desk@dark::click:.hh-flag;wait:4500"
+			},
+			{
+				"cap": "As built · Phone 390 · The cards, with counts and changes · Dark",
+				"world": "v5",
+				"spec": "/@phone@dark::click:.sht-grip;wait:900;click:.sht-grip;wait:1200"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Every loan · Light",
+				"world": "v5",
+				"spec": "/@desk::click:.hh-hang;wait:1200"
+			},
+			{
+				"cap": "As built · Phone 390 · One loan, the mortgage · Light",
+				"world": "v5",
+				"spec": "/@phone::click:[data-testid='mp.home.loanBoard'];wait:1200"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Every payout, one opened · Dark",
+				"world": "v5",
+				"spec": "/@desk@dark::click:.hh-ready .isl-link;wait:1000;click:.isl-row.pic >> nth=0;wait:900"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Today, amounts hidden · Dark",
+				"world": "v5",
+				"spec": "/@desk@dark@hidden"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Nothing on record · Light",
+				"world": "empty",
+				"spec": "/@desk"
+			}
+		],
+		"notes": [
+			"<b>These are pictures of the built page.</b> They were taken on 2 Jan 2027, on a made-up household. Some banks, places and loans have other names than on the board.",
+			"<b>Nothing on record is not the drawn page.</b> The board drew the street, a crane over an empty plot and £0. The built page still shows the earlier cards: an empty ring, what to say in the chat, and things to start from. Home is being drawn again (MA-509), this page with it.",
+			"<b>Each kind says more.</b> The board gave a kind its share and its amount. The built rows add how many there are, such as 30 deposits, and a green badge for how much the kind has risen. With one person picked, the rows are as drawn.",
+			"<b>A payout leaf names its year.</b> A day that is not in this year has the year under it, as 25 May 2027 does. The board gave only the day and the month.",
+			"<b>A day that pays counts every deposit.</b> The board put £15,771 on 25 May, which is three of that day’s deposits. The built leaf says £26,680, all six, so Ready to spend comes to £239,358 after that day, not £228,449.",
+			"<b>The largest say a little more.</b> Under each name is when it was valued or whose it is. The board gave only the name and the amount.",
+			"<b>Large sums are shortened on the boards beside the house.</b> At the last month the board drew Ours as £1,178,527. The built page says £1.18m there, and a screen reader is given the whole figure.",
+			"<b>Every loan has lost its colours.</b> The board gave each loan a square in the colour of its own cloth. The built list has a grey bar for each, one bar over them all for their shares, and a button for the month each one ends.",
+			"<b>One loan says more.</b> The sheet adds a picture, how much is repaid so far, both names in place of Joint, and a month that can be pressed. Repaid so far was kept because every fact Home had stays (MA-504).",
+			"<b>Every payout opens with three sums.</b> Ready to spend, Still to come and At maturity come first, then the payouts, each with a picture. One that is opened shows a sum and a line of time, where the board drew a bar in two parts.",
+			"<b>Amounts hidden still shows per cents.</b> The board hid every share too. The built page keeps the shares of Ours, Owed, each kind, each person and each country. The badges show a per cent in place of the amount, as decided for them earlier (MA-492).",
+			"<b>The phone sheet keeps its place.</b> Open a record from the sheet and go back, and it stands at the height and the line where it was left. A still board could not show this."
+		]
+	},
+	{
+		"key": "asset",
+		"name": "Web v8 · One asset, the island through time",
+		"keys": "MA-501",
+		"lead": "An asset's own page as it is built: the thing stands on its island, its dates run along the ground under it, and its figures and details follow below. Most of it matches the drawn board, and the notes say where it does not.",
+		"shots": [
+			{
+				"cap": "As built · Laptop 1440 · A home · Light",
+				"world": "v5",
+				"spec": "/assets/home@desk"
+			},
+			{
+				"cap": "As built · Phone 390 · A home · Dark",
+				"world": "v5",
+				"spec": "/assets/home@phone@dark"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A home, near to the part owned · Light",
+				"world": "v5",
+				"spec": "/assets/home@desk::click:.thr-plate;wait:1500"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A home, amounts hidden · Dark",
+				"world": "v5",
+				"spec": "/assets/home@desk@dark@hidden"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A deposit · Light",
+				"world": "v5",
+				"spec": "/assets/sbi_fd@desk"
+			},
+			{
+				"cap": "As built · Laptop 1440 · An investment account · Light",
+				"world": "accounts",
+				"spec": "/assets/isa@desk"
+			},
+			{
+				"cap": "As built · Laptop 1440 · An investment account, its graph and What if · Dark",
+				"world": "accounts",
+				"spec": "/assets/isa@desk@dark::wait:1500;eval:document.querySelector(\"#main\").scrollTo(0,9999);wait:1200"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A pension, its graph beside its What if · Light",
+				"world": "pensions",
+				"spec": "/assets/grew@desk::wait:1500;eval:document.querySelector(\"#main\").scrollTo(0,9999);wait:1200"
+			},
+			{
+				"cap": "As built · Phone 390 · A monthly income deposit, a kind with no board · Dark",
+				"world": "v5",
+				"spec": "/assets/mis_1@phone@dark"
+			}
+		],
+		"notes": [
+			"<b>These are pictures of the built page.</b> They were taken on 2 Jan 2027 on made-up figures, so the names and amounts are not the board's. The made-up households' own today is a day in December 2026.",
+			"<b>Two graphs came back.</b> The board drew no graph. A pension and an investment account now have theirs under How it grew, below the island, because Arun had picked both graphs before (MA-501). No other record has one.",
+			"<b>Where the What if stands.</b> On a laptop a pension has it beside its graph, under the pension's details. An investment account has it under its graph, in the middle column.",
+			"<b>Eleven kinds had no board.</b> The board drew a home, a deposit, an investment account and a savings account. The other kinds, such as a pension, a monthly income deposit, a fund and a flat being built, use the same page (MA-501).",
+			"<b>The sentence says the figures.</b> The board explained the picture: the house is as large as its value, and what is under the gold line is owed. The built page says what it was valued at, what is owed and what is owned.",
+			"<b>The labels on the island.</b> A home's says Owned where the board says Yours. A deposit's says Interest by then where the board gave the last quarter's amount and month. An account has no Gain label, so only Money in can be pressed there.",
+			"<b>The bars in the briefcase.</b> The board stood one bar for each thing the account holds, four in all. The built briefcase always has five bars, which stand for no number. The green on them is still the share that is gain.",
+			"<b>An account's band is shorter.</b> The board's band held six figures: put in, taken out, gain, return, and the first and last payment. The built band counts payments, balances and parts, and those six stand under Inside this account.",
+			"<b>The dates on the line.</b> The board gave an account or a deposit the month alone on a laptop. The built line adds what happened, such as Balance or Interest to come. On a phone, crowded dates are small marks, with the ends and the worded ones whole.",
+			"<b>Near to a part.</b> The board put the name, figure and words on one card and took the tags and buttons away. The built card holds only the figure and its words: the name stays above it on the sky, and the tags, Update and Ask stay below.",
+			"<b>Amounts hidden.</b> The board kept the What if and hid the percentages too. The built page takes the What if away, and a home's owned part with it. Percentages of a gain stay, and so does the shape of an account's graph.",
+			"<b>Update goes straight to the chat.</b> The board opened a small box with the words ready to send or cancel. The built page opens the app's chat with the words already sent, and the replies there are still scripted.",
+			"<b>A small phone.</b> Under 700 px high the sheet at rest holds the name alone, so that the island and its whole line of dates stand over it. The figure is above, on the sky. The board drew ordinary phones only."
+		]
+	},
+	{
+		"key": "debt",
+		"name": "Web v8 · One debt, the island through time",
+		"keys": "MA-505",
+		"lead": "One debt's own page as it is built, beside what was drawn: the island held by its chain, the dates under it, and every figure below. It shows a mortgage, a loan that only pays interest, a loan with little on record, a pay-later plan and a card.",
+		"shots": [
+			{
+				"cap": "As built · Laptop 1440 · A mortgage, as it opens · Light",
+				"world": "v5",
+				"spec": "/debts/mortgage@desk::wait:3000"
+			},
+			{
+				"cap": "As built · Phone 390 · A mortgage, as it opens · Dark",
+				"world": "v5",
+				"spec": "/debts/mortgage@phone@dark::wait:3000"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A mortgage, the month it is ours · Light",
+				"world": "v5",
+				"spec": "/debts/mortgage@desk::wait:2500;click:[data-testid=\"mp.debt.stops\"] button.on;wait:3000;click:[data-testid=\"mp.debt.stops\"] button.on;wait:3500"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A loan that only pays interest · Light",
+				"world": "v5",
+				"spec": "/debts/home_loan_2@desk::wait:2500"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A payment whose rate is not on record · Light",
+				"world": "v5",
+				"spec": "/debts/bnpl_1@desk::wait:2500;click:text=Look inside;wait:3000"
+			},
+			{
+				"cap": "As built · Phone 390 · A loan with little on record · Dark",
+				"world": "owes_more",
+				"spec": "/debts/family_loan@phone@dark::wait:3000"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A card with money owed · Light",
+				"world": "cards",
+				"spec": "/debts/owed@desk::wait:3000"
+			},
+			{
+				"cap": "As built · Laptop 1440 · A card, turned over · Dark",
+				"world": "cards",
+				"spec": "/debts/owed@desk@dark::wait:2500;click:text=Turn it over;wait:3000"
+			},
+			{
+				"cap": "As built · Phone 390 · A mortgage, amounts hidden · Dark",
+				"world": "v5",
+				"spec": "/debts/mortgage@phone@dark@hidden::wait:2500"
+			}
+		],
+		"notes": [
+			"<b>These are pictures of the built page.</b> Every name and figure in them is made up, and they were taken on 2 Jan 2027. The households are not the ones on the board, so names and amounts differ.",
+			"<b>The start of a loan.</b> The board wrote “Jul 2021, borrowed”. The built page says “Borrowed by Jul 2021”, because the record holds the first payment and not the day the money was lent.",
+			"<b>A loan that only pays interest.</b> The board did not draw one. It is built on the same island: the stone stays as it is until the month it is all cleared, the range behind is level, and money not drawn yet is pale stone (MA-505).",
+			"<b>When the way down is not on record.</b> The board drew only a loan with nothing but its balance. A loan with an end date and no payment now says that what comes off each month is not on record, so it is drawn level.",
+			"<b>When the rate is not on record.</b> The board split every payment into loan and interest. Where there is no rate, the built page shows the payment whole and says that what of it is interest is not on record.",
+			"<b>Two end dates that disagree.</b> The board had no such case. The pay-later plan says its payments clear it in Mar 2027 and that its record says May 2027.",
+			"<b>A loan with little on record.</b> The board had four boxes under the island, for balance, payment, rate and end, each with a pencil. The one built here has a single box, “Ends, not on record”, and no pencil. Its empty places open the chat with the words begun, as drawn.",
+			"<b>A card with money owed.</b> The board drew only a card paid in full. The built page adds the minimum, the day it is due, the days left and the next statement, and the rock stays dark until the statement is paid.",
+			"<b>No arrows on a card.</b> The board had the two round arrows at the ends of a card's dates. The built card has none: it is turned over by its label or its button.",
+			"<b>The line over the name.</b> On a laptop the board wrote the type of loan and the home it is on. The built page leaves both out there, and the home has its own row lower down, “What it is on”, which leads to its page.",
+			"<b>What one course of stone is worth.</b> The board said “One course is £20,000”, and that the dark stone was 84% of the loan. The built page says neither. It says what the dark and the green are, and how much was borrowed.",
+			"<b>A loan that is paid off is not shown here.</b> The board drew one, with its chain on the grass. None of the made-up households has a finished loan, so that page was not compared, and nor was a loan closed with money still owed."
+		]
+	},
+	{
+		"key": "search",
+		"name": "Web v8 · Search on Assets and Debts",
+		"keys": "MA-502",
+		"lead": "One search field on Assets and on Debts, as it is built. It opens on every type you hold, narrows as you type, and takes you to a record's own page or to a whole type on the picture.",
+		"shots": [
+			{
+				"cap": "As built · Laptop 1440 · Assets, every type · Light",
+				"world": "v5",
+				"spec": "/assets@desk::click:[role=combobox];wait:900"
+			},
+			{
+				"cap": "As built · Phone 390 · Assets, every type · Dark",
+				"world": "v5",
+				"spec": "/assets@phone@dark::click:[data-testid^='mp.find.'];wait:900"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Assets, fd typed · Dark",
+				"world": "v5",
+				"spec": "/assets@desk@dark::click:[role=combobox];wait:500;type:fd;wait:900"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Assets, fd in 2027 · Light",
+				"world": "v5",
+				"spec": "/assets@desk::click:[role=combobox];wait:500;type:fd;wait:500;click:[data-chip='year:2027'];wait:900"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Debts, every type · Light",
+				"world": "v5",
+				"spec": "/debts@desk::click:[role=combobox];wait:900"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Debts, a year typed · Light",
+				"world": "v5",
+				"spec": "/debts@desk::click:[role=combobox];wait:500;type:2030;wait:900"
+			},
+			{
+				"cap": "As built · Phone 390 · Debts, house typed · Light",
+				"world": "v5",
+				"spec": "/debts@phone::click:[data-testid^='mp.find.'];wait:500;type:house;wait:900"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Debts, the home loans on the picture · Light",
+				"world": "v5",
+				"spec": "/debts@desk::click:[role=combobox];wait:500;type:home loan;wait:500;key:Enter;wait:700;key:Enter;wait:2500"
+			},
+			{
+				"cap": "As built · Laptop 1440 · Assets, fd typed, amounts hidden · Light",
+				"world": "v5",
+				"spec": "/assets@desk@hidden::click:[role=combobox];wait:500;type:fd;wait:900"
+			}
+		],
+		"notes": [
+			"<b>What these pictures are.</b> They are of the built page on made-up figures, taken 2 Jan 2027. The made-up household's own day is 2 Dec 2026, so \"This year\" means 2026, and some names and banks differ from the board's.",
+			"<b>A record opens its own page.</b> The board took the picture to the record's island and opened a card there, with a button saying \"Go to it\". Built, choosing a record opens its own page on both Assets and Debts, so the button says \"Open its page\" (MA-502).",
+			"<b>A type goes to the picture with its records.</b> The board did not draw this step. Built, Assets brings the island forward, with the records that fit in colour and the rest pale; Debts shows that type's loans alone, listed beside the picture (MA-502).",
+			"<b>No totals are added up.</b> The board put a sum beside \"4 found\", and £23,625 on the nine deposits of 2027. Built, the count stands alone, and a type shows its amount only when all of it was found.",
+			"<b>A home being built is its own type on Debts.</b> The board had six types, with that loan among three home loans. Built, there are seven tiles, so on a phone the first one, Mortgage, runs the full width.",
+			"<b>The five large tiles on Assets hold one thing each.</b> The board put each type's whole island on its tile, with everything on it. Built, each shows one drawn picture on a small island: a house, a rocking chair, a group of towers, a safe, a bank.",
+			"<b>The small pictures say more.</b> On the board every deposit had the same safe. Built, the gold on a safe's dial differs from deposit to deposit, and the one that is locked with no date has a padlock.",
+			"<b>Joint is not a choice under Whose.</b> The board offered Joint beside each person. Built, a joint record counts for each person who owns it, so the counts under Whose can add up to more than the number of records.",
+			"<b>Rates stay when amounts are hidden.</b> The board also covered the rate inside a deposit's name. Built, \"Fixed Deposit @7.3%\" can still be read and only amounts are covered, because the page's rule for hidden amounts leaves rates showing. The results go by name, as drawn.",
+			"<b>Looked at lately is new.</b> After you have opened a record from the search, the open field also lists it under \"Looked at lately\", marked \"On this device\". No board shows it. The list is dropped at sign-out (MA-502).",
+			"<b>Amounts keep to their own tile.</b> The board drew pounds only, on a wide laptop and on phones of ordinary width. Built, in rupees on a phone 320 wide, amounts on tiles side by side are written short, such as ₹2.5 Cr; on a smaller laptop the seven debt tiles stand in two rows.",
+			"<b>The field needs a record to find.</b> It is there whenever there is at least one record. With nothing owned, or nothing owed, the page has no field; the board did not draw that case (MA-502)."
+		]
+	}
+]

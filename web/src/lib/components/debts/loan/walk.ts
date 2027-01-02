@@ -120,11 +120,11 @@ export function wayOf(
 	};
 }
 
-/** The months are one after another, so a month's place is how far it is from the first. */
-export const placeOf = (way: Pick<Way, 'first' | 'last'>, t: MonthNo): number =>
-	Math.round(Math.max(way.first, Math.min(way.last, t))) - way.first;
-
 /* ---------- what a month says ---------- */
+
+/** The months are one after another, so a month's place is how far it is from the first. */
+const placeOf = (way: Pick<Way, 'first' | 'last'>, t: MonthNo): number =>
+	Math.round(Math.max(way.first, Math.min(way.last, t))) - way.first;
 
 export interface Said {
 	t: MonthNo;
@@ -145,6 +145,14 @@ export interface Said {
 
 const some = (fig: Fig | undefined): fig is Fig => fig !== undefined && /[1-9]/.test(fig.amount);
 const text = (words: string): Bit => ({ text: words });
+
+/** What is left at a month beside the first plan, and on which side of it: under nothing, the loan is behind and stands
+ * above it. None where it is on it, or hidden. */
+export function besidePlan(below: Fig | undefined): { side: 'above' | 'below'; fig: Fig } | undefined {
+	if (!some(below)) return undefined;
+	const behind = below.amount.startsWith('-');
+	return { side: behind ? 'above' : 'below', fig: { ...below, amount: below.amount.replace(/^-/, '') } };
+}
 
 /** "Overpaid · Fri 1 Mar 2024, £5,000: shortened the term by 8 months." */
 function told(event: DatedRow, fig: boolean): Bit[] {
@@ -215,14 +223,15 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 					label: 'Still to pay',
 					total: m.still,
 					parts: [
-						{ bed: 'left', fig: m.left, say: 'the loan' },
-						{ bed: 'to-come', fig: m.interestLeft, say: 'interest' }
+						{ bed: 'left', fig: m.left, say: 'the loan', y: m.cut?.left },
+						{ bed: 'to-come', fig: m.interestLeft, say: 'interest', y: m.cut?.interestLeft }
 					]
 				}
 			: undefined;
 
 	function line(t: MonthNo, m: LoanMonth | undefined, stop: Stop | undefined): Bit[] {
-		const below = m && some(m.below) ? [text(' '), { fig: m.below }, text(' below the first plan.')] : [];
+		const plan = besidePlan(m?.below);
+		const below = plan ? [text(' '), { fig: plan.fig }, text(` ${plan.side} the first plan.`)] : [];
 		const made = draw.soFar?.payments;
 		if (stop?.id === 'today')
 			return [
@@ -288,14 +297,4 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 /** The cut before the first payment: nothing is paid, so what the first took is still to come. */
 export function opened(cut: NonNullable<LoanMonth['cut']>): { left: number; toCome: number } {
 	return { left: cut.off + cut.left, toCome: cut.interest + cut.interestLeft };
-}
-
-/** The letters a line of the card beside the picture holds, a few short of what it could. */
-const LINE = 46;
-/** An amount is drawn with its currency and its commas. */
-const FIGURE = 10;
-/** How many lines the longest of these takes there, three at most: the card keeps as many, and no empty ones. */
-export function linesOf(says: readonly (readonly Bit[])[]): number {
-	const long = says.map((bits) => bits.reduce((n, b) => n + (b.fig ? FIGURE : (b.text ?? '').length), 0));
-	return Math.max(1, Math.min(3, Math.ceil(Math.max(0, ...long) / LINE)));
 }

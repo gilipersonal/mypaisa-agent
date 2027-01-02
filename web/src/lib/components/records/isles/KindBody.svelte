@@ -58,7 +58,7 @@
 		return trail?.steps.find((s) => s.way === step.way);
 	});
 	/** The list holds these alone when the list of the kind could not say why. */
-	const some = $derived(front.who !== undefined || front.where !== undefined || front.step !== undefined);
+	const some = $derived([front.who, front.where, front.step, front.only].some((x) => x !== undefined));
 	const rows = $derived(things.flatMap((t) => front.records.get(t.id)?.row ?? []));
 	const partOf = (id: string) =>
 		front.step && front.records.get(id)?.row?.moved?.find((m) => m.way === front.step?.way)?.fig;

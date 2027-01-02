@@ -13,6 +13,8 @@
 #                           a record (MA-148); dev, and the owner's own database, the owner alone
 #   scripts/seed.sh link local|dev <record-id> <sources.json>   which of the record's figures its kept files gave
 #                           (MA-463): the same guards as keep's
+#   scripts/seed.sh upgrade local|dev [--write]   the kind versions the household lacks, and its properties moved to the
+#                           newest (MA-503): a dry run unless --write; the same guards as link's
 #
 # prod is never seeded. Exit 0: seeded, or nothing left to do; 1: the file refused, a conflict with what is stored, a
 # failed check after writing, the table missing, or the endpoint not answering or no AWS credentials; 2: a refusal
@@ -34,6 +36,12 @@
 # agents, and from anything but an interactive terminal). dev writes to AWS dev's table and mypaisa-dev-documents, the
 # owner alone. A relative file is read from where this runs. `link` (MA-463, files-design §12) then says which of the
 # record's payments, balances and details each kept file gave: every one is matched to the record before any is written.
+#
+# `upgrade` (MA-503, backend/src/mypaisa_agent/seed/upgrade.py) is for a household seeded before its kinds had a new
+# version: until it is run, a home already on record cannot be told what it is. It adds the missing versions, moves each
+# property with an event that changes no figure, and writes nothing a second time. local writes to DynamoDB Local at
+# MYPAISA_DYNAMODB_ENDPOINT alone; dev to AWS dev's table, the owner alone. A seed over a table that is there already
+# stops at its first property, before an upgrade and after one: a table is seeded whole (stack.sh reset; dev --replace).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -42,7 +50,7 @@ owner_volume=mypaisa-local-ddb-owner
 
 die() { printf 'seed: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 under_claude() { [[ -n "${CLAUDECODE:-}" || -n "${CLAUDE_CODE_ENTRYPOINT:-}" ]]; }
 
@@ -150,6 +158,30 @@ keep() {
     --file "$file" ${extra[@]+"${extra[@]}"}
 }
 
+upgrade() {
+  # scripts/seed.sh upgrade local|dev [--write]: a dry run unless --write, with link's guards less the file store's
+  local where="${1:-}" write=""
+  [[ "$where" == local || "$where" == dev ]] || die "upgrade takes local or dev, then --write to write it"
+  shift
+  if [[ "${1:-}" == --write ]]; then write=--write; shift; fi
+  [[ $# -eq 0 ]] || die "upgrade takes [--write] after local or dev, not $1"
+  environment_is "$where"
+  if [[ "$where" == local ]]; then
+    [[ -n "${MYPAISA_DYNAMODB_ENDPOINT:-}" ]] ||
+      die "local needs MYPAISA_DYNAMODB_ENDPOINT, DynamoDB Local's address: http://127.0.0.1:8000 while the stack is up"
+    if owner_up; then
+      if under_claude; then die "the owner's database is up: his records are his alone, refused inside Claude Code"; fi
+      interactive || die "the owner's database is up: his records are upgraded only from an interactive terminal"
+    fi
+  else
+    if under_claude; then die "dev's records are the owner's alone to upgrade: refused inside Claude Code and its agents"; fi
+    interactive || die "dev's records are upgraded only from an interactive terminal"
+    [[ -z "${MYPAISA_DYNAMODB_ENDPOINT+set}" ]] || die "dev writes to AWS's own DynamoDB: unset MYPAISA_DYNAMODB_ENDPOINT"
+  fi
+  export MYPAISA_SEED_ENTRY=seed.sh
+  exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed upgrade --target "$where" ${write:+"$write"}
+}
+
 target="${1:-}"
 if [[ "$target" == keep || "$target" == link ]]; then
   keep "$@"
@@ -157,6 +189,10 @@ fi
 if [[ "$target" == claim ]]; then
   shift
   claim "$@"
+fi
+if [[ "$target" == upgrade ]]; then
+  shift
+  upgrade "$@"
 fi
 replace=""
 if [[ "$target" == dev && "${2:-}" == --replace ]]; then

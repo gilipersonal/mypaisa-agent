@@ -177,6 +177,69 @@
         ]
       }
     ],
+    "time": {
+      "here": 0,
+      "share": {
+        "count": 6,
+        "kind": "slice",
+        "of": "everything in Investments",
+        "others": {
+          "amount": "57140",
+          "currency": "GBP"
+        },
+        "owners": [
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            },
+            "name": "Mani",
+            "share": 1.0
+          }
+        ],
+        "share": 0.0338,
+        "taken": "2026-09-30",
+        "takenLabel": "Wed 30 Sep 2026",
+        "total": {
+          "amount": "59140",
+          "currency": "GBP"
+        }
+      },
+      "shows": "plain",
+      "stops": [
+        {
+          "at": 0.0,
+          "day": "2026-09-30",
+          "done": true,
+          "fig": {
+            "amount": "220000",
+            "currency": "INR"
+          },
+          "id": "now",
+          "label": "Wed 30 Sep 2026",
+          "lights": [
+            "age",
+            "share"
+          ],
+          "mark": "value",
+          "name": "Valued",
+          "short": "Sep 2026",
+          "size": 1.0,
+          "text": [
+            {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was its value on Wed 30 Sep 2026, 12 weeks ago. No other value is on record."
+            }
+          ]
+        }
+      ],
+      "today": 1.0
+    },
     "today": "2026-12-21"
   },
   "sections": [
@@ -381,5 +444,7 @@
     "amount": "220000",
     "currency": "INR"
   },
-  "valueNote": "on Wed 30 Sep 2026"
+  "valueNote": "on Wed 30 Sep 2026",
+  "what": "investment_account",
+  "where": "IN"
 }

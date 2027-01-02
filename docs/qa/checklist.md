@@ -183,3 +183,14 @@ Lessons 1 and 21 are split: their record halves stay in the review rule.
       the "no clear view" card;
     - the proof page invented a shadow stage and a monthly restart;
     - similar days were counted 31 against §19.4's 30 (numbered before MA-307; that section went with the Forecaster).
+
+## From QA on the built pages (MA-501, 2 Jan 2027)
+
+- **One tap does one thing.** Tap with real touch events, in both engines, on everything a picture opens: what opens under
+  the finger must not get the same tap's click (a loan's sheet opened and closed; on Debts one tap went two steps).
+- **Sizes between the named ones.** Look at 820, 900, 1100 and 1180 as well as 390 and 1440: amounts ran under each other
+  only there.
+- **Nothing lies over a control.** Hit-test every button at several points, near and far, not its middle alone.
+- **Safari gives a pressed button no focus.** Press every button inside a search or a menu that closes when the field
+  loses the keyboard.
+- **A large figure and the sentence under it say the same thing,** at every date the page can stand on.

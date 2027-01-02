@@ -107,7 +107,7 @@ def kind_note(kind: str, items: Sequence[Weighed]) -> str:
             return plural(n, "investment")
         return "1 fund or share" if n == 1 else f"{n} funds and shares"
     if kind == "deposits":
-        return "1 fixed term" if n == 1 else f"{n} fixed terms"
+        return plural(n, "deposit")
     return "1 account or pot" if n == 1 else f"{n} accounts and pots"
 
 

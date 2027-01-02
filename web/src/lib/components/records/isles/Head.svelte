@@ -54,3 +54,10 @@
 		{/if}
 	</div>
 {/if}
+
+<style>
+	/* the keyboard lands on it and goes on from there: it is nothing to press, and a ring would lie over the amount */
+	.asl-nm:focus-visible {
+		outline: none;
+	}
+</style>

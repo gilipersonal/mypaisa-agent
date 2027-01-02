@@ -1,0 +1,526 @@
+{
+	"id": "terms_no_rate",
+	"kind": "debt",
+	"over": "Personal loan · UK · Akash’s",
+	"title": "Personal loan · Oak",
+	"sub": "Ends Dec 2028",
+	"value": {"amount": "2400", "currency": "GBP"},
+	"valueNote": "left to pay",
+	"line": "Of £3,600 borrowed over 3 years, payments from Sat 10 Jan 2026. 12 payments made, 24 to go.",
+	"chips": [{"tone": "add", "icon": "circle-check", "text": "On its original plan"}, {"tone": "neutral", "icon": "calendar", "text": "Ends Sun 10 Dec 2028"}],
+	"admin": true,
+	"ask": "Ask about Personal loan · Oak",
+	"update": "Update Personal loan · Oak",
+	"sections": [
+		{
+			"kind": "chart",
+			"chart": {
+				"kind": "line",
+				"value": [
+					[0.0, 1.0],
+					[0.0, 0.9722222222222222],
+					[0.02910798122065728, 0.9444444444444444],
+					[0.05539906103286385, 0.9166666666666666],
+					[0.08450704225352113, 0.8888888888888888],
+					[0.11267605633802817, 0.8611111111111112],
+					[0.14178403755868543, 0.8333333333333334],
+					[0.1699530516431925, 0.8055555555555556],
+					[0.19906103286384977, 0.7777777777777778],
+					[0.22816901408450704, 0.75],
+					[0.2563380281690141, 0.7222222222222222],
+					[0.28544600938967135, 0.6944444444444444],
+					[0.3136150234741784, 0.6666666666666666]
+				],
+				"dashed": [
+					[0.3427230046948357, 0.6666666666666666],
+					[0.3427230046948357, 0.6388888888888888],
+					[0.37183098591549296, 0.6111111111111112],
+					[0.39812206572769954, 0.5833333333333334],
+					[0.4272300469483568, 0.5555555555555556],
+					[0.45539906103286387, 0.5277777777777778],
+					[0.48450704225352115, 0.5],
+					[0.5126760563380282, 0.4722222222222222],
+					[0.5417840375586854, 0.4444444444444444],
+					[0.5708920187793427, 0.4166666666666667],
+					[0.5990610328638498, 0.3888888888888889],
+					[0.6281690140845071, 0.3611111111111111],
+					[0.6563380281690141, 0.3333333333333333],
+					[0.6854460093896714, 0.3055555555555556],
+					[0.7145539906103286, 0.2777777777777778],
+					[0.7417840375586855, 0.25],
+					[0.7708920187793428, 0.2222222222222222],
+					[0.7990610328638498, 0.19444444444444445],
+					[0.828169014084507, 0.16666666666666666],
+					[0.856338028169014, 0.1388888888888889],
+					[0.8854460093896713, 0.1111111111111111],
+					[0.9145539906103286, 0.08333333333333333],
+					[0.9427230046948357, 0.05555555555555555],
+					[0.971830985915493, 0.027777777777777776],
+					[1.0, 0.0]
+				],
+				"ys": [],
+				"xs": [{"label": "Jan 2026", "at": 0.0}, {"label": "2027", "at": 0.3427230046948357}, {"label": "Dec 2028", "at": 1.0}],
+				"scaleRight": true,
+				"dots": [{"x": 0.3136150234741784, "y": 0.6666666666666666, "amount": {"amount": "2400", "currency": "GBP"}, "pre": "Now "}],
+				"legend": [{"key": "line", "text": "Paid down"}, {"key": "dash", "text": "The schedule ahead"}],
+				"aria": "The balance from Jan 2026, as paid, against the plan to Dec 2028"
+			}
+		},
+		{
+			"kind": "stats",
+			"title": "The loan",
+			"aside": "as recorded",
+			"cols": 3,
+			"stats": [
+				{"id": "payment", "label": "Payment", "fig": {"amount": "100", "currency": "GBP"}, "note": "on the 10th · not autopay"},
+				{"id": "frees", "label": "Then frees", "fig": {"amount": "100", "currency": "GBP"}, "note": "a month, from Jan 2029"}
+			],
+			"note": "The payment and the end date are worked out from the terms, so they are not edited themselves. No rate is on record, so no interest is counted.",
+			"noteIcon": "square-function"
+		},
+		{
+			"kind": "events",
+			"title": "Events",
+			"aside": "12 payments made",
+			"rows": [
+				{
+					"id": "next",
+					"icon": "bell",
+					"title": "Next: Sun 10 Jan",
+					"note": "MyPaisa asks: was January’s EMI paid?",
+					"fig": {"amount": "100", "currency": "GBP"},
+					"chip": {"tone": "info", "text": "Due"}
+				},
+				{
+					"id": "last",
+					"icon": "calendar-check",
+					"title": "Payment · Thu 10 Dec 2026",
+					"note": "autopay, in this week’s digest",
+					"fig": {"amount": "100", "currency": "GBP"}
+				},
+				{"id": "first", "icon": "flag", "title": "Borrowed · first payment Sat 10 Jan 2026", "note": "over 3 years", "fig": {"amount": "3600", "currency": "GBP"}}
+			],
+			"history": {
+				"open": "Show all 12 payments",
+				"title": "Every payment",
+				"sub": [{"text": "12 payments: "}, {"fig": {"amount": "1200", "currency": "GBP"}}, {"text": " paid"}],
+				"years": [
+					{
+						"label": "2026",
+						"said": [{"fig": {"amount": "1200", "currency": "GBP"}}, {"text": " paid"}],
+						"rows": [
+							{"id": "2026-12-10.payment", "day": "Thu 10 Dec", "on": "Thu 10 Dec 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-11-10.payment", "day": "Tue 10 Nov", "on": "Tue 10 Nov 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-10-10.payment", "day": "Sat 10 Oct", "on": "Sat 10 Oct 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-09-10.payment", "day": "Thu 10 Sep", "on": "Thu 10 Sep 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-08-10.payment", "day": "Mon 10 Aug", "on": "Mon 10 Aug 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-07-10.payment", "day": "Fri 10 Jul", "on": "Fri 10 Jul 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-06-10.payment", "day": "Wed 10 Jun", "on": "Wed 10 Jun 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-05-10.payment", "day": "Sun 10 May", "on": "Sun 10 May 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-04-10.payment", "day": "Fri 10 Apr", "on": "Fri 10 Apr 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-03-10.payment", "day": "Tue 10 Mar", "on": "Tue 10 Mar 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-02-10.payment", "day": "Tue 10 Feb", "on": "Tue 10 Feb 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}},
+							{"id": "2026-01-10.payment", "day": "Sat 10 Jan", "on": "Sat 10 Jan 2026", "what": "Payment", "fig": {"amount": "100", "currency": "GBP"}}
+						]
+					}
+				],
+				"worked": {"title": "Worked out from the loan’s terms", "text": [{"fig": {"amount": "3600", "currency": "GBP"}, "strong": true}, {"text": " over 3 years"}]},
+				"foot": []
+			}
+		},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "terms_no_rate",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "terms_no_rate",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "terms_no_rate",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "terms_no_rate",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{
+					"id": "matures",
+					"label": "Matures or ends",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "terms_no_rate",
+						"field": "ends",
+						"kind": "date",
+						"label": "Matures or ends",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Anything worked out from the date follows it."
+					}
+				},
+				{
+					"id": "rate",
+					"label": "Rate",
+					"value": "Not on record",
+					"blank": true,
+					"edit": {
+						"recordId": "terms_no_rate",
+						"field": "rate",
+						"kind": "rate",
+						"label": "Rate, a year",
+						"current": "0",
+						"unit": "%",
+						"note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the payment stays as recorded."
+					}
+				},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
+		"title": "Personal loan",
+		"by": "Oak",
+		"tone": "c3",
+		"who": "Akash’s",
+		"end": {
+			"how": "payments",
+			"say": [{"text": "Its last payment is in Dec 2028."}],
+			"month": "2028-12",
+			"label": "Dec 2028",
+			"frees": {"amount": "100", "currency": "GBP"}
+		},
+		"draw": {
+			"kind": "loan",
+			"way": "repays",
+			"top": {"amount": "3600", "currency": "GBP"},
+			"topIs": "borrowed",
+			"leftY": 0.6667,
+			"off": {"amount": "1200", "currency": "GBP"},
+			"toCome": 24,
+			"toGo": 24,
+			"since": "today",
+			"years": [
+				{
+					"year": 2027,
+					"payments": 12,
+					"made": 0,
+					"paid": {"amount": "1200", "currency": "GBP"},
+					"off": {"amount": "1200", "currency": "GBP"},
+					"left": {"amount": "1200", "currency": "GBP"},
+					"offY": 0.3333,
+					"leftY": 0.3333
+				},
+				{
+					"year": 2028,
+					"payments": 12,
+					"made": 0,
+					"paid": {"amount": "1200", "currency": "GBP"},
+					"off": {"amount": "1200", "currency": "GBP"},
+					"left": {"amount": "0", "currency": "GBP"},
+					"offY": 0.3333,
+					"leftY": 0.0
+				}
+			],
+			"months": [
+				{
+					"month": "2027-01",
+					"label": "Jan 2027",
+					"left": {"amount": "2300", "currency": "GBP"},
+					"leftY": 0.6389,
+					"n": 1,
+					"paid": {"amount": "100", "currency": "GBP"},
+					"off": {"amount": "100", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-02",
+					"label": "Feb 2027",
+					"left": {"amount": "2200", "currency": "GBP"},
+					"leftY": 0.6111,
+					"n": 2,
+					"paid": {"amount": "200", "currency": "GBP"},
+					"off": {"amount": "200", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-03",
+					"label": "Mar 2027",
+					"left": {"amount": "2100", "currency": "GBP"},
+					"leftY": 0.5833,
+					"n": 3,
+					"paid": {"amount": "300", "currency": "GBP"},
+					"off": {"amount": "300", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-04",
+					"label": "Apr 2027",
+					"left": {"amount": "2000", "currency": "GBP"},
+					"leftY": 0.5556,
+					"n": 4,
+					"paid": {"amount": "400", "currency": "GBP"},
+					"off": {"amount": "400", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-05",
+					"label": "May 2027",
+					"left": {"amount": "1900", "currency": "GBP"},
+					"leftY": 0.5278,
+					"n": 5,
+					"paid": {"amount": "500", "currency": "GBP"},
+					"off": {"amount": "500", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-06",
+					"label": "Jun 2027",
+					"left": {"amount": "1800", "currency": "GBP"},
+					"leftY": 0.5,
+					"n": 6,
+					"paid": {"amount": "600", "currency": "GBP"},
+					"off": {"amount": "600", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-07",
+					"label": "Jul 2027",
+					"left": {"amount": "1700", "currency": "GBP"},
+					"leftY": 0.4722,
+					"n": 7,
+					"paid": {"amount": "700", "currency": "GBP"},
+					"off": {"amount": "700", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-08",
+					"label": "Aug 2027",
+					"left": {"amount": "1600", "currency": "GBP"},
+					"leftY": 0.4444,
+					"n": 8,
+					"paid": {"amount": "800", "currency": "GBP"},
+					"off": {"amount": "800", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-09",
+					"label": "Sep 2027",
+					"left": {"amount": "1500", "currency": "GBP"},
+					"leftY": 0.4167,
+					"n": 9,
+					"paid": {"amount": "900", "currency": "GBP"},
+					"off": {"amount": "900", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-10",
+					"label": "Oct 2027",
+					"left": {"amount": "1400", "currency": "GBP"},
+					"leftY": 0.3889,
+					"n": 10,
+					"paid": {"amount": "1000", "currency": "GBP"},
+					"off": {"amount": "1000", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-11",
+					"label": "Nov 2027",
+					"left": {"amount": "1300", "currency": "GBP"},
+					"leftY": 0.3611,
+					"n": 11,
+					"paid": {"amount": "1100", "currency": "GBP"},
+					"off": {"amount": "1100", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-12",
+					"label": "Dec 2027",
+					"left": {"amount": "1200", "currency": "GBP"},
+					"leftY": 0.3333,
+					"n": 12,
+					"paid": {"amount": "1200", "currency": "GBP"},
+					"off": {"amount": "1200", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-01",
+					"label": "Jan 2028",
+					"left": {"amount": "1100", "currency": "GBP"},
+					"leftY": 0.3056,
+					"n": 13,
+					"paid": {"amount": "1300", "currency": "GBP"},
+					"off": {"amount": "1300", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-02",
+					"label": "Feb 2028",
+					"left": {"amount": "1000", "currency": "GBP"},
+					"leftY": 0.2778,
+					"n": 14,
+					"paid": {"amount": "1400", "currency": "GBP"},
+					"off": {"amount": "1400", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-03",
+					"label": "Mar 2028",
+					"left": {"amount": "900", "currency": "GBP"},
+					"leftY": 0.25,
+					"n": 15,
+					"paid": {"amount": "1500", "currency": "GBP"},
+					"off": {"amount": "1500", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-04",
+					"label": "Apr 2028",
+					"left": {"amount": "800", "currency": "GBP"},
+					"leftY": 0.2222,
+					"n": 16,
+					"paid": {"amount": "1600", "currency": "GBP"},
+					"off": {"amount": "1600", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-05",
+					"label": "May 2028",
+					"left": {"amount": "700", "currency": "GBP"},
+					"leftY": 0.1944,
+					"n": 17,
+					"paid": {"amount": "1700", "currency": "GBP"},
+					"off": {"amount": "1700", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-06",
+					"label": "Jun 2028",
+					"left": {"amount": "600", "currency": "GBP"},
+					"leftY": 0.1667,
+					"n": 18,
+					"paid": {"amount": "1800", "currency": "GBP"},
+					"off": {"amount": "1800", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-07",
+					"label": "Jul 2028",
+					"left": {"amount": "500", "currency": "GBP"},
+					"leftY": 0.1389,
+					"n": 19,
+					"paid": {"amount": "1900", "currency": "GBP"},
+					"off": {"amount": "1900", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-08",
+					"label": "Aug 2028",
+					"left": {"amount": "400", "currency": "GBP"},
+					"leftY": 0.1111,
+					"n": 20,
+					"paid": {"amount": "2000", "currency": "GBP"},
+					"off": {"amount": "2000", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-09",
+					"label": "Sep 2028",
+					"left": {"amount": "300", "currency": "GBP"},
+					"leftY": 0.0833,
+					"n": 21,
+					"paid": {"amount": "2100", "currency": "GBP"},
+					"off": {"amount": "2100", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-10",
+					"label": "Oct 2028",
+					"left": {"amount": "200", "currency": "GBP"},
+					"leftY": 0.0556,
+					"n": 22,
+					"paid": {"amount": "2200", "currency": "GBP"},
+					"off": {"amount": "2200", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-11",
+					"label": "Nov 2028",
+					"left": {"amount": "100", "currency": "GBP"},
+					"leftY": 0.0278,
+					"n": 23,
+					"paid": {"amount": "2300", "currency": "GBP"},
+					"off": {"amount": "2300", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				},
+				{
+					"month": "2028-12",
+					"label": "Dec 2028",
+					"left": {"amount": "0", "currency": "GBP"},
+					"leftY": 0.0,
+					"n": 24,
+					"paid": {"amount": "2400", "currency": "GBP"},
+					"off": {"amount": "2400", "currency": "GBP"},
+					"pay": {"fig": {"amount": "100", "currency": "GBP"}}
+				}
+			],
+			"marks": [{"id": "first", "day": "2026-01-10"}, {"id": "last", "day": "2026-12-10"}, {"id": "next", "day": "2027-01-10"}],
+			"read": "2026-12-24",
+			"reads": [
+				{"day": "2026-01-10", "left": {"amount": "2400", "currency": "GBP"}, "leftY": 0.6667},
+				{"day": "2026-12-24", "left": {"amount": "2400", "currency": "GBP"}, "leftY": 0.6667}
+			]
+		}
+	}
+}

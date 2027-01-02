@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TestIDs } from '#lib/test-ids.ts';
 import type { DebtsDrawn } from '#lib/wealth/debt-drawn.ts';
 import type { DebtsPage } from '#lib/wealth/records.ts';
 import { dated, endless, only, threefold, WHOLE } from './cases.ts';
@@ -116,6 +117,48 @@ describe('MA-496: the page of Debts', () => {
 		expect(words(html)).toContain('No loan is owed');
 		expect(html).not.toContain('role="tab"');
 		expect(words(draw(only(() => false)))).toContain('A loan or a card you add starts the range.');
+	});
+
+	it('MA-502 R1-f706 QA-s4: there is a field to look in wherever there is a debt, one included, and none with none', () => {
+		for (const [width, id] of [
+			[390, TestIDs.findOpen],
+			[1440, TestIDs.findInput]
+		] as const) {
+			at(width);
+			for (const name of ['the sample', 'one loan', 'a card alone', 'one loan and a card'])
+				expect(draw(PAGES[name] ?? WHOLE).split(`data-testid="${id}"`), `${name} at ${String(width)}`).toHaveLength(2);
+			expect(draw(only(() => false))).not.toContain(`data-testid="${id}"`);
+		}
+	});
+
+	it('MA-502 R1-f705 QA-s3: a kind the search brings is listed whole, each a press from its own page, with the api’s own sum', () => {
+		const page = PAGES['the household in pounds'] ?? WHOLE;
+		const type = page.drawn.types?.find((t) => t.count > 1);
+		const ids = page.drawn.debts.filter((d) => d.kind === 'car_loan').map((d) => d.id);
+		expect([type !== undefined, ids.length > 1]).toEqual([true, true]);
+		const some = { what: 'car_loan', name: 'Car loans', each: 'Car loan', ids: [...ids, 'card'] };
+		for (const phone of [false, true]) {
+			const html = draw(page, { show: 'together', some, phone });
+			for (const id of some.ids) expect(html, id).toContain(`/debts/${id}"`);
+			expect(words(html)).toContain(`Car loans`);
+			expect(words(html)).toContain(`${String(some.ids.length)} of ${String(page.drawn.debts.length)} debts`);
+			expect(html).not.toContain('class="fg"'); // the card makes them no kind of the api's, so nothing is added up here
+			const sum = page.drawn.types?.find((t) => t.what === 'car_loan')?.fig.amount ?? '';
+			const whole = words(draw(page, { show: 'together', some: { ...some, ids }, phone }));
+			expect(whole.replaceAll(',', '')).toContain(`£${sum}`);
+			expect(words(draw(page, { show: 'together', some: { ...some, ids }, phone, hidden: true }))).not.toMatch(FIGURE);
+		}
+	});
+
+	it('MA-502: a loan’s terms hold no dot of their own, so that none is left at the end of a line', () => {
+		const some = { what: 'car_loan', name: 'Car loans', each: 'Car loan', ids: ['car', 'card'] };
+		const html = draw(WHOLE, { show: 'together', some });
+		const terms = html.split('class="dr-terms"').slice(1);
+		expect(terms).toHaveLength(2);
+		for (const one of terms) expect(one.slice(0, one.indexOf('</a>'))).not.toContain('·');
+		expect(words(html)).toMatch(/Akash £347 a month ends Feb 2029/);
+		const css = readFileSync(new URL('../../../styles/debts-page.css', import.meta.url), 'utf8');
+		expect(css).toMatch(/\n\.dr-terms \{[^}]*margin-left: -12px;[^}]*clip-path: inset\(0 0 0 12px\);/);
 	});
 
 	it('MA-496: several cards: each is named with its own amount and holder, and each is one press from its page', () => {

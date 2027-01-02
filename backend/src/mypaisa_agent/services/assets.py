@@ -28,7 +28,7 @@ import asyncio
 from collections import defaultdict
 
 from mypaisa_agent.core.errors import NoRatesError, NoSettingsError, RecordUnreadableError
-from mypaisa_agent.domain.access import can_open, can_see, sharers, tabs
+from mypaisa_agent.domain.access import can_open, reads_asset, sharers, tabs
 from mypaisa_agent.domain.asset_sheet import AssetSheet
 from mypaisa_agent.domain.assets import AssetFigures, AssetFilters, AssetsPage
 from mypaisa_agent.domain.home import Holding, HouseholdFigures, Reader
@@ -93,7 +93,7 @@ def shown_to(viewer: Member, a: AssetFigures) -> AssetFigures:
         return tuple(
             h if h.spec.side is Side.DEBT else _without_typed(h)
             for h in holdings
-            if h.spec.side is Side.DEBT or can_see(viewer, h.record, shared)
+            if h.spec.side is Side.DEBT or reads_asset(viewer, h.record, shared)
         )
 
     holdings, others = kept(a.figures.holdings), kept(a.others)

@@ -1,7 +1,7 @@
 <script lang="ts">
-	// What a tile at the foot of an asset's page opens over it (MA-489, 1a): its events with every payment, what is not on
-	// record yet with a pencil each, its files, what to know, and any part of the record the picture does not say again. A
-	// row is corrected in its place, by the one editor the sheet holds.
+	// What a row of an asset's page opens over it (MA-489, MA-501): what is not on record yet with a
+	// pencil each, its files, and any part of the record the page does not say again. A row is corrected in its place, by
+	// the one editor the sheet holds.
 	import type { Snippet } from 'svelte';
 	import Eye from '@lucide/svelte/icons/eye';
 	import Lock from '@lucide/svelte/icons/lock';
@@ -12,15 +12,11 @@
 	import type { FileRow, RecordEdit } from '#lib/wealth/records.ts';
 	import type { GapAsk } from '#lib/wealth/trail.ts';
 	import Bits from '../Bits.svelte';
-	import DatedRows from '../DatedRows.svelte';
-	import History from '../History.svelte';
-	import Inside from '../Inside.svelte';
 	import { detailsFoot } from '../key-details.svelte.ts';
 	import Money from '../Money.svelte';
-	import Returns from '../Returns.svelte';
 	import SheetTrail from '../SheetTrail.svelte';
 	import WentIn from '../WentIn.svelte';
-	import { hush, type Over, type Parts } from './page.ts';
+	import type { Over, Parts } from './page.ts';
 
 	let {
 		what,
@@ -34,8 +30,7 @@
 		onSay,
 		editor,
 		after,
-		files,
-		ledger
+		files
 	}: {
 		what: Over;
 		parts: Parts;
@@ -51,8 +46,6 @@
 		editor: Snippet<[RecordEdit]>;
 		after: Snippet<[readonly string[]]>;
 		files: Snippet<[readonly FileRow[]]>;
-		/** The record's payments and balances, each with its pencils. */
-		ledger: Snippet;
 	} = $props();
 </script>
 
@@ -111,11 +104,6 @@
 	{#if under}
 		<p class="ftn mp-foot mp-ink2 pp"><Eye class="lc" aria-hidden="true" /><span>{under.text}</span></p>
 	{/if}
-{:else if what.kind === 'events' && parts.events}
-	{@const { rows, history, foot } = parts.events.section}
-	<DatedRows rows={masked ? hush(rows) : rows} />
-	{#if history}<History {history} uid="{uid}-h{parts.events.index}" />{/if}
-	{#if foot}<p class="mp-foot mp-ink2 pp">{foot}</p>{/if}
 {:else if what.kind === 'files' && parts.files}
 	{@const { rows, empty } = parts.files.section}
 	{#if rows.length > 0}
@@ -131,14 +119,6 @@
 	{:else}
 		<p class="mp-sub pp">{empty}</p>
 	{/if}
-{:else if what.kind === 'returns' && parts.returns}
-	<div class="pg-in">
-		<Returns section={parts.returns.section} {uid} {editing} {onEdit} {editor} {after} />
-	</div>
-{:else if what.kind === 'ledger'}
-	<div class="pg-in">{@render ledger()}</div>
-{:else if what.kind === 'inside' && parts.inside}
-	<div class="pg-in"><Inside section={parts.inside.section} id="{uid}-s{parts.inside.index}" /></div>
 {:else if what.kind === 'went_in' && parts.wentIn}
 	<div class="pg-in"><WentIn section={parts.wentIn.section} id="{uid}-s{parts.wentIn.index}" /></div>
 {:else if what.kind === 'others'}

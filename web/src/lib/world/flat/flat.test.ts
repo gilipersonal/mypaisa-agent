@@ -60,6 +60,10 @@ const drag = (from: number, to: number, y = 300, steps = 4, ms = 16): void => {
 	}
 	page.host.fire('pointerup', { clientX: to, clientY: y });
 };
+/** All that a tap sends. */
+const tap = (at: Record<string, unknown>): void => {
+	for (const event of ['pointerdown', 'pointerup', 'click']) page.host.fire(event, at);
+};
 
 describe('the drawn world opens', () => {
 	it('MA-497: it is there at once with the first island in front, says so once, and then nothing runs', () => {
@@ -139,6 +143,22 @@ describe('the drawn world opens', () => {
 		const all = [...homes, ...jars, ...things('pension', 2), ...things('tree', 12), ...things('boat', 1)];
 		expect(page.host.all('wf-thing')).toHaveLength(all.length);
 		expect(page.host.all('wf-thing').every((n) => n.childNodes.length > 0)).toBe(true);
+	});
+
+	it('MA-497 R2-f403: a deposit flies its flag by the day of the document, not by this device’s', () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: new Date('2026-12-05T12:00:00Z') });
+		const kvp = { id: 'kvp', what: 'kvp' as const, part: 1, pays: '2026-12-20' };
+		const isles: WorldIsle[] = [{ id: 'deposits', tone: 'c5', label: 'Deposits', part: 1, things: [kvp] }];
+		const high = (today?: string) => {
+			const w = open({ isles, stones: [], ...(today === undefined ? {} : { today }) });
+			w.near('deposits');
+			const { box } = spot(w, 'kvp');
+			w.free();
+			return box.b - box.t;
+		};
+		expect(high('2026-12-02')).toBeGreaterThan(high('2026-10-02') * 1.05);
+		// a document with no day of its own goes by today in London
+		expect(high()).toBe(high('2026-12-02'));
 	});
 
 	it('MA-497: before it has a size it waits, and it draws once it is given one', () => {
@@ -286,7 +306,8 @@ describe('the places the drawn world gives', () => {
 		page.host.clientWidth = 390;
 		w.fit();
 		page.run(16);
-		expect(Math.abs(spot(w, 'home0').x - 195)).toBeLessThan(40);
+		const { box } = spot(w, 'home0');
+		expect(Math.abs((box.l + box.r) / 2 - 195)).toBeLessThan(40);
 		w.fit();
 		expect(w.thing).toBe('home0');
 	});
@@ -372,6 +393,47 @@ describe('the figures in the drawn world', () => {
 		expect(spot(w, 'mortgage').size / full).toBeCloseTo(0.5, 2);
 	});
 
+	it('MA-503: each thing is drawn in its own colours, by day and by night, and the one stepped out with it', () => {
+		const w = open();
+		w.near({ kind: 'property', record: 'home1' });
+		const inks = (): string[] =>
+			page.host
+				.all('wf-thing')
+				.map((n) =>
+					JSON.stringify(n.childNodes, (key, v: unknown) =>
+						key === 'parent' ? undefined : v instanceof Map ? [...(v as Map<string, string>)] : v
+					)
+				);
+		const day = inks();
+		expect(day.every((said) => said.includes('var(--keep), var(--quiet)'))).toBe(true);
+		w.night(true);
+		const night = inks();
+		expect(night).toHaveLength(day.length);
+		night.forEach((said, i) => {
+			expect(said).not.toBe(day[i]);
+		});
+		const [ahead] = page.host.all('wf-on');
+		expect(ahead?.childNodes.length).toBeGreaterThan(0);
+		w.night(false);
+		expect(inks()).toEqual(day);
+	});
+
+	it('MA-503: a place is the highest point of a thing, its box still round its middle, and a press is on the box', () => {
+		const chair = { id: 'chair', part: 1, what: 'workplace_pension' as const };
+		const w = open({ isles: [{ id: 'pensions', tone: 'c2', label: 'Pensions', part: 1, things: [chair] }] });
+		w.near('pensions');
+		page.run(16);
+		const s = spot(w, 'chair');
+		const middle = (s.box.l + s.box.r) / 2;
+		expect(Math.abs(s.x - middle)).toBeGreaterThan(s.size * 0.3);
+		expect(s.low.x).toBeCloseTo(middle, 6);
+		const pick = vi.fn();
+		w.on('pick', pick);
+		const edge = { clientX: middle + (middle - s.x) * 1.4, clientY: (s.box.t + s.box.b) / 2 };
+		tap(edge);
+		expect(pick).toHaveBeenCalledWith({ kind: 'pensions', record: 'chair', stone: null });
+	});
+
 	it('MA-497: night and day change the sky and nothing of where things are', () => {
 		const w = open();
 		page.run(16);
@@ -436,15 +498,12 @@ describe('the hand on the drawn world', () => {
 		w.on('pick', (p) => picks.push(p));
 		const press = (id: string): void => {
 			const s = spot(w, id);
-			const at = { clientX: s.x, clientY: (s.box.t + s.box.b) / 2 };
-			page.host.fire('pointerdown', at);
-			page.host.fire('pointerup', at);
+			tap({ clientX: s.x, clientY: (s.box.t + s.box.b) / 2 });
 		};
 		press('mortgage');
 		press('card');
 		press('property');
-		page.host.fire('pointerdown', { clientX: 5, clientY: 5 });
-		page.host.fire('pointerup', { clientX: 5, clientY: 5 });
+		tap({ clientX: 5, clientY: 5 });
 		w.near('investments');
 		page.run(16);
 		press('tree0');
@@ -462,13 +521,38 @@ describe('the hand on the drawn world', () => {
 		w.on('pick', pick);
 		const button = new FakeNode('button');
 		const s = spot(w, 'property');
-		page.host.fire('pointerdown', { target: button, clientX: s.x, clientY: s.y + 30 });
-		page.host.fire('pointerup', { target: button, clientX: s.x, clientY: s.y + 30 });
+		tap({ target: button, clientX: s.x, clientY: s.y + 30 });
 		expect(pick).not.toHaveBeenCalled();
 		drag(700, 400);
 		expect(page.host.fire('click').preventDefault).toHaveBeenCalled();
 		vi.advanceTimersByTime(60);
 		expect(page.host.fire('click').preventDefault).not.toHaveBeenCalled();
+	});
+
+	it('MA-504 QA-h1: a tap is one press, and only its click says it, for what opens under the finger would get that', () => {
+		const w = open();
+		page.run(16);
+		const pick = vi.fn();
+		w.on('pick', pick);
+		const s = spot(w, 'property');
+		const at = { clientX: s.x, clientY: (s.box.t + s.box.b) / 2 };
+		const lift = (): void => {
+			page.host.fire('pointerdown', at);
+			page.host.fire('pointerup', at);
+		};
+		lift();
+		expect(pick).not.toHaveBeenCalled();
+		page.host.fire('click', at);
+		page.host.fire('click', at);
+		expect(pick).toHaveBeenCalledTimes(1);
+		// Safari gave the tap to the button beside it: that one acts, and the picture does not too
+		lift();
+		page.host.fire('click', { ...at, target: new FakeNode('button') });
+		// a tap with no click is none, and the next finger does not say it
+		lift();
+		page.host.fire('pointerdown', { target: new FakeNode('button') });
+		page.host.fire('click', at);
+		expect(pick).toHaveBeenCalledTimes(1);
 	});
 
 	it('MA-497: a slider on it keeps its own hand, a second finger is not heard, and up and down is the page', () => {
@@ -482,6 +566,30 @@ describe('the hand on the drawn world', () => {
 		page.host.fire('pointermove', { clientX: 690, clientY: 300 });
 		page.host.fire('pointercancel', { clientX: 690, clientY: 300 });
 		expect(w.front).toBe('property');
+	});
+
+	it('MA-497 R2-f203: a mouse let go outside the picture turns nothing when it comes back', () => {
+		const w = open();
+		const picked = vi.fn();
+		w.on('pick', picked);
+		page.run(100);
+		const said = heard(w);
+		const mouse = { pointerType: 'mouse', clientY: 300 };
+		const { x } = spot(w, 'property');
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 997 });
+		for (const clientX of [900, 300]) page.host.fire('pointermove', { ...mouse, buttons: 0, clientX });
+		page.host.fire('pointerup', { ...mouse, buttons: 0, clientX: 300 });
+		page.host.fire('click', { ...mouse, clientX: 300 });
+		page.run(1000);
+		expect([spot(w, 'property').x, said, picked.mock.calls.length]).toEqual([x, [], 0]);
+		// one that was turning it already puts it down where it had it, and does not throw it
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 500 });
+		for (const clientX of [480, 460]) page.host.fire('pointermove', { ...mouse, buttons: 1, clientX });
+		expect(page.host.style.cursor).toBe('grabbing');
+		page.host.fire('pointermove', { ...mouse, buttons: 0, clientX: 20 });
+		expect(page.host.style.cursor).not.toBe('grabbing');
+		page.run(1000);
+		expect([w.front, spot(w, 'property').x]).toEqual(['property', x]);
 	});
 
 	it('MA-497: a mouse sees where a press would do something, and leans the picture unless it is calm', () => {

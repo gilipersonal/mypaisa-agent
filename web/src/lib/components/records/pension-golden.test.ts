@@ -1,8 +1,8 @@
 // MA-471: every document in `backend/tests/golden/pensions/`, which the backend writes from made-up pensions and holds
 // its api to (docs/backend/pension-design.md, section 6), drawn through the api's own typed source as the Assets page
 // draws it. The web works out no figure of a pension's, so one the app cannot draw, or cannot hide, fails here. Since
-// MA-489 a pension's page is its graph as one picture with everything round it, and its row has two tags (MA-491) and what
-// it rose or fell by, lit (MA-492).
+// MA-501 a pension's page is its island, with its graph under How it grew, and its row has two tags (MA-491) and what it
+// rose or fell by, lit (MA-492).
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { QueryClient } from '@tanstack/svelte-query';
@@ -26,8 +26,8 @@ import { figText } from './parts.ts';
 import { datesOf, layersOf } from './grew.ts';
 import GrewCases from './GrewCases.svelte';
 import GraphCases from './picture/graph-cases.svelte';
-import { widestOf } from './picture/graph-rows.ts';
 import type { HeldSheet } from './picture/graph-samples.ts';
+import { grownOf } from './through/press.ts';
 
 type Wire = components['schemas'];
 const GOLDEN = fileURLToPath(new URL('../../../../../backend/tests/golden/', import.meta.url));
@@ -84,22 +84,19 @@ const graphs = NAMES.flatMap((name) => {
 	return g ? [{ name, g }] : [];
 });
 const count = (h: string, part: string) => h.split(part).length - 1;
-/** The titles a pension's page says; how it grew is the picture itself, which says how many values it is drawn from. */
+/** The titles a pension's page says. */
 const titles = (s: RecordSheet) =>
-	s.sections.flatMap((x) => {
-		if (x.kind === 'grew') return [`What it was worth, ${String(widestOf(x)?.points.length ?? 0)} values on record`];
-		return 'title' in x && x.title ? [x.title] : [];
-	});
+	s.sections.flatMap((x) => (x.kind === 'grew' ? ['How it grew'] : 'title' in x && x.title ? [x.title] : []));
 
-/** A pension whose picture is its graph, as the picture's own case takes it. */
+/** A pension that has a graph, as the graph's own case takes it. */
 function held(name: string): HeldSheet & { picture: { draw: GraphDraw } } {
 	const s = sheet(name);
 	const draw = s.picture?.draw;
 	if (!s.picture || draw?.kind !== 'graph') throw new Error(`${name} has no graph for its picture`);
 	return { ...s, picture: { ...s.picture, draw } };
 }
-/** The picture with its strip, at rest or with one value read. */
-const picture = (name: string, more: { lit?: string; masked?: boolean } = {}) =>
+/** The graph alone, at rest or with one value read. */
+const graphOf = (name: string, more: { near?: string; masked?: boolean } = {}) =>
 	clean(render(GraphCases, { props: { sheet: held(name), ...more } }).body);
 /** The columns beside the graph: a range's, or those of one value in it. */
 function colsOf(name: string, range: string, day?: string): readonly GraphCol[] {
@@ -138,7 +135,8 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 		expect(said).not.toMatch(/undefined|NaN|\[object|Infinity/);
 		expect(said).not.toMatch(/Not applicable|Scheme|Nominee|Matures|Opened/);
 		expect(h).toContain(TestIDs.picture);
-		expect(said).toContain(`${s.title} ${figText(s.value, false)}`);
+		expect(said).toContain(s.title);
+		expect(said).toContain(figText(s.value, false));
 		expect(titles(s)).toContain('Pension details');
 		for (const t of titles(s)) expect(said).toContain(t);
 		const details = s.sections.find((x) => x.kind === 'details');
@@ -229,7 +227,7 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 	});
 
 	it.each(graphs)(
-		'MA-471 AC2: $name’s page has each range with what it came to, and why one is struck',
+		'MA-501 R1-b1, MA-471 AC2: $name’s page has its graph, each range with what it came to, and why one is struck',
 		async ({ name, g }) => {
 			const h = await article(name);
 			expect(count(h, `data-testid="${TestIDs.curveRange}"`)).toBe(g.ranges.length);
@@ -241,13 +239,18 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 				if (r.change)
 					expect(words(button)).toBe(`${r.label} ${r.word === 'less' ? '−' : '+'}${figText(r.change, false)}`);
 			}
-			// the newest few values stand under it, and every one of them opens over the page
-			const all = widestOf(g)?.points.length ?? 0;
-			if (all > 3) expect(h).toMatch(new RegExp(`data-testid="${TestIDs.longListOpen}"[^>]*>All ${String(all)}<`));
+			// under How it grew, below the island, and never over it
+			expect(h.indexOf('data-draw="graph"')).toBeGreaterThan(h.indexOf('>How it grew<'));
+			expect(h.indexOf('>How it grew<')).toBeGreaterThan(h.indexOf('class="ap-strip"'));
+			// every value opens over the page, and is read on the graph: none stands beside it a second time
+			const all = grownOf(g);
+			expect(h).toMatch(new RegExp(`data-testid="${TestIDs.longListOpen}"[^>]*>All ${String(all.length)}<`));
+			const list = h.slice(h.indexOf('>How it grew<'), h.indexOf('data-draw="graph"'));
+			expect(list).not.toContain('ap-rows');
 			// what the range it opens on came to stands beside the line, on its own scale, and is a sum under it on a phone
-			const sums = [
-				...h.matchAll(new RegExp(`<button[^>]*data-testid="${TestIDs.pictureSum}"[^>]*>(.*?)</button>`, 'gs'))
-			].map((m) => words(m[1] ?? ''));
+			const sums = [...h.matchAll(/<button[^>]*class="gk-sm[^"]*"[^>]*>(.*?)<\/button>/gs)].map((m) =>
+				words(m[1] ?? '')
+			);
 			const cols = colsOf(name, g.start);
 			expect(sums.length).toBe(cols.length);
 			cols.forEach((c, i) => {
@@ -258,16 +261,16 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 	);
 
 	it.each(graphs)(
-		'MA-471 AC2: $name’s picture reads any value on record, and says none with amounts hidden',
+		'MA-501 R1-b1, MA-471 AC2: $name’s graph reads any value on record, and says none with amounts hidden',
 		({ name, g }) => {
 			const points = drawn(g).find((r) => r.id === g.start)?.points ?? [];
 			expect(points.length).toBeGreaterThan(1);
 			for (const p of points) {
-				const lit = `at:${p.day}`;
-				const h = picture(name, { lit });
+				const near = `at:${p.day}`;
+				const h = graphOf(name, { near });
 				expect(h).toContain(`aria-valuetext="${p.label}, ${figText(p.fig, false)} ${p.note}`);
 				for (const c of colsOf(name, g.start, p.day)) expect(words(h)).toContain(colText(c));
-				expect(leaks(picture(name, { lit, masked: true }))).toEqual([]);
+				expect(leaks(graphOf(name, { near, masked: true }))).toEqual([]);
 			}
 		}
 	);
@@ -323,14 +326,14 @@ describe('MA-471: each shape', () => {
 		expect(h).not.toContain(TOLD);
 		for (const w of ['£3,240 Then', '+£13,800 Paid in', '▲ £4,016 Growth', '£21,056 Now'])
 			expect(words(h)).toContain(w);
-		expect(words(h)).toContain('so the graph does not show when');
+		expect(words(h)).toContain('so the day of each is not known');
 		expect(words(h)).toContain('Yearly growth not worked out');
 		const five = drawn(need('five_only')).find((r) => r.id === '5y');
 		const known = (five?.points ?? []).map((p) => p.paidY !== undefined);
 		expect(known).toEqual(known.map((_, i) => i === 0 || i === known.length - 1));
 		// a value read between the two ends says how much more it was, and never how much of that was paid in
 		for (const p of five?.points.slice(1, -1) ?? []) {
-			const read = words(picture('five_only', { lit: `at:${p.day}` }));
+			const read = words(graphOf('five_only', { near: `at:${p.day}` }));
 			expect(read).toMatch(/\+£[\d,]+ More/);
 			expect(read).not.toMatch(/£[\d,]+ (?:Paid in|Growth)/);
 		}
@@ -425,13 +428,19 @@ describe('MA-471: the pensions’ rows on the Assets page', () => {
 
 	it('MA-471 AC2: two values or more are a small line, one is the arch, an income steps up from a dashed line', () => {
 		expect(new Set(rows.map((r) => r.pic?.kind))).toEqual(new Set(['pension', 'income']));
-		for (const r of rows) {
+		for (const { what: _, ...r } of rows) {
 			const h = row(r);
 			if (r.pic?.kind === 'income') expect(h).toContain('m-wait');
 			else expect(h.includes('m-hole'), r.id).toBe((r.pic?.points ?? []).length < 2);
 			expect(h).not.toMatch(/NaN|undefined/);
 			expect(leaks(row(r, true))).toEqual([]);
 		}
+	});
+
+	it('MA-503: one whose type the api sends has that type’s picture in place of the line', () => {
+		const typed = rows.filter((r) => r.what);
+		expect(typed.length).toBeGreaterThan(0);
+		for (const r of typed) expect(row(r)).toContain(`data-what="${r.what ?? ''}"`);
 	});
 
 	it('MA-471 AC5: what it gained or lost is an amount, lit with its arrow, and an income’s is a year', () => {

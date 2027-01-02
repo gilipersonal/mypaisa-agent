@@ -73,7 +73,7 @@
 	});
 
 	function key(e: KeyboardEvent) {
-		const { loans } = walk;
+		const { shown: loans } = walk;
 		const now = loans.findIndex((l) => l.id === front);
 		const steps: Record<string, number> = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: loans.length - 1 };
 		const to = steps[e.key];
@@ -97,7 +97,7 @@
 	onkeydown={key}
 	onscroll={sides}
 >
-	{#each walk.loans as loan (loan.id)}
+	{#each walk.shown as loan (loan.id)}
 		{@const free = walk.free(loan)}
 		<button
 			type="button"

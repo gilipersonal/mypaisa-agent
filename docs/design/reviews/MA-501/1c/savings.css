@@ -1,0 +1,5 @@
+/* MA-501, option 1c, savings: this account beside the rest of the household's cash, each as long as its amount */
+.s-cash { display: flex; flex-direction: column; gap: 6px; } .s-cash h3 { margin: 0; font: 700 16px/21px var(--mp-font); } .s-row { display: flex; gap: 3px; }
+.s-part { min-width: 0; display: flex; flex-direction: column; padding: 9px 12px 10px; background: color-mix(in oklab, var(--c) 18%, var(--mp-surface)); color: var(--mp-ink); border-radius: 4px 14px 14px 4px; white-space: nowrap; } .s-part.mine { background: var(--c); color: var(--mp-hero-ink); border-radius: 14px 4px 4px 14px; }
+.s-part .nm, .s-part .pc { font: 400 13px/18px var(--mp-font); } .s-part b { font: 800 18px/23px var(--mp-font-round); font-variant-numeric: tabular-nums; } .s-cash .p-lab { margin: 0; } .fx-notes .fx-note { display: none; }
+@media (max-width: 759px) { .s-cash h3 { font-size: 18px; line-height: 24px; } .s-part .nm, .s-part .pc { font-size: 14px; line-height: 19px; } }

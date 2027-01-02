@@ -5,7 +5,7 @@
 	// wide page, on a phone the sheet that stands at its foot. Under the picture, or behind the sheet's rows, is the rest
 	// of the page: How it got here, Needs a look, Maturing next and how each XIRR is worked out. Every figure is the
 	// document's. A record's own page (MA-489) takes the whole page; this stays, hidden, and turns to that record, so
-	// coming back finds its island and it.
+	// coming back finds its island and it; a record the search opened leaves it as it was, the question still asked.
 	import { onDestroy, tick, untrack } from 'svelte';
 	import ArrowLeft from '@lucide/svelte/icons/chevron-left';
 	import ArrowRight from '@lucide/svelte/icons/chevron-right';
@@ -24,8 +24,13 @@
 	import Over from '#lib/components/sheets/Over.svelte';
 	import Stand from '#lib/components/sheets/Stand.svelte';
 	import { CARD_FROM, type Height } from '#lib/components/sheets/drag.ts';
+	import { assetsSource, thisYear } from '#lib/components/search/assets.ts';
+	import { Finder as Question } from '#lib/components/search/finder.svelte.ts';
+	import Finder from '#lib/components/search/Finder.svelte';
+	import type { FindType } from '#lib/components/search/types.ts';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { measured } from '#lib/components/through/sizes.ts';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
 	import '#lib/styles/isles.css';
 	import '#lib/styles/isles-assets.css';
@@ -121,7 +126,7 @@
 	whenever(
 		() => id,
 		() => {
-			if (id !== undefined) front.near(id);
+			if (question.follows(id)) front.near(id);
 		}
 	);
 	// a word kept to from the key, a tag or the three parts; another view of the household
@@ -210,6 +215,40 @@
 			else up();
 		}
 	}
+	/* ---------- one place to look (MA-502) ---------- */
+
+	const source = $derived(assetsSource(page, { hidden: privacy.on, year: thisYear(page.isles) }));
+	const question = new Question(
+		() => source,
+		() => privacy.on
+	);
+	/** The page behind it is left as it is: coming back finds what was in front, and the words still in the field. */
+	function sought(to: string) {
+		void goto(resolve('/assets/[id]', { id: to }));
+	}
+	const focusOn = (to: string) =>
+		line?.closest('.asl-sheet')?.querySelector<HTMLElement>(to)?.focus({ preventScroll: true });
+	/** What was asked for is in front: a wide page's keyboard goes on from its name, a phone's from the search it left. */
+	function goneOnTo() {
+		if (phone) height = 'half';
+		else {
+			up();
+			void tick().then(() => focusOn('.asl-nm'));
+		}
+	}
+	/** A whole kind is its island; some of it, or a finer type, is those records on theirs, the others pale. */
+	function soughtType(type: FindType, ids: readonly string[]) {
+		const to = isleOf(type.of ?? type.id);
+		front.found(ids, type.of === undefined && ids.length === type.count);
+		if (to) go(to);
+		goneOnTo();
+	}
+	function soughtAll(ids: readonly string[]) {
+		front.back();
+		front.found(ids);
+		goneOnTo();
+	}
+
 	/** Escape steps back once: from a record to its island, then lets go of what the records are kept to. */
 	function key(e: KeyboardEvent) {
 		if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -272,11 +311,10 @@
 	$effect(() => {
 		const [page, ...parts] = [main(), stage, top, card];
 		if (!page) return;
-		const seen = new ResizeObserver(measure);
-		for (const part of [page, ...parts]) if (part) seen.observe(part);
+		const stop = measured([page, ...parts], measure);
 		page.addEventListener('scrollend', measure);
 		return () => {
-			seen.disconnect();
+			stop();
 			page.removeEventListener('scrollend', measure);
 		};
 	});
@@ -327,6 +365,13 @@
 		</div>
 	</div>
 {/if}
+
+{#snippet finder()}
+	{#if source.records.length > 0}
+		<Finder finder={question} {source} {phone} onrecord={sought} ontype={soughtType} onshow={soughtAll} />
+	{/if}
+{/snippet}
+{#if !phone}{@render finder()}{/if}
 
 <section
 	class="asl-stage"
@@ -471,6 +516,7 @@
 			{#snippet head()}
 				<!-- svelte-ignore a11y_no_static_element_interactions (Escape, from anything in it) -->
 				<div class="adp isl-{isle?.tone ?? 'c1'}" bind:this={line} onkeydown={key}>
+					{#if phone}{@render finder()}{/if}
 					{#key `${isle?.id ?? ''} ${front.thing ?? ''}`}
 						<Head {front} currency={page.currency} onback={back} />
 					{/key}

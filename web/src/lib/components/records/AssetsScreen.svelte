@@ -35,6 +35,7 @@
 	import { afterReveal } from '#lib/components/loading/count.ts';
 	import { PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import { ME, viewLabel } from '#lib/components/header/options.ts';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
 	import { keptCount } from '#lib/components/lists/paging.ts';
@@ -44,6 +45,7 @@
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
+	import { HOUSEHOLD_VIEW } from '#lib/wealth/prefs.ts';
 	import { NO_FILTERS, type LookRow } from '#lib/wealth/records.ts';
 	import DatedList from './DatedList.svelte';
 	import { assetsView } from './filters.svelte.ts';
@@ -61,7 +63,7 @@
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
 	import RecIcon from './RecIcon.svelte';
-	import PageShape from './picture/PageShape.svelte';
+	import AssetPageShape from './through/AssetPageShape.svelte';
 	import RowsShape from './RowsShape.svelte';
 	import Sheet from './Sheet.svelte';
 	import SummaryHero from './SummaryHero.svelte';
@@ -108,6 +110,16 @@
 	hideWhileMasked(usePrivacy(), () => [page.data, record.data]);
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
+	/** The record open is not on the list of the member whose view this is, who owns nothing on record (QA-d9): said once
+	 * both are read, and never of the household, nor of the view that was left while the next is read. One of theirs that
+	 * has matured has a page and is on no list, so it is never said to be another's. */
+	const away = $derived.by(() => {
+		if (id === undefined || !data?.empty || page.isPlaceholderData || choice.view === HOUSEHOLD_VIEW) return undefined;
+		if (!record.data || record.data.missing) return undefined;
+		const who = viewLabel(choice.view, people.data?.views);
+		const [whose, owns] = who === ME ? ['your', 'You own'] : [`${who}’s`, `${who} owns`];
+		return { title: `${record.data.title} is not on ${whose} list`, owns };
+	});
 
 	// The page's cascade plays once, as its figures first land; the list come back to stands where it is, and a record
 	// reveals on its own (MA-390 1c).
@@ -370,7 +382,7 @@
 			</div>
 		</Msg>
 	{:else}
-		<PageShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} />
+		<AssetPageShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} />
 		<p class="sr-only" aria-live="polite">Reading the record…</p>
 	{/if}
 {/snippet}
@@ -436,13 +448,13 @@
 <div class="mp-pagepad adp">
 	<header class="mp-pagehead">
 		<div class="hd-t">
-			{#if solo && id}
+			{#if solo && id && !away}
 				<a class="crumb" href={resolve('/assets')}><ChevronLeft class="lc" aria-hidden="true" />Assets</a>
 				<h1 id="page-title" class="mp-large ttl">
 					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Assets')}
 				</h1>
 				{#if record.data !== undefined || !record.isError}
-					<p class="mp-foot mp-ink2 pp">{record.data ? record.data.sub : 'Reading the record'}</p>
+					<p class="mp-foot mp-ink2 pp">{record.data ? record.data.over : 'Reading the record'}</p>
 				{/if}
 			{:else}
 				<h1 id="page-title" class="mp-large ttl">Assets</h1>
@@ -454,7 +466,7 @@
 		<HeaderControls
 			views={people.data?.views}
 			rate={people.data?.rate}
-			ask={id && record.data && !record.data.missing ? assetAsk(record.data.title) : PAGE_ASKS.assets}
+			ask={id && record.data && !record.data.missing && !away ? assetAsk(record.data.title) : PAGE_ASKS.assets}
 		/>
 	</header>
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
@@ -474,11 +486,21 @@
 				</button>
 			</Msg>
 		</div>
-	{:else if data?.empty}
+	{:else if away}
+		<div class="solo">
+			<Msg
+				icon="wallet"
+				title={away.title}
+				text="{away.owns} nothing on record now. Choose the household to see it again."
+			>
+				<a class="mp-btn mp-btn-primary min-h-11" href={resolve('/assets')}>Go to Assets</a>
+			</Msg>
+		</div>
+	{:else if data?.empty && !open}
 		{@render empty(data.admin, data.adminName)}
 	{:else}
 		{#if open}<div class="rp" class:mp-reveal={read}>{@render recordPane()}</div>{/if}
-		{#if !open || listed}
+		{#if (!open || listed) && !data?.empty}
 			<div class="contents" hidden={open}>
 				{#if reading && isles}
 					{#await reading}

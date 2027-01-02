@@ -42,7 +42,7 @@ from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED
 from mypaisa_agent.wealth.returns import Growth, counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import is_pension, money_attr, number_attr, pays_income, text_attr
-from mypaisa_agent.wealth.tags import POLICIES, PROPERTY
+from mypaisa_agent.wealth.tags import POLICIES, PROPERTY, ran_until
 from mypaisa_agent.wealth.totals import amount_of
 from mypaisa_agent.wealth.valuations import dated_valuations
 from mypaisa_agent.wealth.words import CENTS, day_of
@@ -191,7 +191,7 @@ def read_moved(holding: Holding, events: Sequence[Event], growth: Growth, today:
     if path is not None:
         return _net(WIDE.add(path[0], by["in"]), by["out"], by["fee"], value) if moves else _stepped(path)
     put = next((n for f in ("invested", "principal") if (n := money_attr(holding, f)) is not None), None)
-    payouts = payouts_of(holding, today)
+    payouts = payouts_of(holding, ran_until(holding, events, today))
     if payouts is not None and put is not None:
         by["out"] = WIDE.multiply(payouts.each, Decimal(len(payouts.paid))).quantize(CENTS, context=WIDE)
         return _net(put, by["out"], ZERO, value)
@@ -256,17 +256,32 @@ def linked_ids(holding: Holding) -> list[str]:
     return [x.strip() for x in (text_attr(holding, "linked") or "").split(",") if x.strip()]
 
 
+def _loan_beside(h: HouseholdFigures, home: Holding) -> Holding | None:
+    """The loan a home was bought with, where it is kept in the home's own money and so can be set against it."""
+    loan = loan_against(h, home.record.record_id)
+    return loan if loan is not None and loan.record.ccy == home.record.ccy else None
+
+
+def drawn_of(h: HouseholdFigures, holding: Holding) -> Decimal | None:
+    """How much of its loan a home still being built has drawn, 0 to 1, which is how far its walls stand in a list, on
+    its island and among Home's largest (MA-503, MA-504). Nothing where no loan, or no limit, is on record to say;
+    None for anything that is not being built."""
+    if holding.record.kind not in BEING_BUILT:
+        return None
+    loan = _loan_beside(h, holding)
+    limit = None if loan is None else money_attr(loan, "sanctioned")
+    return clamp_share(amount_of(loan), limit) if loan is not None and limit else ZERO
+
+
 def row_pic(h: HouseholdFigures, holding: Holding, events: Sequence[Event], growth: Growth, m: Moved | None) -> RowPic:  # noqa: PLR0911 - one return per picture
     """What the record is, drawn small, from what is on record alone: a kind with no picture of its own, or with only
     its one figure, is a box with a gap round it."""
     kind, value = holding.record.kind, amount_of(holding)
-    if kind == "property" or kind in BEING_BUILT:
-        loan = loan_against(h, holding.record.record_id)
-        owed = amount_of(loan) if loan is not None and loan.record.ccy == holding.record.ccy else ZERO
-        if kind == "property":
-            return RowPic(kind="house", share=clamp_share(owed, value))
-        limit = money_attr(loan, "sanctioned") if loan is not None else None
-        return RowPic(kind="floors", share=clamp_share(owed, limit) if limit else ZERO)
+    if (drawn := drawn_of(h, holding)) is not None:
+        return RowPic(kind="floors", share=drawn)
+    if kind == "property":
+        loan = _loan_beside(h, holding)
+        return RowPic(kind="house", share=clamp_share(ZERO if loan is None else amount_of(loan), value))
     if kind in ACCOUNT_KINDS:
         return _account_pic(holding, events, growth, m)
     today = h.today.isoformat()

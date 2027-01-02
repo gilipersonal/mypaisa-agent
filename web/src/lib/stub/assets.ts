@@ -119,7 +119,7 @@ export const CHART_NOUN: Readonly<Record<KindId, { one: string; many: string }>>
 	property: { one: 'home', many: 'homes' },
 	pensions: { one: 'pension', many: 'pensions' },
 	investments: { one: 'fund or share', many: 'funds and shares' },
-	deposits: { one: 'fixed term', many: 'fixed terms' },
+	deposits: { one: 'deposit', many: 'deposits' },
 	cash: { one: 'account or pot', many: 'accounts and pots' }
 };
 /** A kind's panel lists its three largest records. */

@@ -1,13 +1,13 @@
 // MA-459: every document in `backend/tests/golden/investments/`, which the backend writes from the picked board's
 // made-up accounts and its parity test holds the api to, drawn through the api's own typed source: each account's
 // sheet, and the list that opens it. There is no second implementation of the
-// figures here: a document the app cannot draw, or a figure it cannot hide, fails. Since MA-489 an account's page is one
-// picture with everything round it, and its returns, its payments and its balances open over the page.
+// figures here: a document the app cannot draw, or a figure it cannot hide, fails. Since MA-501 an account's page
+// is its island with everything under it; every payment and every balance opens over the page.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { QueryClient } from '@tanstack/svelte-query';
 import { render } from 'svelte/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApiClient } from '#lib/api/client.ts';
 import { assetQuery, assetsQuery } from '#lib/api/queries.ts';
 import { ApiWealthSource, assetsSeam, sheetSeam } from '#lib/api/wealth-api.ts';
@@ -35,7 +35,16 @@ import AccountCases from './AccountCases.svelte';
 import { WHOLE_ROWS } from '#lib/components/lists/paging.ts';
 import { firstOf } from './accounts.ts';
 import { shapeOf } from './curve.ts';
-import OpenedCase from './picture/OpenedCase.svelte';
+
+// a page with room for the words beside the island; page-shape.test.ts and asset-page.test.ts have a phone's
+vi.mock('#lib/components/shell/page-width.svelte.ts', async (actual) => ({
+	...(await actual<object>()),
+	PageWidth: class {
+		width = 1180;
+		wide = true;
+		follow = () => undefined;
+	}
+}));
 
 const DIR = fileURLToPath(new URL('../../../../../backend/tests/golden/investments/', import.meta.url));
 interface Case {
@@ -109,6 +118,14 @@ const caseOf = (file: string): Case => {
 	return found;
 };
 
+/** The large figure as its reels stand: each digit's turned to its place, and a sign as it is. */
+function reeled(h: string): string {
+	const reel = /class="thr-reel[\s\S]*?class="sr-only"/.exec(h)?.[0] ?? '';
+	return [...reel.matchAll(/translate3d\(0, -?(\d+)%, 0\)|<i class="[^"]*\bc\b[^"]*">\s*([^<\s])/g)]
+		.map(([, turned, sign]) => (turned === undefined ? sign : String(Number(turned) / 10)))
+		.join('');
+}
+
 /** The XIRR's working in each document that shows one: closed on the page, so drawn here on its own. */
 const workings = () =>
 	SHEETS.flatMap(({ file }) =>
@@ -166,7 +183,7 @@ describe('MA-459: the backend’s investment documents', () => {
 		expect(card(h)).toMatch(/<a [^>]*href="\/assets"[^>]*>(?:(?!<\/a>).)*All assets<\/a>/s);
 		// the one picture (MA-489), with the record's value, and its return, which opens how it was worked out
 		expect(h).toContain(TestIDs.picture);
-		expect(t).toContain(seen(doc.value));
+		expect(reeled(h)).toBe(seen(doc.value));
 		expect(h).toContain(TestIDs.xirrChip);
 		// a reader who is not an admin has no pencil, no Update and no way to send
 		if (!doc.admin) {
@@ -179,7 +196,7 @@ describe('MA-459: the backend’s investment documents', () => {
 	});
 
 	it.each(curves())(
-		'MA-459 AC4: $name has each range on its page, why one is struck, and what the one it opens on came to',
+		'MA-501 R1-b1, MA-459 AC4: $name has its graph, each range, why one is struck, and what the one it opens on came to',
 		async ({ name, curve }) => {
 			const h = card(await screen(caseOf(name)));
 			expect(count(h, `data-testid="${TestIDs.curveRange}"`)).toBe(curve.ranges.length);
@@ -189,6 +206,10 @@ describe('MA-459: the backend’s investment documents', () => {
 			const cols = draw.reads.find((r) => r.range === curve.start && r.day === undefined)?.cols ?? [];
 			expect(cols.map((c) => c.key)).toEqual(expect.arrayContaining(['in', 'out', 'gain', 'now']));
 			for (const c of cols) expect(words(h)).toContain(`${seen(c.fig)} ${c.label}`);
+			// under How it grew, below the island, with every balance to be read on it
+			expect(h.indexOf('data-draw="graph"')).toBeGreaterThan(h.indexOf('>How it grew<'));
+			expect(h.indexOf('>How it grew<')).toBeGreaterThan(h.indexOf('class="ap-strip"'));
+			expect(h).toContain(`data-testid="${TestIDs.curveScrub}"`);
 		}
 	);
 
@@ -231,11 +252,15 @@ describe('MA-459: the backend’s investment documents', () => {
 		async ({ name, ledger }) => {
 			const h = card(await screen(caseOf(name)));
 			const paid = (ledger.payments?.history?.years ?? []).flatMap((y) => y.rows).length;
-			const every = [paid || (ledger.payments?.runs.length ?? 0), ledger.balances.rows.length];
-			const openers = [...h.matchAll(/<button([^>]*)>((?:(?!<\/button>).)*)<\/button>/gs)]
-				.filter(([, attrs = '']) => attrs.includes(`data-testid="${TestIDs.longListOpen}"`))
-				.map(([, attrs = '', text = '']) => [attrs.includes('aria-haspopup="dialog"'), words(text)]);
-			expect(openers).toEqual(every.map((n) => [true, `All ${String(n)}`]));
+			const every = paid || (ledger.payments?.runs.length ?? 0);
+			const openers = [...h.matchAll(/<button([^>]*)>((?:(?!<\/button>).)*)<\/button>/gs)].map(
+				([, attrs = '', text = '']) => [attrs.includes('aria-haspopup="dialog"'), words(text)]
+			);
+			// the payments are in front; the balances' own button is under the other tab
+			expect(openers.some(([pops, text]) => pops && text === ledger.payments?.history?.open)).toBe(
+				ledger.payments?.history !== undefined
+			);
+			for (const n of [every, ledger.balances.rows.length]) expect(words(h)).toContain(`· ${String(n)}`);
 		}
 	);
 
@@ -246,9 +271,9 @@ describe('MA-459: the backend’s investment documents', () => {
 		const said = words(card(await screen(caseOf('sheet.folio.GBP.json'))));
 		expect(said).toContain('Inside this account');
 		expect(said).toContain('A statement that lists the funds or shares fills this in');
-		// and one that lists its funds shows them once, in the strip beside its graph
+		// and one that lists its funds shows them once
 		const full = words(card(await screen(caseOf('sheet.dealing.GBP.json'))));
-		expect(count(full, 'Inside this account')).toBeLessThanOrEqual(1);
+		expect(count(full, 'World Index Fund')).toBe(1);
 	});
 
 	it('MA-459 AC7: a loss carries ▼ and the word wherever it shows, and a gain ▲: never colour alone', () => {
@@ -266,11 +291,7 @@ describe('MA-459: the backend’s investment documents', () => {
 	it('MA-459 AC7: the account at a loss says so in its figures and its balances', async () => {
 		const gia = caseOf('sheet.gia.GBP.json');
 		const h = card(await screen(gia));
-		expect(words(h)).toContain('▼ £880 Fell 11.0%');
-		// its returns are one press away, from their own tile
-		expect(h).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>(?:(?!<\/button>).)*Gain and XIRR/s);
-		const returns = render(OpenedCase, { props: { sheet: sheetOf(gia.file), what: { kind: 'returns' } } }).body;
-		expect(words(returns)).toContain('Loss ▼ £880 −11.0% of what went in');
+		expect(words(h)).toContain('Loss ▼ £880 −11.0% of what went in');
 		const section = ledgers().find((l) => l.name === gia.file)?.ledger;
 		if (!section) throw new Error('it has no ledger');
 		const c = { kind: 'ledger', section, tab: 'balances' } as const;

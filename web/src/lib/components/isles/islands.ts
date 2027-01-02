@@ -1,6 +1,6 @@
 /** What `Islands.svelte` works out (MA-497): the api's `isles` as the world's options, and what a changed prop asks of the
  * world. No Svelte and no DOM here, so it is tested in Node. */
-import type { Isles } from '#lib/wealth/isles.ts';
+import type { Isles, IsleThing } from '#lib/wealth/isles.ts';
 import type { KindId } from '#lib/wealth/records.ts';
 import type { Level, World, WorldIsle, WorldPad, WorldStone, WorldThing } from '#lib/world/types.ts';
 
@@ -15,24 +15,32 @@ export interface Pose {
 	thing: string | null;
 }
 
-/** The islands and stones as the world wants them: lengths and days, never a name's amount. */
-export function worldOf(isles: Isles): { isles: WorldIsle[]; stones: WorldStone[] } {
+/** A record as the world wants it: what it is and how it stands, never its name or its amount. */
+export const thingOf = (t: IsleThing): WorldThing => ({
+	id: t.id,
+	part: t.part,
+	where: t.where,
+	...(t.what === undefined ? {} : { what: t.what }),
+	...(t.form === undefined ? {} : { form: t.form }),
+	...(t.up === undefined ? {} : { up: t.up }),
+	...(t.down === undefined ? {} : { down: t.down }),
+	...(t.built === undefined ? {} : { built: t.built }),
+	...(t.drawn === undefined ? {} : { drawn: t.drawn }),
+	...(t.pays === undefined ? {} : { pays: t.pays }),
+	...(t.gone === undefined ? {} : { gone: t.gone }),
+	...(t.locked === undefined ? {} : { locked: t.locked })
+});
+
+/** The islands and stones as the world wants them: lengths and days, never a name's amount, and the day they are of. */
+export function worldOf(isles: Isles): { isles: WorldIsle[]; stones: WorldStone[]; today?: string } {
 	return {
+		...(isles.today === undefined ? {} : { today: isles.today }),
 		isles: isles.kinds.map((k) => ({
 			id: k.id,
 			tone: k.tone,
 			label: k.label,
 			part: k.part,
-			things: k.things.map((t): WorldThing => ({
-				id: t.id,
-				part: t.part,
-				...(t.up === undefined ? {} : { up: t.up }),
-				...(t.down === undefined ? {} : { down: t.down }),
-				...(t.built === undefined ? {} : { built: t.built }),
-				...(t.pays === undefined ? {} : { pays: t.pays }),
-				...(t.gone === undefined ? {} : { gone: t.gone }),
-				...(t.locked === undefined ? {} : { locked: t.locked })
-			}))
+			things: k.things.map(thingOf)
 		})),
 		stones: (isles.stones ?? []).map((s): WorldStone => ({
 			id: s.id,

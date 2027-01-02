@@ -155,6 +155,68 @@
 			],
 			"since": 20,
 			"counted": false
+		},
+		"time": {
+			"shows": "term",
+			"here": 0,
+			"today": 1.0,
+			"stops": [
+				{
+					"id": "end",
+					"mark": "end",
+					"name": "It matured",
+					"label": "Sun 30 Mar 2025",
+					"short": "Mar 2025",
+					"day": "2025-03-30",
+					"done": true,
+					"fig": {
+						"amount": "365888",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It matured at "
+						},
+						{
+							"fig": {
+								"amount": "365888",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". Nobody has said where the money went."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "298000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest in all",
+							"fig": {
+								"amount": "67888",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.0,
+					"size": 1.0,
+					"line": 0.8145,
+					"lights": [
+						"end",
+						"where",
+						"out"
+					]
+				}
+			]
 		}
 	}
 }

@@ -2,6 +2,7 @@
  * same contract holds for the world in three.js (`world.ts`) and for the one drawn flat (`flat.ts`), where there is no 3D.
  * Every length is the api's (`#lib/wealth/isles.ts`); nothing here is an amount. Types only. */
 import type * as THREE from 'three';
+import type { AssetWhat } from '#lib/wealth/what.ts';
 
 export type IsleTone = 'c1' | 'c2' | 'c3' | 'c4' | 'c5';
 /** `stone` is what is owed; the rest are the ground's own. */
@@ -11,6 +12,12 @@ export type PaintStep = 'dark' | 'deep' | 'base' | 'lit' | 'pale' | 'wash';
 /** One record as it stands on its island. */
 export interface WorldThing {
 	id: string;
+	/** What it is, so what stands there (MA-503); left out, the plainest of its island. */
+	what?: AssetWhat;
+	/** Its country, "GB" or "IN": £ or ₹, brick or plaster. */
+	where?: string;
+	/** A variation within its type: 'silver'. */
+	form?: string;
 	/** Its part of the largest on its island, 0 to 1, as an area; 1 for every one while amounts are hidden. */
 	part: number;
 	/** How much of it rose, or fell, 0 to 1; left out where it is not known. */
@@ -18,6 +25,8 @@ export interface WorldThing {
 	down?: number;
 	/** False for a home still being built. */
 	built?: boolean;
+	/** How much of its loan is drawn, 0 to 1: its walls are as far up. Left out where that is not known. */
+	drawn?: number;
 	/** The day it pays: "2028-04-09". */
 	pays?: string;
 	/** How far through its term it is, 0 to 1. */
@@ -111,6 +120,8 @@ export interface WorldOptions {
 	/** Reduce Motion: every move is there at once. */
 	calm: boolean;
 	hidden: boolean;
+	/** The day the document is of, "2026-12-02", by which a deposit flies its flag; today in London when left out. */
+	today?: string;
 	/** False: no sun or moon in the sky. A function: where the page's own stands at `t`, in px of the host. */
 	sun?: false | ((t: number) => { x: number; y: number });
 	/** False: no arrival. */
@@ -227,4 +238,9 @@ export interface KindModel {
 }
 
 /** A kind's island with its records on it, its top covering `Math.PI * r * r`. */
-export type KindMaker = (s: Stuff, o: { things: WorldThing[]; r: number; tone: IsleTone; seed?: string }) => KindModel;
+export type KindMaker = (
+	s: Stuff,
+	/** `hidden`: amounts are hidden, so its picture may say no gain and its order no size (MA-503). `now`: the day the
+	 * document is of; today in London when left out. */
+	o: { things: WorldThing[]; r: number; tone: IsleTone; seed?: string; hidden?: boolean; now?: string | undefined }
+) => KindModel;

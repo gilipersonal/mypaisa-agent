@@ -1,0 +1,6 @@
+{
+  "home": [["press", ".fx-cell[data-key=\"rose\"]", 300], ["press", ".fx-events .fx-row", 500], ["shot", "lit"], ["contrast", "lit"], ["press", ".fx-det .go", 600], ["shot", "missing"], ["contrast", "missing"], ["key", "Escape", 400], ["press", ".fx-tag", 600], ["shot", "tag"], ["key", "Escape", 400], ["press", ".fx-what .p-slider", 400], ["key", "End", 500], ["shot", "whatif"], ["contrast", "whatif"]],
+  "deposit": [["press", ".fx-hist .fx-all", 700], ["shot", "all"], ["contrast", "all"], ["key", "Escape", 400], ["press", ".fx-what .p-slider", 300], ["key", "Home", 500], ["shot", "whatif"]],
+  "account": [["press", ".fx-hist .fx-all", 700], ["shot", "all"], ["contrast", "all"], ["press", ".fx-jump button:last-child", 700], ["shot", "all-end"], ["key", "Escape", 400], ["press", ".fx-ret .fx-btn", 600], ["shot", "return"], ["contrast", "return"], ["press", ".fx-check summary", 400], ["shot", "return-check"], ["contrast", "return-check"], ["key", "Escape", 400]],
+  "savings": [["press", ".fx-det .p-pen", 500], ["shot", "pencil"], ["key", "Escape", 400], ["press", ".fx-acts .main", 600], ["shot", "chat"], ["contrast", "chat"], ["key", "Escape", 400]]
+}

@@ -343,6 +343,13 @@ describe('a record in the list', () => {
 		expect(words(html({ kind: 'row', row: { ...before, gain: { up: false, pct: '3%' } } }))).toContain('▼ 3%');
 	});
 
+	it('MA-503: once its type is sent, the picture of that type stands there, on its kind’s ground', () => {
+		const h = html({ kind: 'row', row: { ...row('home'), what: 'villa', where: 'IN' } });
+		expect(h).toMatch(/class="rec-pic isl-c1" data-what="villa" aria-hidden="true"/);
+		expect(h).not.toContain('data-pic=');
+		expect(h).not.toContain('mp-row-lead');
+	});
+
 	it('MA-469 AC3: under a step it shows its part of the step, not its value', () => {
 		const text = words(html({ kind: 'row', row: row('home'), part: { way: 'up', fig: money('85000') } }));
 		expect(text).toContain('£85,000');

@@ -17,7 +17,7 @@
 	// leads with how it grew, or its one value, or the income it will pay, and sets its own details two across.
 	// From 900 px of page its parts stand on two sides under its head (MA-473, board Web v5 · An open asset 1a): what it
 	// did at the left, what it is at the right (sides.ts); under that they are one column, in the api's order.
-	// An asset the api sends a picture of is one picture with everything round it instead (MA-489, 1a: picture/Page.svelte);
+	// An asset the api sends a picture of is its island through time instead (MA-501, 1b: through/AssetPage.svelte);
 	// the editor, its saving, the kept files and the viewer are the same ones, held here. So is a debt the api sends a
 	// drawing of (MA-496: debts/loan/Debt.svelte), fetched with its picture; until both are here its shape stands, and
 	// where they cannot be fetched the sheet is the plain one.
@@ -79,7 +79,6 @@
 	import PayoutStrip from './PayoutStrip.svelte';
 	import PaysIncome from './PaysIncome.svelte';
 	import PensionDetails from './PensionDetails.svelte';
-	import Page from './picture/Page.svelte';
 	import RecChip from './RecChip.svelte';
 	import RecordShape from './RecordShape.svelte';
 	import RecIcon from './RecIcon.svelte';
@@ -88,6 +87,8 @@
 	import { inOneColumn, onTwoSides, type Part } from './sides.ts';
 	import SourceMark from './SourceMark.svelte';
 	import WentIn from './WentIn.svelte';
+	import AssetPage from './through/AssetPage.svelte';
+	import type { Told } from './through/press.ts';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
 	import { FileViewerState, isPhoto, type ViewerFile, type ViewerParts } from './viewer.svelte.ts';
@@ -196,6 +197,16 @@
 		void focusBack(edit.field);
 	}
 
+	/** What a correction of the value came to, said in a word by the value itself: on a phone its row is in the sheet at the
+	 * foot of the screen, out of sight. */
+	const valueTold = $derived.by<Told | undefined>(() => {
+		const field = sheet.valueEdit?.field;
+		if (field === undefined || field === editing) return undefined;
+		if (corrections.waiting(keyOf(field))) return 'waiting';
+		const settled = corrections.result(keyOf(field));
+		if (settled && 'refused' in settled) return 'refused';
+		return (settled?.line ?? (!sheet.saved && kept?.field === field)) ? 'saved' : undefined;
+	});
 	const editIn = (stats: readonly Stat[]) => stats.find((s) => s.edit && s.edit.field === editing)?.edit;
 	/** "Sent at 10:09, when you were back online", for a correction that waited; "Saved" otherwise. */
 	const headOf = (fields: readonly string[]) =>
@@ -754,19 +765,19 @@
 
 <article class="rec" aria-labelledby="{uid}-t">
 	{#if sheet.picture}
-		<Page
+		<AssetPage
 			{sheet}
 			picture={sheet.picture}
 			{uid}
 			{back}
 			{editing}
-			kept={kept?.field}
 			copy={copier}
 			onEdit={open}
 			onCancel={cancel}
 			onBack={focusOn}
 			onOpenFile={openFrom}
 			{value}
+			{valueTold}
 			editor={inPlace}
 			after={rowsKeep}
 			files={fileRows}

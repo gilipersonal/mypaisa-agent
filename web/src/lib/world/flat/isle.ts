@@ -4,28 +4,10 @@
 import type { WorldIsle, WorldStone } from '../types.ts';
 import { EYE, type Pose, type Solid, UNIT } from './frame.ts';
 import { crumbs, face, lawn, rock, roots } from './ground.ts';
-import { arches, bungalow, flats, house, scaffold } from './homes.ts';
-import { boat, clipped, jar, lighthouse } from './kept.ts';
-import { type Form, layout, type Layout, RISE, roundOf, type Step, type Stood } from './layout.ts';
+import { layout, type Layout, RISE, roundOf, type Step, type Stood } from './layout.ts';
 import { drawn, onto, type Pen, sheet, svg, way } from './pen.ts';
+import { pictureOf } from './picture.ts';
 import { block, chain, hang, type Hung } from './stones.ts';
-
-type Drawing = (p: Pen, t: Stood) => void;
-const DRAW: Record<Form, Drawing> = {
-	house,
-	flats,
-	arches,
-	scaffold,
-	bungalow,
-	lighthouse,
-	boat,
-	tree: (p, { thing, nth }) => {
-		clipped(p, { up: thing.up, down: thing.down, dead: thing.part <= 0, nth });
-	},
-	jar: (p, { thing }) => {
-		jar(p, thing);
-	}
-};
 
 /** One sheet: its node, what is drawn on it, and how far in front of the island's middle it stands, in px at UNIT. */
 interface Plane {
@@ -34,9 +16,14 @@ interface Plane {
 	z: number;
 }
 
+/** The least scale a thing is drawn at: under this nobody would see that one stands there. */
+const LEAST = 0.04;
+
 /** A thing in its place, with what is needed to light it and to say where it is. */
 export interface There extends Stood {
 	z: number;
+	/** How far its highest point is from its middle: where a plate's pole ends. */
+	peak: number;
 	node: SVGElement;
 }
 
@@ -61,8 +48,8 @@ function paper(parent: Element, draw: (p: Pen) => void): SVGElement {
 }
 
 const shadow = (p: Pen, t: Stood): void => {
-	const w = t.w * (t.form === 'bungalow' ? 0.56 : t.form === 'lighthouse' || t.form === 'tree' ? 0.5 : 0.52);
-	p.oval('sh', t.x, t.y + 1.5 * t.s, w, Math.max(1.6, Math.min(7, w * 0.17)));
+	const w = t.w * 0.52;
+	p.oval('sh', t.x, t.y + 0.5, w, Math.max(1.6, Math.min(7, w * 0.17)));
 };
 
 function terrace(p: Pen, step: Step, i: number): void {
@@ -102,18 +89,18 @@ export class DrawnIsle implements Solid {
 	private readonly planes: Plane[] = [];
 	private readonly evening: Plane;
 	private shade: Plane | null = null;
-	private ahead: { plane: Plane; of: SVGElement } | null = null;
+	private ahead: { plane: Plane; id: string } | null = null;
 	/** The scale its sheets are drawn for, so that close to nothing is soft; 0 until they first are. */
 	private sharp = 0;
 	private yaw = NaN;
 	private hour = NaN;
 
-	constructor(isle: WorldIsle, stones: readonly WorldStone[], hidden: boolean) {
+	constructor(isle: WorldIsle, stones: readonly WorldStone[], hidden: boolean, today?: string) {
 		const kind = isle.id;
 		this.isle = isle;
 		this.node.classList.add('wf-k', `wf-${isle.tone}`);
 		this.turner = sheet('wf-turn', this.node);
-		this.layout = layout(kind, isle.things, hidden);
+		this.layout = layout(kind, isle.things, hidden, today);
 		const { all, rows, steps, top, root, wide } = this.layout;
 		this.size = Math.sqrt((hidden ? 1 : Math.max(0, isle.part)) / face(kind));
 		[this.top, this.root, this.wide] = [top, root, wide];
@@ -129,7 +116,7 @@ export class DrawnIsle implements Solid {
 			roots(p, kind);
 			lawn(p, kind);
 		});
-		if (kind !== 'deposits' && kind !== 'cash')
+		if (kind !== 'deposits')
 			this.shade = this.plane(0, (p) => {
 				for (const t of all) shadow(p, t);
 			});
@@ -138,20 +125,7 @@ export class DrawnIsle implements Solid {
 				terrace(p, step, i);
 			});
 		});
-		for (const { z, stood } of rows) {
-			const lamp = kind === 'pensions' ? all[0] : undefined;
-			if (lamp && stood.includes(lamp))
-				this.plane(z - 1, (p) => {
-					p.beam(lamp.x - 3, lamp.y - 98 * lamp.s, lamp.s);
-				}).node.classList.add('wf-night-only');
-			if (stood.length) this.stand(z, stood);
-		}
-		if (kind === 'cash')
-			this.plane(20, (p) => {
-				// the jetty
-				p.path('i4', 'M62 -5 L100 3 L98 8 L60 0Z');
-				p.path('l0', 'M66 -3v11M78 0v11M90 3v10', 2);
-			});
+		for (const { z, stood } of rows) if (stood.length) this.stand(z, stood);
 		this.plane(34, (p) => {
 			crumbs(p, kind);
 		});
@@ -166,19 +140,28 @@ export class DrawnIsle implements Solid {
 		this.planes.push(plane);
 		return plane;
 	}
+	/** Their places on one sheet; `light` draws them there. */
 	private stand(z: number, stood: readonly Stood[]): void {
-		const plane = this.plane(z, (p) => {
-			for (const t of stood) {
-				const at = way`translate(${t.x} ${t.y}) scale(${t.s.toFixed(3)})`;
-				p.group({ class: 'wf-thing', transform: at }, (own) => {
-					DRAW[t.form](own, t);
-				});
-			}
-		});
-		stood.forEach((t, i) => {
-			const node = plane.ink.childNodes[i];
-			if (node) this.things.set(t.thing.id, { ...t, z, node: node as SVGElement });
-		});
+		const { ink } = this.plane(z, () => undefined);
+		for (const t of stood) {
+			const s = Math.max(LEAST, t.s);
+			const at = way`translate(${t.x} ${t.y}) scale(${s.toFixed(3)})`;
+			const node = svg('g', { class: 'wf-thing', transform: at });
+			ink.appendChild(node);
+			const { x0, x1, w } = t.front;
+			const { h, peak } = t.high;
+			this.things.set(t.thing.id, { ...t, s, w: w * s, h: h * s, z, node, peak: (peak - (x0 + x1) / 2) * s });
+		}
+	}
+	/** Draws its things by day or by night. */
+	light(night: boolean): void {
+		for (const t of this.things.values()) {
+			t.node.replaceChildren();
+			onto(t.node, [pictureOf(t, night)]);
+		}
+		const ahead = this.ahead?.id;
+		this.stepOut(null);
+		if (ahead !== undefined) this.stepOut(ahead);
 	}
 	private hangOne(h: Hung): void {
 		const node = sheet('wf-st wf-stone');
@@ -257,7 +240,7 @@ export class DrawnIsle implements Solid {
 	/** The thing looked at steps out before what stood in its way: a copy of it on the nearest sheet. */
 	stepOut(id: string | null): void {
 		const thing = id == null ? undefined : this.things.get(id);
-		if (this.ahead?.of === thing?.node) return;
+		if (this.ahead?.id === thing?.thing.id) return;
 		if (this.ahead) {
 			this.planes.splice(this.planes.indexOf(this.ahead.plane), 1);
 			this.ahead.plane.node.remove();
@@ -270,7 +253,7 @@ export class DrawnIsle implements Solid {
 		copy.setAttribute('class', 'wf-thing wf-on');
 		plane.ink.appendChild(copy);
 		plane.ink.setAttribute('transform', way`scale(${(UNIT * this.sharp).toFixed(3)})`);
-		this.ahead = { plane, of: thing.node };
+		this.ahead = { plane, id: thing.thing.id };
 		this.yaw = NaN;
 	}
 

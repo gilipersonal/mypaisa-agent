@@ -11,7 +11,7 @@
 		pale?: boolean;
 	}
 
-	let { what, tone, nth, size, still = false, pale = false }: Props = $props();
+	let { what, tone, nth, where, form, repaid, size, still = false, pale = false }: Props = $props();
 </script>
 
 <span
@@ -19,5 +19,5 @@
 	style:width="{size}px"
 	style:height="{size}px"
 	aria-hidden="true"
-	{@attach (box: HTMLElement) => stillIsle(box, { what, tone, nth, size, still, pale })}
+	{@attach (box: HTMLElement) => stillIsle(box, { what, tone, nth, where, form, repaid, size, still, pale })}
 ></span>

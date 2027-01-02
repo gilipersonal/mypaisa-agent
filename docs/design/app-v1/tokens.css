@@ -358,7 +358,7 @@ a.mp-row:focus-visible, button.mp-row:focus-visible, [role="button"]:focus-visib
 :where(.toptab, .wchip, .sendb, .edbtn)::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
 /* ---------- navigation ---------- */
-.mp-tabbar { display: flex; justify-content: space-around; padding: 6px 4px 22px; background: var(--mp-material); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 0.5px solid var(--mp-line); }
+.mp-tabbar { display: flex; justify-content: space-around; padding: 6px 4px 22px; background: var(--mp-material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 0.5px solid var(--mp-line); }
 .mp-tab { flex: 1 1 0; min-width: 0; max-width: 120px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--mp-ink-2); font: 500 0.75rem/0.875rem var(--mp-font); text-decoration: none; background: none; border: 0; cursor: pointer; }   /* a web page's tab bar: product text keeps the 12 px floor, in ink-2 (MA-300) */
 .mp-tab.on { color: var(--mp-accent); }
 .mp-tab:hover { color: var(--mp-ink-2); } .mp-tab.on:hover { color: var(--mp-accent); }   /* a tab drawn as a link keeps its colour under a canvas's a:hover (MA-300) */
@@ -790,9 +790,9 @@ a.mp-row:focus-visible, button.mp-row:focus-visible, [role="button"]:focus-visib
   .mp-group .mp-row + .mp-row::before { transform: none; background: var(--mp-ink-3); }
   .mp .mp-ink3, .mp-tab { color: var(--mp-ink-2); }                       /* Increase Contrast: tertiary text steps up to secondary */
   .mp-track { box-shadow: inset 0 0 0 1px var(--mp-ink-3); }               /* a bar's empty track keeps a plain edge */
-  .mp-tabbar { background: var(--mp-surface); backdrop-filter: none; -webkit-backdrop-filter: none; border-top-color: var(--mp-ink-3); }
+  .mp-tabbar { background: var(--mp-surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-top-color: var(--mp-ink-3); }
   .mp-chip, .mp-seg { box-shadow: inset 0 0 0 1px var(--mp-ink-3); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .mp-tabbar { background: var(--mp-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }   /* Reduce Transparency: the material is opaque */
+  .mp-tabbar { background: var(--mp-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }   /* Reduce Transparency: the material is opaque */
 }

@@ -1,9 +1,9 @@
 """MA-497 (docs/backend/isles-design.md): the islands of Assets, `tests/golden/isles/*.json`, as the api answers
 household-v5 (made up). The stub has none, so the backend writes these; the web's tests and its made-up api lay a file
 over the page of the same name in `tests/golden/assets/`, which the stub writes. Home's islands are in
-`tests/golden/home-page/`, whose files are whole pages; but nobody there shares their detail with the viewer, so
-`viewer.home.json` and `viewer.assets.json` here are the islands of one who is let in to every member's. To write them
-again after a change made on purpose:
+`tests/golden/home-page/`, whose files are whole pages; but at most one member there shares their detail with the
+viewer, so `viewer.home.json` and `viewer.assets.json` here are the islands of one who is let in to every member's. To
+write them again after a change made on purpose:
 
     MP_WRITE_GOLDEN=1 uv run pytest tests/golden/test_isles_golden.py
 

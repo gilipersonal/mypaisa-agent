@@ -1,6 +1,6 @@
-/** The hand on the drawn world (MA-497): a sideways drag turns it one to one and throws it with its speed; under 8 px of
- * travel it is a press; a wheel turned sideways and the arrow keys go one on; Escape goes back out. The page still scrolls
- * up and down. What a drag or a press means is the world's to say. */
+/** The hand on the drawn world (MA-497): a sideways drag turns it one to one and throws it with its speed; under 8 px
+ * of travel it is a press, said on the click; a wheel turned sideways and the arrow keys go one on; Escape goes back
+ * out. The page still scrolls up and down. What a drag or a press means is the world's to say. */
 
 export interface Grip {
 	/** The host's own width in px, which a page may have scaled. */
@@ -49,6 +49,9 @@ export function speed(log: readonly { t: number; x: number }[], now: number): nu
 /** Listens to the host; what it gives back stops listening. */
 export function hold(host: HTMLElement, grip: Grip): () => void {
 	let held: Held | null = null;
+	/** Where a press was let go. The click says it, the last thing a tap sends: said as the finger lifts, what comes up
+	 * under it would get that click as well. */
+	let pressed: { x: number; y: number } | null = null;
 	const cursor = host.style.cursor;
 
 	const place = (e: PointerEvent): { x: number; y: number; k: number } => {
@@ -57,11 +60,18 @@ export function hold(host: HTMLElement, grip: Grip): () => void {
 		return { x: (e.clientX - box.left) * k, y: (e.clientY - box.top) * k, k };
 	};
 	const down = (e: PointerEvent): void => {
+		pressed = null;
 		if (e.button || held || inside(e, STILL)) return;
 		const log = [{ t: performance.now(), x: e.clientX }];
 		held = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, on: false, own: inside(e, OWN), log };
 	};
 	const move = (e: PointerEvent): void => {
+		if (held?.id === e.pointerId && e.pointerType === 'mouse' && e.buttons === 0) {
+			// it was let go outside the box, which says nothing here until the pointer is its own: it is put down where it was
+			const { on, x, log } = held;
+			held = null;
+			if (on) grip.drop(((log.at(-1)?.x ?? x) - x) * place(e).k, 0);
+		}
 		if (held?.id !== e.pointerId) {
 			if (held || e.pointerType !== 'mouse') return;
 			const at = place(e);
@@ -106,7 +116,13 @@ export function hold(host: HTMLElement, grip: Grip): () => void {
 				host.removeEventListener('click', swallow, true);
 			}, 40);
 			grip.drop((e.clientX - was.x) * at.k, speed(was.log, performance.now()) * at.k);
-		} else if (e.type === 'pointerup' && was.far < SLOP && !was.own) grip.press(at.x, at.y);
+		} else if (e.type === 'pointerup' && was.far < SLOP && !was.own) pressed = { x: at.x, y: at.y };
+	};
+	/** Safari gives a tap just beside a button to the button: that is not a press of the picture too. */
+	const click = (e: Event): void => {
+		const at = pressed;
+		pressed = null;
+		if (at && !inside(e, `${OWN}, ${STILL}`)) grip.press(at.x, at.y);
 	};
 	const leave = (): void => {
 		if (!held) grip.leave();
@@ -143,6 +159,7 @@ export function hold(host: HTMLElement, grip: Grip): () => void {
 	host.addEventListener('pointerup', lift);
 	host.addEventListener('pointercancel', lift);
 	host.addEventListener('pointerleave', leave);
+	host.addEventListener('click', click);
 	host.addEventListener('wheel', wheel, { passive: false });
 	host.addEventListener('keydown', key);
 	return () => {
@@ -153,6 +170,7 @@ export function hold(host: HTMLElement, grip: Grip): () => void {
 		host.removeEventListener('pointerup', lift);
 		host.removeEventListener('pointercancel', lift);
 		host.removeEventListener('pointerleave', leave);
+		host.removeEventListener('click', click);
 		host.removeEventListener('wheel', wheel);
 		host.removeEventListener('keydown', key);
 		host.style.cursor = cursor;

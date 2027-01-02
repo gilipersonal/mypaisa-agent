@@ -193,6 +193,8 @@ export interface StubAsset {
 	holders?: string;
 	details_from?: string;
 	nominee?: string;
+	/** What a property is (MA-503): house, flat, villa or plot; household-v5's homes say it in no field. */
+	form?: string;
 }
 
 export interface StubDebt {

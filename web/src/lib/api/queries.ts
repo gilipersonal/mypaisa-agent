@@ -178,11 +178,19 @@ export function portfolioQuery(source: WealthSource, view: string, currency: Dis
 	};
 }
 
+/** A record whose page is open stays on it, with the figures it has, until they are read in the other currency (MA-501):
+ * what is read under the new key has nothing yet, and a page without its record closes. Never another record's. */
+const sameRecord =
+	(id: string) =>
+	(was: RecordSheet | undefined, of: { queryKey: readonly unknown[] } | undefined): RecordSheet | undefined =>
+		of?.queryKey[2] === id ? was : undefined;
+
 /** One asset's sheet (MA-217). */
 export function assetQuery(source: WealthSource, id: string, currency: DisplayCurrency) {
 	return {
 		queryKey: wealthKeys.asset(id, currency),
-		queryFn: (): Promise<RecordSheet> => source.asset(id, currency)
+		queryFn: (): Promise<RecordSheet> => source.asset(id, currency),
+		placeholderData: sameRecord(id)
 	};
 }
 
@@ -198,7 +206,8 @@ export function debtsQuery(source: WealthSource, view: string, currency: Display
 export function debtQuery(source: WealthSource, id: string, currency: DisplayCurrency) {
 	return {
 		queryKey: wealthKeys.debt(id, currency),
-		queryFn: (): Promise<RecordSheet> => source.debt(id, currency)
+		queryFn: (): Promise<RecordSheet> => source.debt(id, currency),
+		placeholderData: sameRecord(id)
 	};
 }
 

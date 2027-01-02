@@ -58,29 +58,58 @@ web/
   page numbers, and no scroll box in a card. A figure's pencil is in one place at a time: the page's rows have none
   while the list is open.
 - **A detail page** (MA-473): an open record, run, change or file has the page to itself, never beside its list, which
-  stays mounted and `hidden` so it comes back as it was left. From 900 px of page (`shell/page-width.svelte.ts`) a loan,
-  a run, a change and a file have two sides (`shell/TwoSides.svelte`; a loan's parts are placed by `records/sides.ts`);
-  an asset is one picture with everything round it (next). The page scrolls in `#main`,
-  which the router never moves: `shell/places.ts` keeps each page's place, so nothing else sets its scroll.
-- **An asset's page** (MA-489) is `components/records/picture/`: `Page.svelte` is the frame, `page.ts` says which part of
-  the sheet stands where, `Drawing.svelte` picks the drawing by its `kind`, and `pic.svelte.ts` holds what is lit and
-  what is tried. A part of the drawing and the figures it lights share a key the api sends. `records/Sheet.svelte` keeps
-  the one editor, the saving and the file viewer. Its styles are `styles/picture.css` and `styles/pic-*.css`.
+  stays mounted and `hidden` so it comes back as it was left. From 900 px of page (`shell/page-width.svelte.ts`) a run,
+  a change and a file have two sides (`shell/TwoSides.svelte`), as has a loan whose document has no `drawn`
+  (`records/sides.ts`); an asset and a debt are an island (below). The page scrolls in `#main`, which the router never
+  moves: `shell/places.ts` keeps each page's place, so nothing else sets its scroll.
+- **An asset's page** (MA-501) is `components/records/through/`: `AssetPage.svelte` is the frame, `press.ts` and
+  `room.ts` its words and its room, `standing.svelte.ts` where it stands (the date in front, the part it is near to, the
+  figure tried) and `focus.ts` where the keyboard's place goes. `components/records/island/` (`islandOf`) is the island
+  it turns. Its dates, sizes and sentences are the api's `Picture.time`. The island leads: for a pension and an
+  investment account the graph stands under How it grew, below the island, with its ranges and its reading point; no
+  other record's page has a graph. `records/picture/` keeps MA-489's sorting of the sheet (`page.ts`), the details, what
+  opens over the page, and the graph of a pension and an investment account (`Graph.svelte`, `graph-*`, its rules in
+  `styles/pic-graph.css`). `records/Sheet.svelte` keeps the one editor, the saving and the file viewer.
+- **The engine** (`components/through/`, MA-501, MA-505) turns both detail pages: a dial, a camera, a finger, a ruler,
+  drawn in 3D or flat from one dial. It knows places, stops and parts, never an amount or what a loan is. Its four users
+  are `records/through/`, `records/island/`, `debts/loan/` and `debts/hold/`; `types.ts` is the contract, and a page
+  never copies a part of it. A page laid out by its own size is measured with `sizes.ts`, in the frame after the
+  change: a ResizeObserver's callback changes nothing that has a size, which Safari reports as an error.
+- **The pictures** (`lib/pictures/`, MA-503): one for each type of record, in `solid/` and `flat/`, and `Pic.svelte` the
+  small one. The api's `what`, `where` and `form` pick it (`#lib/wealth/what.ts`), and its colour is `toneFor`
+  (`tone.ts`). Never draw a record another way, and never tell a picture an amount.
 - **The two tags** (MA-491) are `components/records/tags/`: the words and their meanings are `#lib/wealth/tags.ts`, and
   every total is the api's own, never added up here; a count is of the records it sent.
 - **A figure that rose or fell** (MA-492) is drawn by `components/records/change/Lit.svelte` from the api's `Change`,
-  on Home and Assets: the arrow is the direction, the colour what it means for the household, the size the api's.
-- **The islands** (MA-497): a Home or an Assets whose document has `isles` is drawn as five islands on a ring; one
-  without is drawn as before them. `lib/world/` is the picture: pure maths and the scene, tested in Node, with three.js
-  fetched by `world/open.ts` alone, after the figures, and `world/flat/` in its place where there is no 3D. Its paint is
-  read from the tokens (`stuff.ts`). `components/isles/` is what both pages share, `components/{home,records}/isles/` the
-  pages, `components/sheets/` the sheet that stands at a phone's foot and the one over it, never a third. Every length is
-  the api's (`#lib/wealth/isles.ts`); the picture is `aria-hidden`, and tabs, buttons and a slider say what it shows.
-- **The range** (MA-496): Debts and a debt whose document has `drawn` are `components/debts/`: `ridge/` is the cut paper,
-  `sky/` the islands and their chains over it, `isle/` one island in 3D or flat, `page/` Debts, `loan/` a loan that
-  repays, `level/` one that stands level or has no end, `card/` the card on its raft. `world/debts.ts` builds the things
-  on MA-497's islands. The shapes the api sends are `#lib/wealth/debt-drawn.ts`; a height is never worked out here, and
-  amounts hidden draw every loan at one height (`hide.ts`).
+  on Home and Assets and in their lists: the arrow is the direction, the colour what it means for the household, the size
+  the api's. An asset's own page (MA-501) shows a plain arrow with its figure, never the badge.
+- **Home** (MA-504): a Home whose document has `house` is the home being paid for. `lib/world/house/` is the picture,
+  its contract in `types.ts` and three.js fetched by its `open.ts` alone; `components/home/house/` is the page, on
+  `components/home/month/`'s `HomeChoice`, and its `place.ts` keeps the phone sheet's height and scroll for the way
+  back. Without the picture's file, `month/`'s panel and cards are drawn.
+- **The islands** (MA-497): an Assets whose document has `isles` is drawn as five islands on a ring; one without is
+  drawn as before them. `lib/world/` is the picture: pure maths and the scene, tested in Node, with three.js fetched by
+  `world/open.ts` alone, after the figures, and `world/flat/` in its place where there is no 3D: `world/able.ts` is the
+  one answer, for every picture, to whether a device can have it. A picture is pressed on the click, never as the finger
+  leaves it, or what opens would get that click. Its paint is read from the tokens (`stuff.ts`). `components/isles/` is
+  what pages share, `components/records/isles/` the page, `components/home/isles/` what Home's house still uses,
+  `components/sheets/` the sheet that stands at a phone's foot and the one over it, never a third. Every length is the
+  api's (`#lib/wealth/isles.ts`); the picture is `aria-hidden`, and tabs, buttons and a slider say what it shows.
+- **The range** (MA-496): Debts and a debt whose document has `drawn` are `components/debts/`: `ridge/` is the cut
+  paper, `sky/` the islands and their chains over it, `isle/` one island in 3D or flat, `page/` Debts. One debt's own
+  page leads with an island since MA-505, the range behind it (`loan/Range.svelte`): `loan/Debt.svelte` is its frame,
+  `hold/` the island that is held (`holdOf`), and `loan/`, `level/` and `card/` tell its story, one for each way a debt
+  is drawn. `known.ts` is the one place that says whether a debt is over, whether its bill is paid, and whether it has a
+  rate or a payment on record. `world/debts.ts` puts the pictures on MA-497's islands. The shapes the api sends are
+  `#lib/wealth/debt-drawn.ts`; a height is never worked out here, and amounts hidden draw every loan at one height
+  (`hide.ts`).
+- **Search** (MA-502) is `components/search/`, one for Assets and Debts: `assets.ts` and `debts.ts` say what a page has,
+  `words.ts` what people call it, `match.ts` what answers. Choosing a record opens its own page, on both pages.
+  Choosing a type brings its island to the front on Assets with its records, and on Debts that kind's loans together,
+  listed. The panel fits the room over the tab bar and the keyboard (`room.ts`), and members' names come from
+  `/v1/members` (`people.ts`), since one person's view names nobody. The field is there whenever there is a record. It
+  shows only the api's figures and adds none up. "Looked at lately" is record ids on the device, dropped at sign-out and
+  when someone signs in. ⌘K's palette is another thing.
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell
   (`.mp-app`, `.mp-shell`, `.mp-cols`) arrives with the first real screens (MA-199, MA-183 to MA-185).
 
@@ -133,8 +162,8 @@ The laptop has two sign-in modes (auth-design §6.1): stub mode (`scripts/local/
 (`GET /v1/members`, MA-412), in `#lib/auth/session.ts`. Success means signed in; a 401 means signed out, and
 `#lib/auth/guard.ts` sends it to `/sign-in`. The api sets the session cookie, HttpOnly, so the app never reads or holds a
 token, and every fetch is `credentials: "same-origin"`. A 401 `session_ended` from any call clears the query cache, the
-correction outbox and the chat outbox and goes to `/sign-in` with the ended state; a 403 `paused` goes to the paused
-page (`#lib/api/client.ts`). Sign out calls `POST /v1/auth/sign-out`, then clears the same three (`#lib/auth/signout.ts`).
+correction outbox, the chat outbox and what the search looked at lately (MA-502), and goes to `/sign-in` with the ended state; a 403 `paused` goes to the paused
+page (`#lib/api/client.ts`). Sign out calls `POST /v1/auth/sign-out`, then clears the same four (`#lib/auth/signout.ts`).
 There is no stub session, no `?as=` and no `?stub=` sign-in switch, and the sign-in page has no `?state=` review switch:
 its states come from the api's codes and are proved in Vitest. The app has no button for stub mode; Playwright's
 fixture (`web/e2e/fixtures`) signs in through `POST /v1/auth/local`.
@@ -163,13 +192,13 @@ button, with no error. The service worker never caches a cross-origin request.
 **Where Home's, Assets' and Debts' figures come from (MA-388, MA-217, MA-411, MA-185, MA-447).** Every finished screen loads from the
 database (Arun, 11 Dec 2026: "in future everything should load from DB for the screens completed"). Home and Assets
 read only the api (`#lib/api/wealth-api.ts`), for the member signed in, in `pnpm dev`, a preview and a build alike: Home's
-page in one document (`GET /v1/home`, MA-477; `components/home/month/`, where one `HomeChoice` holds the picked month and
-part for the panel and every card), the overview other pages and the chat read, the day's rates, the Assets page and one
+page in one document (`GET /v1/home`, MA-477; `components/home/house/`, MA-504, where `components/home/month/`'s one `HomeChoice` holds the picked month and
+part for the picture and every card), the overview other pages and the chat read, the day's rates, the Assets page and one
 asset's sheet (`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes them.
 Home's five cards the api does not compose yet (`due`, MA-205; `cash-flow`, `moved` and `saving`, MA-95; `invested-owed`,
 MA-359) are on no page now, never stub figures beside real ones: the page draws only `GET /v1/home`, the old cards are drawn
 by `HomeEmpty.svelte` alone, for a household with no records, and the story that lands one adds it to
-`components/home/month/`. Assets hides nothing, since it reads only the api and has no
+`components/home/house/` (and `month/`'s cards, which stand in for it when the picture cannot be fetched). Assets hides nothing, since it reads only the api and has no
 Portfolio card (Arun, 14 Dec 2026, MA-185 round 2: "Nothing to hide"). Debts and one debt's sheet read the api too
 since MA-447 (`GET /v1/debts`, `GET /v1/debts/{record_id}`), and are shown to everyone, viewers included (Arun, 20 Dec
 2026). Every page with no backend yet reads the stub through `#lib/api/wealth-composite.ts` until its own backend story

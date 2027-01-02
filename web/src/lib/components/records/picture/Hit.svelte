@@ -1,7 +1,5 @@
 <script lang="ts">
-	// A button laid over a part of a picture (MA-489): it lights the part, and says what it is. 44 px or more on a phone,
-	// which the drawing's own box decides.
-	import { TestIDs } from '#lib/test-ids.ts';
+	// A button laid over a column of a graph (MA-489): it lights the column, and says what it is.
 	import type { PicState } from './pic.svelte.ts';
 
 	let { pic, key, label, style }: { pic: PicState; key: string; label: string; style?: string } = $props();
@@ -12,11 +10,10 @@
 	class="hit"
 	{style}
 	aria-label={label}
-	aria-pressed={pic.is(key)}
-	data-testid={TestIDs.pictureHit}
+	aria-pressed={pic.lit === key}
 	data-key={key}
-	onclick={(e) => {
-		pic.press(key, e.currentTarget);
+	onclick={() => {
+		pic.press(key);
 	}}
 ></button>
 

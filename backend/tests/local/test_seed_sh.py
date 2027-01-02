@@ -495,3 +495,64 @@ def test_replace_is_dev_s_one_flag(fakes: Fakes, args: tuple[str, ...]) -> None:
     done = fakes.run(*args, MYPAISA_DYNAMODB_ENDPOINT=LOOPBACK)
     assert done.returncode == 2
     assert not fakes.ran_the_seed()
+
+
+# ---------- upgrade (MA-503) ----------
+
+UPGRADE = f"uv run --directory {REPO}/backend python -m mypaisa_agent.seed upgrade --target"
+
+
+@pytest.mark.parametrize(("flags", "handed"), [((), ""), (("--write",), " --write")])
+def test_ma503_upgrade_is_a_dry_run_unless_told_to_write(fakes: Fakes, flags: tuple[str, ...], handed: str) -> None:
+    """On household-v5's database, for an agent too; the owner's being up is looked for first."""
+    done = fakes.run("upgrade", "local", *flags, MYPAISA_DYNAMODB_ENDPOINT=LOOPBACK, CLAUDECODE="1")
+    assert done.returncode == 0, done.stderr
+    assert asked_for_the_owners_volume(fakes)
+    assert [c for c in fakes.calls() if c.startswith(("uv ", "env "))] == [
+        f"{UPGRADE} local{handed}",
+        f"env environment=local entry=seed.sh endpoint={LOOPBACK} file=unset",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("args", "env", "ps", "says"),
+    [
+        (("upgrade",), {}, "none", "upgrade takes local or dev"),
+        (("upgrade", "prod"), {}, "none", "upgrade takes local or dev"),
+        (("upgrade", "local", "--all"), {"MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK}, "none", "not --all"),
+        (("upgrade", "local", "--write", "x"), {"MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK}, "none", "not x"),
+        (("upgrade", "local"), {}, "none", "local needs MYPAISA_DYNAMODB_ENDPOINT"),
+        (("upgrade", "local"), {"MYPAISA_ENVIRONMENT": "prod"}, "none", "not local"),
+        (("upgrade", "local"), {"MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK}, "owner", "only from an interactive terminal"),
+        (("upgrade", "local"), {"MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK, "CLAUDECODE": "1"}, "owner", "his alone"),
+        (("upgrade", "local"), {"MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK}, "fail", "docker ps failed"),
+        (("upgrade", "dev"), {"CLAUDECODE": "1"}, "none", "refused inside Claude Code"),
+        (("upgrade", "dev", "--write"), {"CLAUDE_CODE_ENTRYPOINT": "cli"}, "none", "refused inside Claude Code"),
+        (("upgrade", "dev"), {}, "none", "only from an interactive terminal"),
+    ],
+)
+def test_ma503_upgrade_is_refused_before_the_seed_is_reached(
+    fakes: Fakes, args: tuple[str, ...], env: dict[str, str], ps: str, says: str
+) -> None:
+    done = fakes.run(*args, ps=ps, **env)
+    assert done.returncode == 2
+    assert says in done.stderr
+    assert not fakes.ran_the_seed()
+
+
+@pytest.mark.parametrize(
+    ("where", "env"), [("local", {"MYPAISA_DYNAMODB_ENDPOINT": LOOPBACK}), ("dev", dict[str, str]())]
+)
+def test_ma503_upgrade_from_the_owners_own_terminal_reaches_the_seed(
+    fakes: Fakes, where: str, env: dict[str, str]
+) -> None:
+    code, err = fakes.run_on_a_terminal(SEED, "upgrade", where, "--write", ps="owner", **env)
+    assert code == 0, err
+    assert [c for c in fakes.calls() if c.startswith("uv ")] == [f"{UPGRADE} {where} --write"]
+
+
+def test_ma503_upgrade_on_dev_refuses_an_endpoint(fakes: Fakes) -> None:
+    code, err = fakes.run_on_a_terminal(SEED, "upgrade", "dev", ps="none", MYPAISA_DYNAMODB_ENDPOINT=LOOPBACK)
+    assert code == 2
+    assert "unset MYPAISA_DYNAMODB_ENDPOINT" in err
+    assert not fakes.ran_the_seed()

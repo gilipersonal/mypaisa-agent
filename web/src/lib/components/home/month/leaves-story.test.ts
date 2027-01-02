@@ -17,7 +17,7 @@ const gbp = (amount: number) => ({ amount: String(amount), currency: 'GBP' }) as
 const FULL: PayoutStory = { rate: '6.6%', put: gbp(1200), earned: gbp(80), opened: '18 Mar 2026', gone: 0.77 };
 const payout = (id: string, more: Partial<Payout> = {}): Payout => ({
 	...{ id, name: `Lotus Bank ${id}`, href: `/assets/${id}`, whose: 'Akash', place: 'Lotus Bank', digits: `…${id}` },
-	...{ day: '18 Mar 2027', on: '2027-03-18', days: 84, atMonth: 3, wait: 'in 12 weeks', what: '1 yr deposit' },
+	...{ day: '18 Mar 2027', on: '2027-03-18', days: 84, atMonth: 3, wait: 'in 12 weeks', term: '1 yr deposit' },
 	...{ gets: gbp(1280), soFar: gbp(1280), story: FULL },
 	...more
 });
@@ -92,7 +92,7 @@ describe('MA-483 AC2: the story', () => {
 		expect(storyOf(only({}), '1', false)).toEqual(none);
 		expect(storyOf(only({ gone: 0.5 }), '1', false)).toEqual(none);
 		expect(storyOf(only({ rate: '5%' }), '1', false).lead).toContain('1 yr deposit at 5%');
-		const { what: _what, ...unnamed } = payout('1', { story: { rate: '5%' } });
+		const { term: _term, ...unnamed } = payout('1', { story: { rate: '5%' } });
 		expect(storyOf(dayOf(unnamed), '1', false).lead).toContain('At 5%');
 		// no place for today: the ends stay, and there is no line
 		expect(storyOf(only({ opened: '18 Mar 2026' }), '1', false).time).toMatchObject({ gone: undefined });

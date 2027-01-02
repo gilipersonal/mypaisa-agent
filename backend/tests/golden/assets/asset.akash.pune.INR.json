@@ -247,6 +247,20 @@
           "value": "Not applicable"
         },
         {
+          "edit": {
+            "current": "",
+            "field": "form",
+            "kind": "text",
+            "label": "Kind of home",
+            "note": "One word: house, flat, villa or plot. Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "pune"
+          },
+          "id": "form",
+          "label": "Kind of home",
+          "note": "from its name",
+          "value": "Flat"
+        },
+        {
           "blank": true,
           "edit": {
             "current": "",

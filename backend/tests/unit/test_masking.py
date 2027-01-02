@@ -209,7 +209,16 @@ def test_ma484_ac5_a_viewer_is_sent_no_records_part_of_its_kind_and_no_split_bot
     some = Fig(amount=Decimal(300), currency="GBP")
     left = GroupRest(label="The other 2 funds", total=some, part=Decimal("0.4"))
     row = ListRow(
-        id="x", href="/assets/x", lead="Fu", name="A fund", note="Akash", fig=some, rest_if=left, part=Decimal("0.6")
+        id="x",
+        href="/assets/x",
+        lead="Fu",
+        name="A fund",
+        note="Akash",
+        fig=some,
+        rest_if=left,
+        part=Decimal("0.6"),
+        what="mutual_fund",
+        where="GB",
     )
     chart = PartsChart(
         title="What it is made of",
@@ -301,9 +310,11 @@ def test_ma396_what_the_mask_leaves_as_sent_is_an_id_a_link_or_a_closed_word() -
     assert {field for _, field in kept} == {"id", "href", "icon", "key", "kind", "record", "view", "where", "who"}
     assert {model for model, field in kept if field in {"kind", "record", "view"}} == {"KindTo", "RecordTo", "ViewTo"}
     # a part of an asset's picture, named by the drawing's own word for it (MA-489)
-    assert {model for model, field in kept if field == "key"} == {"PicSay", "PicSum", "WhatIfOut"}
-    # the members a record on an island counts for, by their ids, and its country's two letters (MA-497)
-    assert {model for model, field in kept if field in {"where", "who"}} == {"IsleThing"}
+    assert {model for model, field in kept if field == "key"} == {"PicSay", "PicSum", "TimePair", "WhatIfOut"}
+    # the members a record on an island counts for, by their ids, and its country's two letters (MA-497), which every
+    # record's picture has as well (MA-503)
+    assert {model for model, field in kept if field == "who"} == {"IsleThing"}
+    assert {model for model, field in kept if field == "where"} == {"AssetSheet", "IsleThing", "ListRow"}
 
 
 def test_ma396_the_documents_say_they_are_masked_and_the_composed_ones_stay_as_they_were() -> None:

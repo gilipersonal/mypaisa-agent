@@ -1,0 +1,4 @@
+/* the card's own finder gives way to the one place to look */
+.s-find { display: none !important; }
+/* on a phone the way into the record stands first in its sheet, so it is there, and has the place of the keyboard, with the picture still in view */
+.sht.s-sh:not(.s-card .s-sh) .s-bd.is-rec > .s-open { order: -1; margin: 0 0 14px; }

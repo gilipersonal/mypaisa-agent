@@ -4,7 +4,6 @@ import { SAMPLES } from '../samples/samples.ts';
 import { openDebt } from './open.ts';
 import { caseOf, LOANS, ownOf } from './golden.ts';
 import { noteOf, partsOf, splitYears, toldOf } from './page.ts';
-import { roomOf, TALL, TUCKED } from './room.ts';
 
 const { mortgage, homeloan, balance, card } = SAMPLES;
 
@@ -138,37 +137,15 @@ describe('MA-496: a loan that is paid off speaks of nothing to come', () => {
 	});
 });
 
-describe('MA-496: the picture’s room', () => {
-	const page = { card: 418, view: 844, top: 210, cover: 200 };
-
-	it('MA-496: beside its sheet it is as tall as the drawing, or as the sheet with its margins', () => {
-		const wide = { ...page, wide: true, floats: true, at: 'low' as const };
-		expect(roomOf(wide)).toEqual({ height: TALL, foot: 0, hero: TALL });
-		expect(roomOf({ ...wide, card: 432 }).height).toBe(TALL);
-		expect(roomOf({ ...wide, card: 600 }).height).toBe(632);
-		expect(roomOf({ ...wide, tall: 664 }).height).toBe(664);
-		expect(roomOf({ ...wide, floats: false, card: 900 }).height).toBe(420);
-	});
-
-	it('MA-496: on a phone it ends under the sheet’s edge, and at half has the heading’s room too', () => {
-		const phone = { ...page, wide: false, floats: false };
-		expect(roomOf({ ...phone, at: 'low' })).toEqual({ height: 844 - 210 - 200 + TUCKED, foot: TUCKED, hero: 634 });
-		expect(roomOf({ ...phone, at: 'half', cover: 422 }).height).toBe(456);
-		expect(roomOf({ ...phone, at: 'full', cover: 800 }).height).toBe(456);
-		// a small phone: the picture is 300 high and no less; the page scrolls by half of what that is too much
-		expect(roomOf({ ...phone, at: 'low', view: 600 })).toEqual({ height: 300, foot: TUCKED + 38, hero: 428 });
-		// not measured yet
-		expect(roomOf({ ...phone, at: 'low', view: 0 })).toEqual({ height: 300, foot: TUCKED, hero: 300 });
-	});
-});
-
-describe('MA-496: which picture a debt opens with', () => {
-	it('MA-496: each way a debt is drawn has its own, fetched with the page', async () => {
+describe('MA-505: which story a debt opens with', () => {
+	it('MA-505: every way a debt is drawn has one, on the one island and in the one frame', async () => {
 		const ways = ['repays', 'level', 'open', 'clear', 'card'] as const;
 		const opened = await Promise.all(ways.map(openDebt));
-		const pictures = opened.map((o) => o.picture?.default);
-		expect(pictures.every((p) => p !== undefined)).toBe(true);
-		expect(new Set(pictures).size).toBe(ways.length);
+		const stories = opened.map((o) => o.picture?.storyOf);
+		expect(stories.every((s) => s !== undefined)).toBe(true);
+		expect(stories[0], 'one that is cleared at its end is told as one that is paid on').toBe(stories[1]);
+		expect(new Set(stories).size).toBe(4);
+		expect(new Set(opened.map((o) => o.picture?.Stage)).size).toBe(1);
 		expect(new Set(opened.map((o) => o.Debt)).size).toBe(1);
 	});
 });

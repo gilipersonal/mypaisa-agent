@@ -1,0 +1,21 @@
+/* MA-504, h3, A living front page: what its page and its sheets share (rows, the lit figure, links, the tip, a tile's own sheet). */
+:where(#rec, .sht) :is(p, h2, h3, h4, dl, dd) { margin: 0; } :where(#rec, .sht) button { font-family: inherit; color: inherit; } :where(#rec, .sht) b { font-weight: 600; }
+#rec :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 12px; }
+.u-ic { width: 18px; height: 18px; flex: none; } .u-ic.s { width: 16px; height: 16px; } .u-calm *, .u-calm { transition: none !important; }
+.u-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font: 600 16px/21px var(--mp-font); color: var(--mp-accent); text-decoration: none; white-space: nowrap; }
+.u-tip { position: fixed; z-index: 90; box-sizing: border-box; max-width: 270px; margin: 0; padding: 9px 12px; border-radius: 10px; background-color: var(--mp-ink); color: var(--mp-bg); font: 600 14px/19px var(--mp-font); text-wrap: pretty; }
+.lit-b { border: 0; background: transparent; padding: 11px 0; margin: -11px 0; min-height: 44px; min-width: 44px; cursor: pointer; text-align: left; } .lit-f, .lit-t { background: var(--lit-fill); }
+.t .lit, #rec .bar .lit, .mine .lit { --lit-fill: var(--mp-hero-lit-up); --lit-on: var(--mp-hero-lit-up-on); }
+
+/* a record's row in a sheet: its name and its figure, and under each what goes with it */
+.u-body { display: flex; flex-direction: column; } .u-body p { margin: 0; } .u-body > * { flex: none; } .u-body > h4 { font: 700 17px/22px var(--mp-font); padding: 18px 0 4px; } .u-body > .nt { font: 400 15px/20px var(--mp-font); color: var(--mp-ink-2); padding-top: 12px; text-wrap: pretty; }
+.u-big { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 12px 0 6px; font: 800 40px/44px var(--mp-font-round); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .u-big .lit-b { letter-spacing: 0; }
+.r-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; width: 100%; min-height: 56px; padding: 7px 0; box-sizing: border-box; border: 0; background: transparent; text-align: left; font: 400 16px/21px var(--mp-font); } button.r-row, a.r-row { cursor: pointer; color: inherit; text-decoration: none; } .r-row + .r-row { border-top: 1px solid var(--mp-line); }
+.r-row .nm { font-weight: 600; text-wrap: pretty; min-width: 0; overflow-wrap: anywhere; } .r-row .am { text-align: right; font: 800 18px/22px var(--mp-font-round); white-space: nowrap; font-variant-numeric: tabular-nums; } .r-row :is(.no, .al) { font-size: 14px; line-height: 19px; color: var(--mp-ink-2); min-width: 0; } .r-row .al { text-align: right; } .r-row :is(.no, .al):empty { display: none; } .r-row.off .am { color: var(--mp-ink-2); }
+.r-row.pic { grid-template-columns: 42px minmax(0, 1fr) auto; } .r-row.pic > .mk { grid-row: 1 / span 2; width: 42px; height: 42px; display: grid; place-items: center; } .r-row.off > .mk { opacity: 0.5; } .r-row[aria-pressed='true'] .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* the sheet a tile grows into: its head and the top of it in the tile's own colour, its picture carried across */
+.sht.sht-up.sht-up[data-tone='own'] { --sht-field: var(--gf); --sht-on: var(--go); } .sht.sht-up[data-tone='own'] > .sht-in { margin-bottom: 0; }
+.sht.sht-up[data-tone='own'] .g-top { position: relative; margin: 0 -20px 8px; height: 216px; overflow: hidden; background-color: var(--gf); color: var(--go); } .g-top > .pic { position: absolute; inset: 0; }
+.sht.g-wide.sht-win { width: min(600px, 100%); max-height: min(740px, 100%); } @media (min-width: 760px) { .sht.sht-up[data-tone='own'] .g-top { height: 250px; } }
+@media (hover: hover) { button.r-row:hover .nm, a.r-row:hover .nm, .u-link:hover { text-decoration: underline; text-underline-offset: 3px; } }

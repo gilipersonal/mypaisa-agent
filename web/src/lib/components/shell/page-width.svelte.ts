@@ -26,16 +26,24 @@ export class PageWidth {
 		return this.width >= TWO_SIDES_FROM;
 	}
 
-	/** Follows the page's width as the window or the sidebar changes it; returns the way to stop. */
+	/** Follows the page's width as the window or the sidebar changes it; returns the way to stop. A change is taken up in
+	 * the next frame (MA-501): another width is another page, whose parts watch `#main` anew, and to begin that while the
+	 * browser is telling of `#main` is what Safari reports as an error. */
 	follow(main: HTMLElement | null): () => void {
 		if (!main) return () => undefined;
 		this.width = main.clientWidth;
 		if (typeof ResizeObserver === 'undefined') return () => undefined;
+		let frame = 0;
 		const seen = new ResizeObserver(([entry]) => {
-			if (entry) this.width = entry.contentRect.width;
+			if (!entry) return;
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				this.width = entry.contentRect.width;
+			});
 		});
 		seen.observe(main);
 		return () => {
+			cancelAnimationFrame(frame);
 			seen.disconnect();
 		};
 	}

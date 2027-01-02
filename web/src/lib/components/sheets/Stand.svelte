@@ -11,6 +11,7 @@
 	import Heights from './Heights.svelte';
 	import { Mover } from './mover.ts';
 	import { sheets } from './stack.ts';
+	import { there } from './there.ts';
 
 	let {
 		height = $bindable('low'),
@@ -199,7 +200,7 @@
 		/** Its heights, from the screen, the tab bar and what the first line needs now. */
 		const size = () => {
 			const room = layer.clientHeight;
-			if (!room) return;
+			if (!room || layer.hidden) return;
 			const foot = bar?.offsetHeight
 				? Math.max(0, Math.round(layer.getBoundingClientRect().bottom - bar.getBoundingClientRect().top))
 				: 0;
@@ -218,9 +219,10 @@
 			box.style.setProperty('--head', `${String(line)}px`);
 			box.style.setProperty('--clear', `${String(foot)}px`);
 			main?.style.setProperty('--sht-low', `${String(Math.round(sizes.low))}px`);
+			// said each time: a record's own sheet has taken both off the page with it
+			tell();
 			if (was.tall === 0) {
 				// it comes up from behind the tab bar, once, a breath after the page
-				tell();
 				stood = height;
 				if (calm()) mover.put(stop());
 				else {
@@ -230,7 +232,6 @@
 					}, 140);
 				}
 			} else if (was.tall !== sizes.tall || was.low !== sizes.low || was.stops.join() !== sizes.stops.join()) {
-				tell();
 				// the box itself changed, so it is kept where it was seen before it settles
 				if (was.tall !== sizes.tall) mover.put(mover.y + sizes.tall - was.tall);
 				if (!mover.holding) mover.settle(stop());
@@ -238,21 +239,6 @@
 		};
 
 		const letGo = listen(box, { head: [first, grip], body: content }, mover);
-		const seen = new ResizeObserver(() => {
-			// a page kept behind a record's own is hidden, and its sheet with it (MA-473)
-			layer.hidden = root.getClientRects().length === 0 || root.offsetWidth === 0;
-			size();
-		});
-		for (const part of [root, layer, first]) seen.observe(part);
-		if (bar) seen.observe(bar);
-
-		// under the chat's sheet it is out of reach, as the page is
-		const shut = new MutationObserver(() => {
-			layer.inert = main?.inert ?? false;
-		});
-		if (main) shut.observe(main, { attributeFilter: ['inert'] });
-		layer.inert = main?.inert ?? false;
-
 		const focused = (e: FocusEvent) => {
 			const to = e.target as HTMLElement;
 			if (mover.holding) return;
@@ -281,7 +267,7 @@
 		});
 
 		live = { rest, size };
-		size();
+		const gone = there({ root, layer, main, parts: [layer, first, bar] }, size);
 
 		return () => {
 			live = undefined;
@@ -289,8 +275,7 @@
 			mover.halt();
 			letGo();
 			forward();
-			seen.disconnect();
-			shut.disconnect();
+			gone();
 			document.removeEventListener('focusin', focused);
 			content.removeEventListener('scroll', scrolled);
 			main?.style.removeProperty('--sht-cover');
@@ -298,7 +283,6 @@
 			box.style.cssText = content.style.cssText = first.style.cssText = '';
 			box.removeAttribute('data-full');
 			box.removeAttribute('data-held');
-			layer.hidden = layer.inert = false;
 			root.append(layer);
 		};
 	}
