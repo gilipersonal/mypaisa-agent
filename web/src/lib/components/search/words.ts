@@ -3,6 +3,7 @@
 import type { KindId } from '#lib/wealth/records.ts';
 import type { LiquidityId } from '#lib/wealth/tags.ts';
 import type { AssetWhat, DebtPicWhat } from '#lib/wealth/what.ts';
+import { wordsIn } from './letters.ts';
 import type { FindOther, FindType } from './types.ts';
 
 export type Called = Pick<FindType, 'name' | 'each' | 'one' | 'many' | 'words' | 'narrow' | 'weak' | 'nearby'>;
@@ -185,16 +186,20 @@ export const ASKS: readonly { id: string; label: string }[] = [
 	{ id: 'open', label: 'No end date' }
 ];
 
+const PLACES: Readonly<Record<string, { name: string; words: string }>> = {
+	GB: { name: 'UK', words: 'britain british united kingdom' },
+	IN: { name: 'India', words: 'indian' }
+};
 /** A country as its records' lines name it, and what else it is called. */
-export function placeOf(where: string | undefined): { name: string; words: string } {
-	if (where === 'GB') return { name: 'UK', words: 'britain british united kingdom' };
-	if (where === 'IN') return { name: 'India', words: 'indian' };
-	return { name: where ?? '', words: '' };
-}
+export const placeOf = (where = ''): { name: string; words: string } => PLACES[where] ?? { name: where, words: '' };
+
+export const MONTHS = [
+	'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'
+]; // prettier-ignore
 
 /** What is not an asset may be a debt, and the other way about: the way there is offered, not guessed at. */
 export const ON_DEBTS: FindOther = {
-	words: ['mortgage', 'loan', 'debt', 'emi', 'owe', 'borrow', 'credit'],
+	words: ['mortgage', 'loan', 'debt', 'emi', 'owe', 'borrow', 'credit', 'card'],
 	say: 'Loans and cards are on Debts.',
 	go: 'Look on Debts',
 	to: '/debts'
@@ -205,3 +210,31 @@ export const ON_ASSETS: FindOther = {
 	go: 'Look on Assets',
 	to: '/assets'
 };
+
+const wordsOf = (c: Omit<Called, 'name' | 'each'> & { name?: string; each?: string }): (string | undefined)[] => [
+	c.name,
+	c.each,
+	c.one,
+	c.many,
+	...c.words,
+	...(c.narrow ?? []),
+	...(c.weak ?? []),
+	...(c.nearby ?? [])
+];
+/** Every word written above, whichever page it is for and whether or not such a thing is on record: a word of these is
+ * spelt right, so it is never a slip of another. */
+export const KNOWN: readonly string[] = [
+	...new Set(
+		wordsIn(
+			[
+				...[KINDS, ASSET_TYPES, DEBT_TYPES].flatMap((all) => Object.values(all).flatMap(wordsOf)),
+				...SOON.flatMap((s) => [s.label, s.words]),
+				...ASKS.map((a) => a.label),
+				...Object.values(PLACES).flatMap((p) => [p.name, p.words]),
+				...MONTHS,
+				...ON_DEBTS.words,
+				...ON_ASSETS.words
+			].join(' ')
+		)
+	)
+];

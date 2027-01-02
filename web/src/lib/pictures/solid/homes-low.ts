@@ -7,7 +7,8 @@ import type { Build } from '../homes-form.ts';
 import { SIDES } from './homes-kit.ts';
 import type { Kit } from './homes-kit.ts';
 
-type Low = (p: Bench, k: Kit) => void;
+/** `walls` is how far up those of a home being built are, 0 to 1. */
+type Low = (p: Bench, k: Kit, walls: number) => void;
 /** Flat faces on a wall, each from the middle of its foot. */
 type Face = readonly [w: number, h: number, x: number, y: number, z: number];
 function faces(p: Bench, k: Kit, col: THREE.Color, list: readonly Face[], glow = false): void {
@@ -106,9 +107,9 @@ export const FEW: Record<Build, Low> = {
 		for (const x of SIDES)
 			for (const z of SIDES) p.box(0.32, 0.7, 0.32, { at: [x * 2.5, 0.3, z * 1.55], col: c.white });
 	},
-	building(p, k) {
+	building(p, k, walls) {
 		const { c } = k;
-		p.box(2.9, 2.5, 2.2, { at: [-0.65, 0, 0], col: c.brick });
+		if (walls) p.box(2.9, TALL * walls, 2.2, { at: [-0.65, 0, 0], col: c.brick });
 		for (let i = 0; i < 4; i++) p.box(3.2, 0.2, 2.5, { at: [-0.65, 1.2 + i * 1.25, 0], col: c.wall });
 		for (const side of SIDES) p.box(0.22, 5, 0.22, { at: [-0.65 + side * 1.45, 0, 1.2], col: c.line });
 		p.box(0.4, 8.2, 0.4, { at: [2.05, 0, -0.75], col: c.roof }).box(5.3, 0.3, 0.3, {
@@ -117,6 +118,8 @@ export const FEW: Record<Build, Low> = {
 		});
 	}
 };
+/** How high the walls of a home being built will be. */
+const TALL = 5;
 const ARCHES: readonly Face[] = [-0.94, 0, 0.94].map((x) => [0.66, 1.1, x, 0, 1.62]);
 
 /** A block `w` wide and `h` high: the family's floor at `own`, lit, and three of the others' from `first` up. */
@@ -198,11 +201,14 @@ export const SPECKS: Record<Build, Low> = {
 			.box(2.5, 1.44, 0.14, { at: [-0.62, 1.3, -0.75], col: c.roof });
 		faces(p, k, c.white, [[2.1, 1.05, -0.62, 1.5, -0.67]]);
 	},
-	building(p, k) {
+	building(p, k, walls) {
 		const { c } = k;
-		p.box(3.2, 5.2, 2.5, { at: [-0.65, 0, 0], col: c.brick })
-			.box(0.4, 8.2, 0.4, { at: [2.05, 0, -0.75], col: c.roof })
-			.box(5.3, 0.34, 0.34, { at: [0.75, 7.6, -0.75], col: c.roof });
+		p.box(0.4, 8.2, 0.4, { at: [2.05, 0, -0.75], col: c.roof }).box(5.3, 0.34, 0.34, {
+			at: [0.75, 7.6, -0.75],
+			col: c.roof
+		});
+		if (walls) p.box(3.2, TALL * walls, 2.4, { at: [-0.65, 0, 0], col: c.brick });
+		for (const side of SIDES) faces(p, k, c.line, [[0.3, TALL, -0.65 + side * 1.45, 0, 1.26]]);
 		faces(
 			p,
 			k,

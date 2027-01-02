@@ -34,11 +34,19 @@ function towerForm(nthTower: number, rank: number): string {
 	return rank < BOARDS || !top ? top : `${top} bare`;
 }
 
+/** How finely a thing is built. */
+interface Cut {
+	plain: boolean;
+	low: boolean;
+	tiny: boolean;
+}
+
 /** One record as it stands, its lengths for a quarter whose unit is 1. */
 interface Lot {
 	record: WorldThing;
 	what: AssetWhat;
 	form: string | undefined;
+	cut: Cut;
 	/** How large its picture is drawn. */
 	size: number;
 	wide: number;
@@ -47,29 +55,33 @@ interface Lot {
 	/** What brings the middle of its front over its foot. */
 	shift: number;
 	/** One of the many small ones that share a bed. */
-	low: boolean;
+	bed: boolean;
 	x: number;
 	z: number;
 }
 
-function lotsOf(s: Stuff, records: readonly WorldThing[]): Lot[] {
+/** What each is, how large, and the ground it takes: all of it by the very drawing it gets, for the few-cornered one of a
+ * thing does not cover what the whole one does. */
+function lotsOf(s: Stuff, records: readonly WorldThing[], cuts: readonly Cut[]): Lot[] {
 	let towers = 0;
 	return records.map((record, i): Lot => {
 		const what = whatOf('investments', record);
 		const form = what === 'share' ? towerForm(towers++, i) : record.form;
-		const look = { form, country: lookOf(record, true).country };
+		const cut = nth(cuts, i);
+		const look = { form, country: lookOf(record, true).country, ...cut };
 		const made = sizeOf(s, what, look);
 		const size = fitOf(s, what, look, COVER * Math.max(LEAST_THING, lengthOf(record)) ** 2);
 		return {
 			record,
 			what,
 			form,
+			cut,
 			size,
 			wide: made.w * size,
 			deep: Math.max(made.d * 0.9, made.w * 0.5) * size,
 			high: made.h * size,
 			shift: (-(made.x0 + made.x1) / 2) * size,
-			low: records.length > OWN && i >= OWN - 8,
+			bed: inBed(i, records.length),
 			x: 0,
 			z: 0
 		};
@@ -398,21 +410,40 @@ const WHOLE = 4;
 const SHAPED = 14;
 const LIT = 20;
 
-/** How a thing is built: with fewer parts the smaller it is and the later its turn comes, and sooner in a crowd, so that
- * two hundred are as light to draw as thirty. */
-function lookFor(lot: Lot, o: { rank: number; of: number; k: number; r: number; tone: IsleTone; hidden: boolean }) {
-	const { rank, of, k, r, tone, hidden } = o;
+/** The smallest of a crowd are poured into one bed. */
+const inBed = (i: number, of: number): boolean => of > OWN && i >= OWN - 8;
+/** When its turn comes. All are of one size while amounts are hidden, so the ones in front are then the ones drawn whole. */
+const rankOf = (i: number, of: number, hidden: boolean): number => (hidden && of > SHAPED ? of - 1 - i : i);
+
+/** How a thing is built: with fewer parts the later its turn comes, and sooner in a crowd, so that two hundred are as light
+ * to draw as thirty. */
+function cutFor(i: number, of: number, hidden: boolean): Cut {
+	const rank = rankOf(i, of, hidden);
 	const crowd = of > OWN;
-	const look: ThingLook & InvestmentLook & { tiny: boolean } = {
-		...lookOf(lot.record, hidden),
-		form: lot.form,
-		tone,
-		empty: !(lot.record.part > 0),
-		plain: rank >= WHOLE || k < 0.1 * r,
+	return {
+		plain: rank >= WHOLE,
 		tiny: crowd && rank >= LIT,
-		low: lot.low || rank >= (crowd ? WHOLE : SHAPED) || k < 0.05 * r
+		low: inBed(i, of) || rank >= (crowd ? WHOLE : SHAPED)
 	};
-	return look;
+}
+
+/** The lots and their rows. With fewer parts, too, the smaller it comes out; and since one that is cut down covers
+ * something else, all are then laid again by what they will be, until nothing more is cut. */
+function laidOut(
+	s: Stuff,
+	land: IsleModel,
+	r: number,
+	records: readonly WorldThing[],
+	cuts: readonly Cut[]
+): { lots: Lot[]; quarter: Quarter } {
+	const lots = lotsOf(s, records, cuts);
+	const quarter = quarterOf(land, r, lots);
+	const next = lots.map(({ cut, size }): Cut => {
+		const k = quarter.scale * size;
+		return { ...cut, plain: cut.plain || k < 0.1 * r, low: cut.low || k < 0.05 * r };
+	});
+	const settled = next.every(({ plain, low }, i) => plain === nth(cuts, i).plain && low === nth(cuts, i).low);
+	return settled ? { lots, quarter } : laidOut(s, land, r, records, next);
 }
 
 /** The same heaps with their windows painted, not lit, so that a dark night costs no more meshes than it must. */
@@ -435,26 +466,32 @@ export const investments: KindMaker = (s, { things: records, r, tone, seed = 'or
 	node.add(land.node);
 
 	const count = records.length;
-	const lots = lotsOf(s, records);
-	const quarter = quarterOf(land, r, lots);
+	const first = records.map((_, i) => cutFor(i, count, hidden));
+	const { lots, quarter } = laidOut(s, land, r, records, first);
 	const { scale } = quarter;
 	node.add(grounds(s, tone, land, r, quarter, count));
 
 	const things: Record<string, ThingModel> = {};
 	const bed = heapsOf(s);
 	lots.forEach((lot, i) => {
-		const { record, low } = lot;
-		/* All of one size while amounts are hidden, so the ones in front are then the ones drawn whole. */
-		const rank = hidden && count > SHAPED ? count - 1 - i : i;
-		const k = scale * lot.size;
-		const look = lookFor(lot, { rank, of: count, k, r, tone, hidden });
+		const { record, form, cut, bed: shared } = lot;
+		const look: ThingLook & InvestmentLook = {
+			...lookOf(record, hidden),
+			...cut,
+			form,
+			tone,
+			empty: !(record.part > 0)
+		};
 		const at: Vec3 = [lot.x, KERB * r, lot.z];
 		const shift = lot.shift * scale;
-		const laid = { turn: (-lot.x / r) * 0.16, scale: k };
-		const heaps = low ? bed : heapsOf(s);
-		const [x, z] = low ? [at[0] + shift, at[2]] : [shift, 0];
-		pour(s, rank < LIT ? heaps : unlit(heaps), lot.what, look, { ...laid, at: [x, low ? at[1] : 0, z] });
-		const one = low ? null : pouredOut(s, heaps, record.id);
+		const laid = { turn: (-lot.x / r) * 0.16, scale: scale * lot.size };
+		const heaps = shared ? bed : heapsOf(s);
+		const [x, z] = shared ? [at[0] + shift, at[2]] : [shift, 0];
+		pour(s, rankOf(i, count, hidden) < LIT ? heaps : unlit(heaps), lot.what, look, {
+			...laid,
+			at: [x, shared ? at[1] : 0, z]
+		});
+		const one = shared ? null : pouredOut(s, heaps, record.id);
 		if (one) {
 			one.position.set(...at);
 			node.add(one);
@@ -463,7 +500,7 @@ export const investments: KindMaker = (s, { things: records, r, tone, seed = 'or
 		const over = hidden || look.empty ? 0 : clamp(record.down ?? 0, 0, 1) * 0.8;
 		things[record.id] = { at, h: lot.high * scale * (1 + over), r: (lot.wide * scale) / 2, node: one };
 	});
-	if (lots.some(({ low }) => low)) node.add(pouredOut(s, bed, 'bed'));
+	if (lots.some((lot) => lot.bed)) node.add(pouredOut(s, bed, 'bed'));
 	node.add(headroom(s, (hidden && count > 1 ? 0.44 : 0.73) * r));
 	return { node, hooks: land.hooks, things };
 };

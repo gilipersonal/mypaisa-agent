@@ -10,6 +10,7 @@
 		"tone": "c2",
 		"who": "Akash and Mashu, half each",
 		"on": "Home, Reading",
+		"onId": "home",
 		"end": {
 			"how": "payments",
 			"say": [{"text": "Its last payment is in Oct 2045."}],

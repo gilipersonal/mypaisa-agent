@@ -14,6 +14,13 @@ export const monthOf = (day: string): MonthNo => Number(day.slice(0, 4)) * 12 + 
 export const yearOf = (month: MonthNo): number => Math.floor(month / 12);
 export const sayMonth = (month: MonthNo): string => `${NAMES[((month % 12) + 12) % 12] ?? ''} ${String(yearOf(month))}`;
 
+/** The month a record's own words are of, "May 2027"; undefined where they are not a month. */
+export function monthSaid(words = ''): MonthNo | undefined {
+	const [name = '', year = '', more] = words.split(' ');
+	const nth = NAMES.findIndex((n) => n === name);
+	return nth < 0 || more !== undefined || !/^\d{4}$/.test(year) ? undefined : Number(year) * 12 + nth;
+}
+
 /** A day as a calendar's leaf has it: its month, its number and its weekday. */
 export function leafOf(day: string): { month: string; day: string; weekday: string } {
 	const at = new Date(`${day}T00:00:00Z`);
@@ -84,8 +91,7 @@ export const isCard = (d: Pick<DebtOnPage, 'kind'>) => d.kind === 'credit_card';
 
 /** The loans in the order they end, one with no end last; where two end together the smaller first, and by name while
  * amounts are hidden, so that the order says nothing of an amount. */
-export function loansOf(drawn: DebtsDrawn, today: MonthNo): Loan[] {
-	const looks = looksOf(drawn.debts);
+export function loansOf(drawn: DebtsDrawn, today: MonthNo, looks = looksOf(drawn.debts)): Loan[] {
 	return drawn.debts
 		.filter(isLoan)
 		.map((d) => ({

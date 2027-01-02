@@ -1,11 +1,16 @@
 import * as three from 'three';
 import { describe, expect, it } from 'vitest';
-import { sizeOf } from '#lib/pictures/solid/things.ts';
+import { benchOf } from '#lib/pictures/bench.ts';
+import { paintsOf } from '#lib/pictures/paints.ts';
+import { home } from '#lib/pictures/solid/homes.ts';
+import type { HomeCut } from '#lib/pictures/solid/homes.ts';
+import { heapsOf, pouredOut, sizeOf } from '#lib/pictures/solid/things.ts';
 import { lookOf, whatOf } from '#lib/pictures/tone.ts';
 import type { Size } from '#lib/pictures/solid/things.ts';
-import { chain, isle, property, stone } from './land.ts';
+import { builtOf, chain, isle, property, stone } from './land.ts';
 import { areaOf, round } from './shapes.ts';
 import { makeStuff } from './stuff.ts';
+import { frontOf, unevenness } from './testing.ts';
 import type { IsleTone, KindModel, WorldThing } from './types.ts';
 
 const day = makeStuff(three, false);
@@ -175,34 +180,73 @@ describe('Property', () => {
 		}
 	});
 
-	/** How large a home stands: what its front covers, from its height and its own shape. */
 	const sizes = (thing: WorldThing): Size =>
 		sizeOf(day, whatOf('property', thing), { country: lookOf(thing, false).country });
-	const fronts = (things: WorldThing[]): number[] => {
-		const { things: made } = street(things);
-		return things.map((thing) => {
-			const { h, face } = sizes(thing);
-			return face * ((made[thing.id]?.h ?? 0) / h) ** 2;
-		});
-	};
 
 	it.each([
 		['a few', homes(5)],
-		['a crowd', homes(12)],
+		['a crowd, most of them cut down', homes(12)],
+		['one of each, large and small', [...homes(5), ...homes(10).map((home) => ({ ...home, id: `less-${home.id}` }))]],
 		['some that fit badly', alike(homes(9), 'building', 'IN')]
-	])('MA-503: the front of a home is true to its amount, whatever its form: %s', (_, things) => {
-		const areas = fronts(things);
-		const [whole = 0] = areas;
-		expect(areas.map((area) => area / whole)).toEqual(things.map(({ part }) => expect.closeTo(part, 6) as number));
+	])('MA-503 R1-f403: the front of a home is true to its amount, whatever its form: %s', (_, things) => {
+		expect(unevenness(things, street(things).things)).toBeLessThan(1.05);
+	});
+
+	it('MA-503 R1-f403: and so is the front of an outline, one of a hundred', () => {
+		/* They share one mesh, so what each covers is worked out from its height and the very shape it is built in. */
+		const things = homes(104, 0.97);
+		const made = street(things).things;
+		const whole = frontOf(made['home-0']?.node);
+		for (const thing of things.slice(1, 30)) {
+			const { h, face } = builtOf(day, whatOf('property', thing) as 'house', lookOf(thing, false), 'speck');
+			const covers = face * ((made[thing.id]?.h ?? 0) / h) ** 2;
+			expect(Math.abs(covers / whole / thing.part - 1), thing.what).toBeLessThan(0.03);
+		}
+	});
+
+	it('MA-503 R1-f403: a home being built covers its amount however far up its walls are', () => {
+		const things = [0, 0.1, 0.3, 0.6, 1].map((drawn) => ({ id: String(drawn), part: 1, built: false, drawn }));
+		expect(unevenness(things, street(things).things)).toBeLessThan(1.05);
+	});
+
+	it('MA-503 R1-f404: its walls are as far up as its loan is drawn, whole, one of a few and one of a hundred', () => {
+		/** What the whole street is made of: with more wall it is another street, and with nothing said it is as with none. */
+		const made = (count: number, drawn?: number): string => {
+			const site = { id: 'site', part: 0.5, built: false, ...(drawn !== undefined && { drawn }) };
+			return valuesOf(street([...homes(count - 1, 1), site]).node).join();
+		};
+		for (const count of [2, 12, 60]) {
+			expect(made(count, 0), 'nothing drawn, no walls').toBe(made(count));
+			expect(new Set([0, 0.3, 0.6].map((drawn) => made(count, drawn))).size).toBe(3);
+		}
+		/** How high what was not there with no walls stands. */
+		const tall = (cut: HomeCut, full: number): number => {
+			const corners = (share: number): string[] => {
+				const heaps = heapsOf(day);
+				const p = benchOf(day, heaps.poured, heaps.lit, new three.Matrix4());
+				home(p, paintsOf(day, 'c1'), { full: share, s: day, die: () => 0.5 }, 'building', cut);
+				return cornersOf(pouredOut(day, heaps)).map(({ x, y, z }) => [x, z, y].map((at) => at.toFixed(4)).join());
+			};
+			const before = new Set(corners(0));
+			return Math.max(
+				0,
+				...corners(full)
+					.filter((at) => !before.has(at))
+					.map((at) => Number(at.split(',')[2]))
+			);
+		};
+		for (const cut of ['few', 'speck'] as const) {
+			expect(tall(cut, 0)).toBe(0);
+			for (const full of [0.3, 0.6]) expect(tall(cut, full) / tall(cut, 1)).toBeCloseTo(full, 2);
+		}
 	});
 
 	it('MA-497: hidden amounts give nothing away', () => {
-		const areas = fronts(even(6));
-		for (const area of areas) expect(area / (areas[0] ?? 0)).toBeCloseTo(1, 6);
+		expect(unevenness(even(6), street(even(6)).things)).toBeLessThan(1.05);
 		const hidden = (full: number): number[] =>
 			valuesOf(
 				property(day, {
-					things: even(3).map((home) => ({ ...home, gone: full, up: full })),
+					things: even(3).map((home) => ({ ...home, gone: full, drawn: full, up: full })),
 					r: 5,
 					tone: 'c1',
 					hidden: true

@@ -8,7 +8,7 @@ import pytest
 from boto3.dynamodb.types import TypeSerializer
 from pydantic import ValidationError
 
-from mypaisa_agent.domain.access import can_see, sharers
+from mypaisa_agent.domain.access import can_see, reads_asset, sharers
 from mypaisa_agent.domain.kinds import (
     EventType,
     FieldSpec,
@@ -242,6 +242,16 @@ def test_an_events_payload_reads_back_in_its_stored_shapes() -> None:
 
 
 # ---------- who sees what (§4.5, MA-33) ----------
+
+
+def test_ma505_qa_d7_assets_opens_any_record_for_a_member_and_a_viewer_only_what_is_shared() -> None:
+    """MA-217 Q2 and MA-396, one rule for whatever leads to a record's sheet: a member's Assets has an unshared one
+    too, which `can_see` alone would refuse them."""
+    shared = sharers(HOUSEHOLD)
+    meeras = a_record((Owner(member="meera", share_pct=Decimal(100)),))
+    kabirs = a_record((Owner(member="kabir", share_pct=Decimal(100)),))
+    assert [reads_asset(m, meeras, shared) for m in (ARUN, PRIYA, MEERA, KABIR, GUEST)] == [True] * 4 + [False]
+    assert [reads_asset(m, kabirs, shared) for m in (ARUN, PRIYA, MEERA, KABIR, GUEST)] == [True] * 5
 
 
 def test_an_owner_and_an_admin_see_every_record() -> None:

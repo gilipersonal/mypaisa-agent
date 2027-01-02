@@ -16,7 +16,8 @@ from mypaisa_agent.domain.overview import Fig
 class IsleThing(DomainModel):
     """A record as it stands on its island. `short` is what its label on the picture says, never an account number;
     `part` its part of the largest on the island; `up` and `down` how much of it rose or fell, both absent where that is
-    not known; `built` False for a home still being built and absent for anything else; `pays` its day, "2028-04-09";
+    not known; `built` False for a home still being built and absent for anything else, and `drawn` how much of its loan
+    is drawn, 0 to 1, as its row's `floors` say it; `pays` its day, "2028-04-09";
     `gone` how far through its term it is, which is time; `locked` when it cannot be taken yet. `who` are the members it
     counts for and `where` its country. `what` is the thing its picture draws (MA-503) and `form` the variation of it.
     `held` is the bank, provider or broker it is with (MA-502), never an account number; `handover` when a home being
@@ -33,6 +34,7 @@ class IsleThing(DomainModel):
     up: Decimal | None = None
     down: Decimal | None = None
     built: bool | None = None
+    drawn: Decimal | None = None
     pays: str | None = None
     gone: Decimal | None = None
     locked: bool = False
@@ -140,9 +142,11 @@ class IslesOf(DomainModel):
 
 class Isles(DomainModel):
     """`even` when amounts are hidden from the reader, so that every island, thing and stone is drawn the same size.
-    `kinds` in ring order, one with nothing left out; `stones` the largest first, absent on Assets."""
+    `today` is the household's day, "2026-12-02", which "this year" goes by and no device's clock does (MA-502). `kinds`
+    in ring order, one with nothing left out; `stones` the largest first, absent on Assets."""
 
     even: bool = False
+    today: str
     kinds: tuple[Isle, ...]
     stones: tuple[IsleStone, ...] | None = None
     members: tuple[IslesOf, ...] = ()

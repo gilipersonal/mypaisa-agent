@@ -174,6 +174,23 @@ describe('MA-504: out of a door', () => {
 		expect(open).toHaveBeenCalledTimes(2);
 		settle(node);
 	});
+	it('MA-504 R1-f609: left another way while it grows, it opens nothing, goes, and the next door opens', () => {
+		const { node, click, press: hear } = link();
+		doorway(as(node), { tone: 'c1' });
+		hear(press());
+		vi.advanceTimersByTime(GROWN / 2);
+		node.isConnected = false;
+		vi.advanceTimersByTime(GROWN / 2);
+		expect(click).not.toHaveBeenCalled();
+		drawn[0]?.onfinish?.();
+		expect(drawn[0]?.gone).toBe(true);
+		const open = vi.fn();
+		const next = link();
+		leaveBy(as(next.node), box, 'c2', open);
+		vi.advanceTimersByTime(GROWN);
+		expect(open).toHaveBeenCalledOnce();
+		settle(next.node);
+	});
 	it('MA-504: it goes even if the page never comes', () => {
 		const { node } = link();
 		leaveBy(as(node), box, 'c2', () => undefined);

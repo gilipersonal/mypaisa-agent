@@ -246,7 +246,8 @@ class CardDraw(Wire):
 
 
 class DebtDrawn(Wire):
-    """What the drawing of one debt's own page is drawn from."""
+    """What the drawing of one debt's own page is drawn from. MA-505: `onId` is the record id of the asset `on` names,
+    only when the reader can open that asset."""
 
     today: str
     kind: DebtThing
@@ -258,6 +259,7 @@ class DebtDrawn(Wire):
     tone: PartTone
     who: str
     on: str | SkipJsonSchema[None] = None
+    on_id: str | SkipJsonSchema[None] = None
     being_built: Literal[True] | SkipJsonSchema[None] = None
     end: DebtEnd
     draw: Annotated[LoanDraw | CardDraw, Field(discriminator="kind")]
@@ -452,6 +454,7 @@ def debt_drawn_out(x: d.DebtDrawn | None) -> DebtDrawn | None:
         tone=x.tone,
         who=x.who,
         on=x.on,
+        on_id=x.on_id,
         being_built=true_or_none(x.being_built),
         end=_end(x.end),
         draw=_card(x.draw) if isinstance(x.draw, d.CardDraw) else _loan(x.draw),

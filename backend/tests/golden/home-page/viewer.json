@@ -1063,6 +1063,7 @@
 					"story": {"says": "What was put in is not on record."}
 				}
 			],
+			"rest": [],
 			"total": {"amount": "0", "currency": "GBP"},
 			"more": 2
 		},
@@ -1734,12 +1735,7 @@
 				{"atMonth": 5, "fig": {"amount": "0", "currency": "GBP"}, "says": [{"fig": {"amount": "0", "currency": "GBP"}}, {"text": " less than today"}]},
 				{"atMonth": 26, "fig": {"amount": "0", "currency": "GBP"}, "says": [{"fig": {"amount": "0", "currency": "GBP"}}, {"text": " less than today"}]},
 				{"atMonth": 43, "fig": {"amount": "0", "currency": "GBP"}, "says": [{"fig": {"amount": "0", "currency": "GBP"}}, {"text": " less than today"}]},
-				{
-					"atMonth": 226,
-					"fig": {"amount": "0", "currency": "GBP"},
-					"says": [{"fig": {"amount": "0", "currency": "GBP"}}, {"text": " less than today"}],
-					"none": true
-				}
+				{"atMonth": 226, "fig": {"amount": "0", "currency": "GBP"}, "says": [{"fig": {"amount": "0", "currency": "GBP"}}, {"text": " less than today"}]}
 			],
 			"interest": {"amount": "0", "currency": "GBP"}
 		}

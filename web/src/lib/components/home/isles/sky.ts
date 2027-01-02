@@ -8,16 +8,26 @@ export interface End {
 	loans: HomeLoan[];
 }
 
+/** The soonest to end first, then by name. The api sends the largest first, which is an amount told while amounts are
+ * hidden; this order says nothing of one. */
+export const bySoonest = (loans: readonly HomeLoan[]): HomeLoan[] =>
+	loans.toSorted(
+		(a, b) =>
+			(a.atMonth ?? Infinity) - (b.atMonth ?? Infinity) ||
+			a.short.localeCompare(b.short, 'en-GB') ||
+			a.id.localeCompare(b.id, 'en-GB')
+	);
+
 /** Every month a loan goes, the soonest first. */
 export function endsOf(loans: readonly HomeLoan[]): End[] {
 	const ends = new Map<number, End>();
-	for (const loan of loans) {
+	for (const loan of bySoonest(loans)) {
 		if (loan.atMonth === undefined) continue;
 		const end = ends.get(loan.atMonth);
 		if (end) end.loans.push(loan);
 		else ends.set(loan.atMonth, { at: loan.atMonth, label: loan.endLabel ?? '', loans: [loan] });
 	}
-	return [...ends.values()].sort((a, b) => a.at - b.at);
+	return [...ends.values()];
 }
 
 export const nextEnd = (ends: readonly End[], at: number): End | undefined => ends.find((end) => end.at > at);

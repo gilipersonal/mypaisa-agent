@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Corner2 } from './bench.ts';
-import { barsOf, gainOf, half, levelOf, stallsOf } from './gain.ts';
+import { gainOf, half, levelOf, stallsOf } from './gain.ts';
 
 describe('MA-503: what the picture of an investment says of its gain', () => {
 	test('says nothing where nobody does, and stands in stone where amounts are on show and it has none', () => {
@@ -36,9 +36,6 @@ describe('MA-503: what the picture of an investment says of its gain', () => {
 		expect(half(box, levelOf(4, 4, 0), false)).toEqual(box);
 	});
 
-	test('holds a bar for each thing in it, five when nobody says, and as many as fit', () => {
-		expect([{ n: 2 }, { n: 7 }, { n: 40 }, {}, { n: 2, hidden: true }].map(barsOf)).toEqual([2, 7, 7, 5, 5]);
-	});
 	test('opens a stall for each, and shuts the arches with nothing behind them', () => {
 		expect(stallsOf({ n: 3 })).toEqual({ arches: 5, open: 3, stocked: true });
 		expect(stallsOf({ n: 30 }).arches).toBe(7);

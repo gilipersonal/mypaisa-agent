@@ -326,6 +326,26 @@
 	box-shadow: none;
 }
 
+/* they end above the ruler; where larger type pushes them over it, their buttons are still the ones that are pressed */
+.dh-stage.is-near .dh-tell {
+	z-index: 6;
+}
+.dh-stage.packed .dh-tell {
+	top: 20px;
+	gap: 10px;
+}
+.dh-stage.packed .dh-rest {
+	gap: 10px;
+}
+.dh-stage.packed .dh-line {
+	min-height: 0;
+}
+.dh-stage.packed .dh-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 /* while the months fly past only the figure and its month are told; the rest comes back when they slow */
 :is(.dh-line, .dh-tell .dh-pairs) {
 	transition: opacity 120ms linear;

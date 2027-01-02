@@ -4,7 +4,8 @@ are `tests/viewer.py`'s and ones built here from `tests/home_page.py`'s records,
 
 from collections import Counter
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from functools import cache
 from typing import NamedTuple, get_args
@@ -90,6 +91,20 @@ def test_ma497_the_ring_is_in_its_order_and_a_kind_with_nothing_is_left_out() ->
     assert [k.tone for k in the_board().isles.kinds] == [g.tone for g in the_board().page.groups]
     some = {i: x for i, x in OWNED.items() if x.kind in {"cash", "savings_account", "property"}}
     assert [k.id for k in of_items(some).isles.kinds] == ["property", "cash"]
+
+
+@pytest.mark.parametrize("day", ["2026-12-31", "2027-01-01"])
+def test_ma502_qa_s10_the_islands_say_the_households_own_day(day: str) -> None:
+    """Search's "This year" went by the device's clock, a year on from a household whose day is in 2026."""
+    held = of_world("v5")
+    moved = held.a.figures.model_copy(update={"today": date.fromisoformat(day)})
+    a = held.a.model_copy(update={"figures": moved})
+    page = compose_assets_page(a, held.reader, "household", "GBP", AssetFilters())
+    home = compose_home_page(a.figures, held.reader, "household", "GBP", a).page
+    assert page.isles is not None
+    assert home is not None
+    assert home.isles is not None
+    assert (page.isles.today, home.isles.today) == (day, day)
 
 
 # ---------- no figure is worked out a second way ----------
@@ -251,6 +266,33 @@ def test_ma497_one_that_doubled_is_all_rise_and_one_that_fell_to_nothing_all_fal
 def test_ma497_a_home_being_built_says_so_and_nothing_else_does() -> None:
     things = [t for k in the_board().isles.kinds for t in k.things]
     assert {t.id: t.built for t in things if t.built is not None} == {"flat_jaipur": False}
+
+
+def drawn_in(read: Read) -> dict[str, Decimal]:
+    return {t.id: t.drawn for k in read.isles.kinds for t in k.things if t.drawn is not None}
+
+
+@pytest.mark.parametrize(("name", "view"), SEEN)
+def test_ma504_r1_f404_a_home_being_built_stands_as_far_up_as_its_row_says(name: str, view: str) -> None:
+    """One length of one record, on the island and in the list below it; nothing but a home being built has it."""
+    read = of_world(name, view)
+    rows = {r.id: r.pic.share for g in read.page.groups for r in g.rows if r.pic is not None and r.pic.kind == "floors"}
+    assert drawn_in(read) == rows
+    assert drawn_in(read).keys() == {t.id for k in read.isles.kinds for t in k.things if t.built is False}
+
+
+@pytest.mark.parametrize(
+    ("owed", "limit", "drawn"),
+    [(30, 100, "0.3"), (100, 100, "1"), (130, 100, "1"), (0, 100, "0"), (30, None, "0"), (None, None, "0")],
+)
+def test_ma504_r1_f404_the_walls_are_how_much_of_the_loan_is_drawn_and_none_when_nobody_knows(
+    owed: int | None, limit: int | None, drawn: str
+) -> None:
+    items = {"flat": Item("Flat, Jaipur", "property_under_construction", 1000, ccy="INR")}
+    if owed is not None:
+        on_it = with_terms(loan("Home loan", owed, "home_loan", ccy="INR"), linked="flat")
+        items["loan"] = on_it if limit is None else replace(on_it, sums={**on_it.sums, "sanctioned": limit})
+    assert drawn_in(of_items(items)) == {"flat": Decimal(drawn)}
 
 
 def test_ma497_how_far_a_deposit_is_from_its_opening_to_its_day() -> None:

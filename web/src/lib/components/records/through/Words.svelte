@@ -68,10 +68,7 @@
 	{/if}
 </div>
 <div class="ap-nm">
-	<p>
-		{#if said.about}About,
-		{/if}{said.name}
-	</p>
+	<p>{said.name}</p>
 	{#if back}
 		<button type="button" class="ap-pill ap-home" aria-label={back.label} data-testid={IDS.back} onclick={onBack}>
 			<X class="lc" aria-hidden="true" /><span>{back.text}</span>

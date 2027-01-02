@@ -146,7 +146,11 @@ class HomePaidTogether(Wire):
 
 
 class HomePayouts(Wire):
+    """`items` are the soonest, whole days of them, and `total` what they come to; MA-504: `rest` is every later one the
+    reader could open, in order, and `more` how many come later in all, which may be more than `rest` holds."""
+
     items: list[HomePayout]
+    rest: list[HomePayout]
     total: Fig
     more: int
     together: list[HomePaidTogether] | SkipJsonSchema[None] = None
@@ -173,7 +177,8 @@ class HomeBar(Wire):
 
 
 class HomeOwnedRow(Wire):
-    """One of the largest. MA-504: `side` is its width beside the largest's."""
+    """One of the largest. MA-504: `side` is its width beside the largest's. MA-503: `drawn`, only on a home being
+    built, is how much of its loan is drawn, 0 to 1."""
 
     id: str
     name: str
@@ -185,6 +190,7 @@ class HomeOwnedRow(Wire):
     where: str
     form: Form | SkipJsonSchema[None] = None
     side: float | SkipJsonSchema[None] = None
+    drawn: float | SkipJsonSchema[None] = None
 
 
 class HomeOwnCard(Wire):
@@ -232,6 +238,9 @@ class HomeHouse(Wire):
 
 
 class HomeOutgoingStep(Wire):
+    """`none` when nothing is owed any more. A step at 0 without it: something is still owed, and no monthly payment is
+    on record for it."""
+
     at_month: int
     fig: Fig
     says: list[Bit] | SkipJsonSchema[None] = None
@@ -370,34 +379,36 @@ def _story(s: d.PayoutStory) -> HomePayoutStory:
     )
 
 
+def _payout(p: d.Payout) -> HomePayout:
+    return HomePayout(
+        id=p.id,
+        name=p.name,
+        href=p.href,
+        gets=fig_out(p.gets),
+        note=p.note,
+        whose=p.whose,
+        day=p.day,
+        at_month=p.at_month,
+        so_far=fig_out(p.so_far),
+        ready=fig_out(p.ready),
+        on=p.on,
+        days=p.days,
+        wait=p.wait,
+        place=p.place,
+        term=p.term,
+        what=p.what,
+        where=p.where,
+        form=p.form,
+        digits=p.digits,
+        share=_place_or_none(p.share),
+        story=None if p.story is None else _story(p.story),
+    )
+
+
 def _payouts(p: d.Payouts) -> HomePayouts:
     return HomePayouts(
-        items=[
-            HomePayout(
-                id=i.id,
-                name=i.name,
-                href=i.href,
-                gets=fig_out(i.gets),
-                note=i.note,
-                whose=i.whose,
-                day=i.day,
-                at_month=i.at_month,
-                so_far=fig_out(i.so_far),
-                ready=fig_out(i.ready),
-                on=i.on,
-                days=i.days,
-                wait=i.wait,
-                place=i.place,
-                term=i.term,
-                what=i.what,
-                where=i.where,
-                form=i.form,
-                digits=i.digits,
-                share=_place_or_none(i.share),
-                story=None if i.story is None else _story(i.story),
-            )
-            for i in p.items
-        ],
+        items=[_payout(x) for x in p.items],
+        rest=[_payout(x) for x in p.rest],
         total=fig_out(p.total),
         more=p.more,
         together=[HomePaidTogether(on=t.on, gets=fig_out(t.gets), story=_story(t.story)) for t in p.together] or None,
@@ -454,6 +465,7 @@ def _pick(p: d.Pick) -> HomePick:
                     where=r.where,
                     form=r.form,
                     side=_place_or_none(r.side),
+                    drawn=_place_or_none(r.drawn),
                 )
                 for r in p.largest.rows
             ],

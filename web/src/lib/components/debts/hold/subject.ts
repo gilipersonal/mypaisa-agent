@@ -6,6 +6,7 @@
 import type { DebtDrawn } from '#lib/wealth/debt-drawn.ts';
 import type { IsleTone } from '#lib/world/types.ts';
 import type { Pose, Subject } from '../../through/types.ts';
+import type { Known } from '../known.ts';
 import { anchorOf, isPart } from './anchors.ts';
 import { flatOf } from './flat.ts';
 import { modelOf } from './look.ts';
@@ -21,6 +22,8 @@ export interface HoldOptions {
 	hidden: boolean;
 	/** The word of its picture on Debts where the document has none: `van` for the second car of a household. */
 	form?: string | undefined;
+	/** What the whole sheet says of the debt: whether it is over and how, and what is on record. */
+	known?: Known | undefined;
 }
 
 const INK = new Set<string>(['c1', 'c2', 'c3', 'c4', 'c5', 'stone']);
@@ -28,7 +31,7 @@ const wordsOf = (node: unknown): Record<string, unknown> =>
 	typeof node === 'object' && node !== null && 'userData' in node ? (node.userData as Record<string, unknown>) : {};
 
 export function holdOf(d: DebtDrawn, o: HoldOptions): Subject<HoldPart> {
-	const m = modelOf(d, o.form ?? d.form);
+	const m = modelOf(d, o.form ?? d.form, o.known);
 	const { held, build } = m;
 	return {
 		dial: held.dial,

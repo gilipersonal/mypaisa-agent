@@ -3,12 +3,13 @@ funds, an account, a pension, and a record with one figure. `timeline_terms.py` 
 own, and `ruler.py` places them all.
 
 **Nothing is claimed between two dated facts.** A stop is a day on record, with the figure on record for it. Where the
-day is known and the figure is not, it has none and its sentence says so: what was owed on a home when it was valued
-before, what shares were worth when more were bought, what a flat will be worth when its keys come. A month of a fund's
-is the one exception, worked out from its payments as its picture draws it, and each is marked `about`.
+day is known and the figure is not, it has none and its sentence says so: what was put in on the day a record opened,
+what shares were worth when more were bought, what a flat will be worth when its keys come. A month of a fund's is the
+one exception, worked out from its payments as its picture draws it, and each is marked `about`.
 
 What a record's figure is made of, and what it gained, are the readings its picture has, so the two say the same."""
 
+from collections.abc import Mapping
 from decimal import Decimal
 from typing import Final, NamedTuple
 
@@ -29,6 +30,7 @@ from mypaisa_agent.wealth.asset_sheet import iso, month_year
 from mypaisa_agent.wealth.assets import handover_of, kind_of, possession_month, unlocks_at
 from mypaisa_agent.wealth.changes import of_record, than
 from mypaisa_agent.wealth.curve import DOWN, UP, whole
+from mypaisa_agent.wealth.debt_sheet_drawn import tells_left_on
 from mypaisa_agent.wealth.deposits import day_in
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.pictures.common import Made, View
@@ -47,9 +49,10 @@ from mypaisa_agent.wealth.pictures.homes import (
 )
 from mypaisa_agent.wealth.pictures.ruler import NOW, Stop, Tale, Try, lit, soonest
 from mypaisa_agent.wealth.pictures.slices import CASH, ago, whole_of
-from mypaisa_agent.wealth.returns import way_of
+from mypaisa_agent.wealth.returns import counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round
 from mypaisa_agent.wealth.rows import money_attr, text_attr
+from mypaisa_agent.wealth.tags import ended_early, ended_of
 from mypaisa_agent.wealth.totals import RUPEE, amount_of
 from mypaisa_agent.wealth.trail import Moved
 from mypaisa_agent.wealth.trail_sheet import price_of
@@ -57,6 +60,7 @@ from mypaisa_agent.wealth.valuations import dated_valuations, figure_day, is_dat
 
 NO_LOAN_THEN: Final = "What was owed on it then is not on record."
 NO_WORTH_THEN: Final = "What it was worth then is not on record."
+ONLY_OPENED: Final = "It was opened. What was put in then is not on record."
 TWO: Final = 2
 INVESTMENTS: Final = "investments"
 
@@ -189,7 +193,7 @@ def _valued(w: _Worth, i: int, made: Made) -> Stop:
         text=(*w.lead, *w.against, *said(".")),
     )
     if not w.is_last:
-        text = stop.text if g.loan is None else (*stop.text, *said(f" {NO_LOAN_THEN}"))
+        text = (*stop.text, *said(f" {NO_LOAN_THEN}")) if _is_loan_unknown(g, w.x.day) else stop.text
         price = () if w.x.bought or w.paid is None or not w.is_since else (_put(g.fig(w.paid.price), "Price paid"),)
         return stop._replace(text=text, pairs=(*price, *w.gain), lights=lit(made.picture, *lights, f"value:{i}"))
     lights = lit(made.picture, *lights, "value", f"value:{i}", "own", "loan", "gain")
@@ -205,12 +209,21 @@ def _valued(w: _Worth, i: int, made: Made) -> Stop:
     return stop._replace(text=text, pairs=(*pairs, *w.gain), lights=lights)
 
 
+def _is_loan_unknown(g: Ground, day: str) -> bool:
+    """Whether nothing says what was owed on it on an earlier day. Where the loan's own page does, the home's does not
+    say that nobody knows."""
+    if g.loan is None:
+        return False
+    events = g.v.s.a.history.get(g.loan.record.record_id, ())
+    return not tells_left_on(g.v.r.today, g.loan, events, day)
+
+
 def _owed_on(w: _Worth, stop: Stop, owed: Decimal) -> Stop:
-    """The newest value with what is owed on it, and what that leaves; a member with amounts hidden is not told which
-    of the two is more."""
+    """The newest value with what is owed on it, and what that leaves: "yours" to one who owns all of it, and "owned" to
+    anyone else, a joint owner among them. A member with amounts hidden is not told which of the two is more."""
     g, left = w.g, w.g.fig(owed)
     own, over = g.fig(g.equity.copy_abs()), g.equity < 0
-    mine = g.v.s.reader.member.member_id in {o.member for o in g.v.s.holding.record.owners}
+    mine = [o.member for o in g.v.s.holding.record.owners] == [g.v.s.reader.member.member_id]
     if over:
         told = said(". ", left, f" is owed on the {g.noun}, ", own, " more than it is worth.")
     else:
@@ -264,33 +277,46 @@ def _keys(g: Ground, made: Made) -> tuple[Stop, ...]:
 # ---------- shares or units, and a fund bought every month ----------
 
 
+# What each way a payment went is called, and how its sentence says it.
+WENT: Final[Mapping[PaymentWay, tuple[str, str]]] = {
+    "in": ("Paid in", "paid in"),
+    "out": ("Taken out", "taken out"),
+    "fee": ("Fee", "taken as a fee"),
+}
+
+
 class _Payment(NamedTuple):
     day: str
     way: PaymentWay
     amount: Decimal
 
 
-def _payments(v: View, m: Moved | None) -> tuple[_Payment, ...]:
-    """What is on record of what went in and came out, one for each day and way; with no payment on record, the one
-    total put in on the day the record says it opened."""
+def _payments(v: View) -> tuple[_Payment, ...]:
+    """What is on record of what went in, came out and was taken as a fee, one for each day and way, in the ways its
+    trail has them."""
     held: dict[tuple[str, PaymentWay], Decimal] = {}
-    for f in v.s.growth.flows:
-        if f.what != "value":
-            key = (iso(f.day), f.what)
-            held[key] = WIDE.add(held.get(key, ZERO), f.amount.copy_abs())
-    if held:
-        return tuple(_Payment(day, way, n) for (day, way), n in sorted(held.items()))
+    for e in counted_flows(v.s.holding, v.r.events):
+        key = (iso(e.day), way_of(e))
+        held[key] = WIDE.add(held.get(key, ZERO), e.amount.copy_abs())
+    return tuple(_Payment(day, way, n) for (day, way), n in sorted(held.items()))
+
+
+def _opening(v: View, m: Moved | None, made: Made) -> tuple[Stop, ...]:
+    """The day it opened, for a record that gives what went into it as one total and no payment. That total may have
+    gone in over years, so the day has no figure; the total is beside the newest."""
     opened = text_attr(v.s.holding, "opened")
-    began = m is not None and m.put_in > 0 and opened is not None and opened <= v.r.today
-    return (_Payment(opened, "in", m.put_in),) if began and m is not None and opened else ()
+    if m is None or m.put_in <= 0 or not opened or opened > v.r.today:
+        return ()
+    lights = lit(made.picture, "put")
+    return (Stop(id="opened", mark="opened", name="Opened", day=opened, text=said(ONLY_OPENED), lights=lights),)
 
 
 def holding_tale(v: View, made: Made) -> Tale:
-    """Each payment on its day, and the price now. What it was worth on a payment's day is not on record, but for one
-    purchase, which was then worth what was paid. The line of what went in stands only in a figure it is a part of:
-    not once some was taken out, nor when it is not on record."""
+    """Each payment on its day, or the day it opened where none is on record, and the price now. What it was worth on a
+    payment's day is not on record, but for one purchase, which was then worth what was paid. The line of what went in
+    stands only in a figure it is a part of: not once some was taken out, nor when it is not on record."""
     m = moved_of(v)
-    paid = _payments(v, m)
+    paid = _payments(v)
     line = _line(m)
     is_one = line is not None and len(paid) == 1 and js_round(paid[0].amount) == js_round(line)
     now = Stop(
@@ -304,7 +330,8 @@ def holding_tale(v: View, made: Made) -> Tale:
         pairs=_in_and_gain(v, m),
         lights=lit(made.picture, "value", "price", "put", "gain", "age", "share", "from"),
     )
-    stops = soonest((*(_payment(v, x, i, made, is_one=is_one) for i, x in enumerate(paid)), now))
+    before = tuple(_payment(v, x, i, made, is_one=is_one) for i, x in enumerate(paid)) or _opening(v, m, made)
+    stops = soonest((*before, now))
     return Tale(
         shows="plain" if line is None else "gain",
         stops=stops,
@@ -328,12 +355,13 @@ def _priced_on(v: View) -> str:
 def _in_and_gain(v: View, m: Moved | None) -> tuple[TimePair, ...]:
     if m is None:
         return ()
-    out = () if m.left <= 0 else (TimePair(key="out", label="Taken out", fig=whole(m.left, v.s.ccy)),)
+    word = "Fees" if m.out <= 0 else "Taken out" if m.fee <= 0 else "Taken out, with fees"
+    out = () if m.left <= 0 else (TimePair(key="out", label=word, fig=whole(m.left, v.s.ccy)),)
     return _put(went_in(v, m)[0]), *out, *_moved_pair(of_record(m.gain, m.put_in, m.left, v.s.ccy), "Gain", "Loss")
 
 
 def _payment(v: View, x: _Payment, i: int, made: Made, *, is_one: bool) -> Stop:
-    paid, is_in = whole(x.amount, v.s.ccy), x.way == "in"
+    paid = whole(x.amount, v.s.ccy)
     if is_one and kind_of(v.s.holding) != INVESTMENTS:
         put = Stop(id=f"day:{i}", mark="opened", name="Put in", day=x.day, fig=paid, text=said(paid, " was put in."))
         return put._replace(under=x.amount, lights=lit(made.picture, "in"))
@@ -348,14 +376,14 @@ def _payment(v: View, x: _Payment, i: int, made: Made, *, is_one: bool) -> Stop:
             text=said("Bought for ", paid, "."),
             lights=lit(made.picture, "put"),
         )
-    label = "Paid in" if is_in else "Taken out"
+    label, how = WENT[x.way]
     return Stop(
         id=f"day:{i}",
         mark="payment",
         name=label,
         day=x.day,
-        text=said(paid, f" was {'paid in' if is_in else 'taken out'}. {NO_WORTH_THEN}"),
-        pairs=(TimePair(key="paid", label=label, fig=paid, tone="in" if is_in else None),),
+        text=said(paid, f" was {how}. {NO_WORTH_THEN}"),
+        pairs=(TimePair(key="paid", label=label, fig=paid, tone="in" if x.way == "in" else None),),
         lights=lit(made.picture, "put"),
     )
 
@@ -368,7 +396,7 @@ def plan_tale(v: View, made: Made) -> Tale:
         raise TypeError(msg)
     last, before, stops = len(draw.months) - 1, "", list[Stop]()
     are = "is" if ended(v) is None else "was"
-    paid = _payments(v, None)
+    paid = _payments(v)
     for i, x in enumerate(draw.months):
         put, is_last = x.paid_in.amount, i == last
         added = any(before < p.day <= x.day and p.way == "in" for p in paid)
@@ -606,9 +634,10 @@ def _begins(v: View, s: IncomeSection, made: Made) -> Stop:
 
 def single_tale(v: View, made: Made) -> Tale:
     """Its one figure, and its part of its kind in the ruler's place; each of them where two or more are on record. One
-    that says what went in and on which day has that day too, as a holding has."""
+    whose payments are on record has their days, as a holding has; one that says only what went in altogether, and when
+    it opened, has that day too."""
     m, is_cash = moved_of(v), v.s.holding.record.kind == CASH or stat_of(v, "access") is not None
-    paid = _payments(v, m)
+    paid = _payments(v)
     dated = [(x.day.isoformat(), x.amount) for x in dated_valuations(v.s.holding, v.r.events) if x.day is not None]
     if len(dated) < TWO and paid:
         return holding_tale(v, made)
@@ -620,24 +649,37 @@ def single_tale(v: View, made: Made) -> Tale:
         day=v.s.holding.state.as_of.isoformat(),
         fig=fig(v.s.value, v.s.ccy),
         under=line,
-        text=_alone_said(v, "balance" if is_cash else "value"),
+        text=(*_alone_said(v, "balance" if is_cash else "value"), *_early_said(v)),
         pairs=_in_and_gain(v, m),
         lights=lit(made.picture, "age", "share", "from"),
     )
     shows = "plain" if line is None else "gain"
     if len(dated) < TWO:
-        return Tale(shows=shows, stops=(now,), share=_part_of(v))
-    before = [now._replace(day=day, fig=fig(n, v.s.ccy), under=None, pairs=(), lights=()) for day, n in dated[:-1]]
-    every = (*before, now._replace(day=dated[-1][0]))
+        stops = soonest((*_opening(v, m, made), now))
+        return Tale(shows=shows, stops=stops, share=_part_of(v) if len(stops) == 1 else None)
     what = "was the balance" if is_cash else "was its value"
+
+    def read(i: int, day: str, n: Decimal) -> Stop:
+        value = fig(n, v.s.ccy)
+        return now._replace(id=f"value:{i}", day=day, fig=value, text=said(value, f" {what}."))
+
+    *before, (last, n) = dated
+    newest = read(len(before), last, n)
     return Tale(
         shows=shows,
-        stops=tuple(
-            s._replace(id=f"value:{i}", text=() if s.fig is None else said(s.fig, f" {what}."))
-            for i, s in enumerate(every)
+        stops=(
+            *(read(i, day, x)._replace(under=None, pairs=(), lights=()) for i, (day, x) in enumerate(before)),
+            newest._replace(text=(*newest.text, *_early_said(v))),
         ),
         flows=[(p.day, p.way) for p in paid],
     )
+
+
+def _early_said(v: View) -> tuple[Bit, ...]:
+    """That a record with a day of its own was over before it: that day is then none of its stops."""
+    if not ended_early(v.s.holding, v.r.events):
+        return ()
+    return said(f" It was {ended_of(v.s.holding)} before the day it was to mature.")
 
 
 def _alone_said(v: View, what: str) -> tuple[Bit, ...]:

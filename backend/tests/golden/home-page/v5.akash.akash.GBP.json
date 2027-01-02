@@ -996,6 +996,61 @@
 					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
 				}
 			],
+			"rest": [
+				{
+					"id": "endowment_2",
+					"name": "LIC Jeevan Anand",
+					"href": "/assets/endowment_2",
+					"gets": {"amount": "11690", "currency": "GBP"},
+					"whose": "Akash",
+					"day": "13 Mar 2041",
+					"atMonth": 171,
+					"soFar": {"amount": "58219", "currency": "GBP"},
+					"ready": {"amount": "228968", "currency": "GBP"},
+					"on": "2041-03-13",
+					"days": 5215,
+					"wait": "in 14 years",
+					"place": "LIC Jeevan Anand",
+					"what": "life_policy",
+					"where": "IN",
+					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
+				},
+				{
+					"id": "endowment_3",
+					"name": "LIC New Money Back Policy",
+					"href": "/assets/endowment_3",
+					"gets": {"amount": "21247", "currency": "GBP"},
+					"whose": "Akash",
+					"day": "9 Sep 2041",
+					"atMonth": 177,
+					"soFar": {"amount": "79466", "currency": "GBP"},
+					"ready": {"amount": "250215", "currency": "GBP"},
+					"on": "2041-09-09",
+					"days": 5395,
+					"wait": "in 15 years",
+					"place": "LIC New Money Back Policy",
+					"what": "life_policy",
+					"where": "IN",
+					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
+				},
+				{
+					"id": "endowment_4",
+					"name": "LIC Jeevan Anand, second policy",
+					"href": "/assets/endowment_4",
+					"gets": {"amount": "19069", "currency": "GBP"},
+					"whose": "Akash",
+					"day": "22 Dec 2045",
+					"soFar": {"amount": "98535", "currency": "GBP"},
+					"ready": {"amount": "269284", "currency": "GBP"},
+					"on": "2045-12-22",
+					"days": 6960,
+					"wait": "in 19 years",
+					"place": "LIC Jeevan Anand, second policy",
+					"what": "life_policy",
+					"where": "IN",
+					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
+				}
+			],
 			"total": {"amount": "46529", "currency": "GBP"},
 			"more": 3
 		},
@@ -1188,7 +1243,8 @@
 							"href": "/assets/property_under_construction_1",
 							"what": "building",
 							"where": "IN",
-							"side": 0.2231
+							"side": 0.2231,
+							"drawn": 0.3238
 						}
 					]
 				}
@@ -1773,7 +1829,8 @@
 							"href": "/assets/property_under_construction_1",
 							"what": "building",
 							"where": "IN",
-							"side": 0.4549
+							"side": 0.4549,
+							"drawn": 0.3238
 						},
 						{
 							"id": "share_11",
@@ -1818,6 +1875,7 @@
 			"interest": {"amount": "60835", "currency": "GBP"}
 		},
 		"isles": {
+			"today": "2026-12-02",
 			"kinds": [
 				{
 					"id": "property",
@@ -1951,6 +2009,7 @@
 							"note": "Being built · handover 2029",
 							"part": 0.0498,
 							"built": false,
+							"drawn": 0.3238,
 							"tags": {"nature": "immovable", "liquidity": "illiquid"},
 							"who": ["akash", "mashu", "mani"],
 							"where": "IN",
@@ -2084,7 +2143,7 @@
 					"id": "deposits",
 					"tone": "c5",
 					"label": "Deposits",
-					"count": "10 fixed terms",
+					"count": "10 deposits",
 					"fig": {"amount": "45623", "currency": "GBP"},
 					"alt": {"amount": "5026777", "currency": "INR"},
 					"brief": "£46k",

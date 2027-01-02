@@ -9,9 +9,11 @@ same with one record alone worth more, for a share of one hidden amount in anoth
 check is shown to bite on a member's copy. What the shapes may still hold is a closed list, so that a length added to a
 drawing is decided on here. The households are `tests/viewer.py`'s, all made up."""
 
+import copy
 import re
 from collections import Counter
 from collections.abc import Callable, Iterator
+from datetime import date
 from decimal import Decimal
 from functools import cache
 from typing import Final, TypeAliasType, cast, get_args
@@ -24,6 +26,8 @@ from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.bits import What
 from mypaisa_agent.domain.debt_drawn import DebtDrawn, DebtsDrawn, DebtType, LoanDraw, LoanPay, LoanRead
 from mypaisa_agent.domain.isles import Isles, IsleThing, IsleType
+from mypaisa_agent.domain.kinds import EventType
+from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.pictures import (
     Drawing,
@@ -52,14 +56,19 @@ from mypaisa_agent.domain.pictures import (
     TimePair,
     TimeStop,
 )
+from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.services.masking import HIDDEN, UNDRAWN, mask_asset, mask_debt, mask_document, mask_isles
 from mypaisa_agent.wealth.debts_page import compose_debt_page
 from mypaisa_agent.wealth.pictures import homes
 from tests.golden.seeded import asking
 from tests.isles_docs import full_isles
+from tests.seedkit import PORTFOLIO
 from tests.unit.test_assets_service import full_sheet
 from tests.unit.test_masking import MASK, said_anything, strings
+from tests.unit.test_wealth_asset_sheet import event
+from tests.unit.test_wealth_asset_sheet import gbp as pounds
 from tests.unit.test_wealth_assets import reader_for
+from tests.unit.test_wealth_pictures_deposits import money
 from tests.unit.test_wealth_returns import v5_assets
 from tests.viewer import GUEST, Doc, Json, World, get, leaves, moved, scaled, worlds
 
@@ -134,6 +143,46 @@ def test_ma489_a_viewers_copy_is_the_same_however_much_there_is(name: str, chang
     assert after.keys() == sent(name).keys()
     for what, before in sent(name).items():
         assert moved(before, after[what], ONE_ROUNDING) == {}, what
+
+
+TOLD_OF_LATE = ("share_2", "share_3", "mis_1", "fixed_deposit_4", "home")
+
+
+def with_days() -> World:
+    """household-v5 with what a ruler and a trail say most of: a total that opened one day, a payment and a fee, two
+    deposits closed before their day, and a home valued again while its loan's past is known."""
+    world = worlds()["v5"]
+    store = copy.deepcopy(world.store)
+    held = store.of(PORTFOLIO)
+
+    def happened(record_id: str, kind: EventType, day: str, **payload: Money | str) -> None:
+        events = held.events[record_id]
+        events.append(event(record_id, events[-1].seq + 1, kind, date.fromisoformat(day), **payload))
+
+    share = held.states["share_2"]
+    held.states["share_2"] = share.model_copy(update={"attrs": {**share.attrs, "opened": "2019-02-11"}})
+    happened("share_3", EventType.CONTRIBUTION, "2024-03-04", amount=money(40000))
+    happened("share_3", EventType.WITHDRAWAL, "2025-03-04", amount=money(90), note="Fee for the year")
+    happened("home", EventType.VALUATION, "2024-03-15", value=pounds("371000"))
+    for record_id in ("mis_1", "fixed_deposit_4"):
+        over = {"status": RecordStatus.CLOSED}
+        held.states[record_id] = held.states[record_id].model_copy(update=over)
+        held.records[record_id] = held.records[record_id].model_copy(update=over)
+        happened(record_id, EventType.CLOSURE, "2026-12-02", status="closed")
+    return World("days", store, copy.deepcopy(world.clock))
+
+
+@pytest.mark.parametrize("change", CHANGES)
+def test_ma501_r1_f102_to_f106_what_a_ruler_says_of_late_moves_nothing_a_viewer_is_sent(change: str) -> None:
+    world = with_days()
+    docs = read(world, GUEST, *TOLD_OF_LATE)
+    names = {s["name"] for p in pictures(docs).values() for s in listed(cast("Doc", p["time"]), "stops")}
+    assert names >= {"Opened", "Fee", "Bought", "Priced", "Valued"}, "each is among them"
+    after = read(CHANGES[change](world), GUEST, *TOLD_OF_LATE)
+    assert {r: moved(docs[r], after[r], ONE_ROUNDING) for r in docs} == {r: {} for r in TOLD_OF_LATE}
+    member = read(world, "akash", *TOLD_OF_LATE)
+    richer = read(CHANGES[change](world), "akash", *TOLD_OF_LATE)
+    assert any(moved(member[r], richer[r], ONE_ROUNDING) for r in TOLD_OF_LATE), "and a member's copy does move"
 
 
 def test_ma489_the_check_sees_a_members_copy_move() -> None:

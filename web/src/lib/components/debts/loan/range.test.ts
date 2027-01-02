@@ -1,6 +1,6 @@
 // MA-505: the range on the horizon is drawn from what is left at each place, and from nothing else.
 import { describe, expect, it } from 'vitest';
-import { heightAt, layRange, type Fall, type RangeBox } from './range.ts';
+import { type Fall, heightAt, layRange, mostFrom, type RangeBox } from './range.ts';
 
 const BOX: RangeBox = { width: 400, tall: 100, shore: 200, x: (place) => 40 + place * 10 };
 const fall = (more: Partial<Fall> = {}): Fall => ({ from: 0, now: 10, to: 30, left: (p) => 1 - p / 30, ...more });
@@ -19,6 +19,19 @@ describe('MA-505: the range on the horizon', () => {
 		expect(edge.at(-1)?.[0]).toBe(140);
 	});
 
+	it('MA-505: says how high it still stands further along: all of it while it is level, the first plan where that is higher', () => {
+		const level = fall({ left: (place) => (place < 30 ? 1 : 0), steps: [29, 30] });
+		expect(mostFrom(level, BOX.x, BOX.x(20))).toBe(1);
+		expect(mostFrom(level, BOX.x, BOX.x(30) + 1)).toBe(0);
+		const down = fall({ from: 0, to: 30, left: (place) => 1 - place / 30 });
+		expect(mostFrom(down, BOX.x, BOX.x(15))).toBeCloseTo(0.5, 9);
+		const plan = [
+			[0, 1],
+			[10, 0.9],
+			[30, 0]
+		] as const;
+		expect(mostFrom({ ...down, plan }, BOX.x, BOX.x(15))).toBe(0.9);
+	});
 	it('MA-505: what has happened ends where what is to come begins', () => {
 		const lay = layRange(fall(), BOX);
 		expect(points(lay.ahead)[0]).toEqual(points(lay.edge).at(-1));

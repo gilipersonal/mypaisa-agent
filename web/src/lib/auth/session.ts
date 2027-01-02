@@ -156,9 +156,11 @@ export class AppSession {
 		return this.queries.getQueryData<Members>(memberKeys.all);
 	}
 
-	/** A sign-in answered: whatever the cache held is another session's, so it goes, and the next check asks the api. */
+	/** A sign-in answered: whatever the cache held is another session's, so it goes, and the next check asks the api. What the
+	 * search looked at lately goes with it: where a cookie ran out with no page open, nothing else was there to drop it. */
 	signedIn(): void {
 		this.queries.clear();
+		dropLate(this.store);
 	}
 
 	/** Forgets what this browser kept for the member signed in: the query cache, their corrections waiting to be sent,

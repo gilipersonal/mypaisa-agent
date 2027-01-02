@@ -23,12 +23,14 @@ from tests.viewer import GUEST, Doc, get, worlds
 GOLDEN = Path(__file__).parent / "pictures"
 WRITE = os.environ.get("MP_WRITE_GOLDEN") == "1"
 FLAT: Final = "flat"
-# The file, and the household and the record it is of: each drawing, and a term's four schemes.
+# The file, and the household and the record it is of: each drawing, a deposit whose interest waits for its last day,
+# and a term's four schemes.
 DRAWN: dict[str, tuple[str, str]] = {
     FLAT: ("v5", "property_under_construction_1"),
     "home": ("v5", "home"),
     "slice": ("v5", "savings_account_1"),
     "steps": ("v5", "sbi_fd"),
+    "steps.at_maturity": ("v5", "fixed_deposit_16"),
     "payouts": ("v5", "mis_1"),
     "term.endowment": ("v5", "endowment_3"),
     "term.ppf": ("v5", "ppf"),

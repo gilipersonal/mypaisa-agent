@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { sizeOf } from '#lib/pictures/solid/things.ts';
 import type { InvestmentWhat } from '#lib/wealth/what.ts';
 import { investments } from './investments.ts';
 import { makeStuff } from './stuff.ts';
+import { frontOf, unevenness } from './testing.ts';
 import type { KindModel, WorldThing } from './types.ts';
 
 const R = 3;
@@ -75,13 +75,43 @@ describe('MA-503: the quarter', () => {
 
 	it('covers an area true to the amount from the front, whatever a thing is', () => {
 		const things = KINDS.map((what, i): WorldThing => ({ id: what, what, part: 1 - i * 0.15 }));
-		const made = build(things).things;
-		const areas = things.map(({ id, what = 'share', part }) => {
-			const size = sizeOf(DAY, what, { country: 'UK', form: what === 'share' ? '' : undefined });
-			const scale = ((made[id]?.r ?? 0) * 2) / size.w;
-			return (size.face * scale * scale) / part;
-		});
-		for (const area of areas) expect(area).toBeCloseTo(areas[0] ?? 0, 6);
+		expect(unevenness(things, build(things).things)).toBeLessThan(1.06);
+	});
+
+	it.each(KINDS)('R1-f403: and a %s covers as much whether it is whole, plain or cut down', (what) => {
+		/* The first 14 of a street are whole or plain and the rest cut down, and so is one that comes out very small. */
+		for (const things of [
+			crowd(18, { part: 1, what }),
+			crowd(18, { what }, 0.8),
+			crowd(36, { what }, 0.97),
+			crowd(11, { what }, 0.58)
+		])
+			expect(unevenness(things, build(things).things)).toBeLessThan(1.09);
+	});
+
+	it('builds one that comes out very small with fewer parts, however early its turn', () => {
+		const parts = (part: number): number =>
+			triangles(
+				build([
+					{ id: 'great', part: 1 },
+					{ id: 'less', part }
+				]).things.less?.node ?? new THREE.Group()
+			);
+		expect(parts(0.004)).toBeLessThan(parts(0.5) / 3);
+	});
+
+	it.each(KINDS)('R1-f401: one %s that fell is as large as an equal one that rose, its frame over it', (what) => {
+		const things = [{ up: 0.3 }, { down: 0.3 }, { down: 1 }].map((way, i) => ({
+			id: String(i),
+			what,
+			form: 'step',
+			part: 1,
+			...way
+		}));
+		const made = Object.values(build(things).things);
+		const [rose = 0, ...fell] = made.map(({ node }) => frontOf(node));
+		for (const one of fell) expect(one / rose).toBeGreaterThan(0.93);
+		if (what !== 'share') expect(new Set(made.map(({ r }) => r.toFixed(6))).size).toBe(1);
 	});
 
 	it('builds silver as silver, and no two towers side by side alike', () => {

@@ -30,13 +30,17 @@
 	import Split from '../bits/Split.svelte';
 	import { holdOf, type HoldPart } from '../hold/subject.ts';
 	import type { DebtDrawn } from '#lib/wealth/debt-drawn.ts';
+	import type { Known } from '../known.ts';
+	import { heir, madeAgain, tellerOf } from './hand.ts';
 	import Range from './Range.svelte';
-	import { figOf, groundOf, padOf, SHORT_FIG } from './room.ts';
+	import { mostFrom } from './range.ts';
+	import { figOf, groundOf, padOf, payFigOf, rangeUnder, SHORT_FIG } from './room.ts';
 	import type { Act, Move, Pair, Story } from './story.ts';
 
 	let {
 		story,
 		drawn,
+		known,
 		form,
 		hidden,
 		title,
@@ -57,6 +61,8 @@
 		story: Story;
 		/** The drawing as the api sent it: the island hides its own sizes. */
 		drawn: DebtDrawn;
+		/** What its record says of it, the same object while that stays so. */
+		known: Known;
 		/** The word of its picture on Debts, for a record that names none. */
 		form: string | undefined;
 		hidden: boolean;
@@ -83,7 +89,7 @@
 	} = $props();
 
 	/** `hidden` is the scene's own business: the same island is drawn level. */
-	const subject = $derived(holdOf(drawn, { hidden: false, form }));
+	const subject = $derived(holdOf(drawn, { hidden: false, form, known }));
 	let through = $state.raw<Through<HoldPart> | null>(null);
 
 	/* ---------- where it is ---------- */
@@ -114,7 +120,8 @@
 		fast = !story.side && speed > FLYING && !calm();
 		if (!fast) season = seasonOf(story.month(normal(place)));
 	}
-	let told = '';
+	const keyOf = (): string => `${String(at)} ${near ?? ''}`;
+	const isNews = tellerOf(untrack(keyOf));
 	function settled(place: number): void {
 		pos = place;
 		fast = false;
@@ -127,17 +134,14 @@
 	}
 	/** What stands there is read out once, when it has come to rest; not on the way, nor as the page opens. */
 	function tell(): void {
-		const key = `${String(at)} ${near ?? ''}`;
-		if (key === told) return;
-		const first = told === '';
-		told = key;
+		if (!isNews(keyOf())) return;
 		const fig = tale.fig
 			? spoken(
 					[tale.fig].map((f) => ({ fig: f })),
 					hidden
 				)
 			: (tale.text ?? '');
-		if (!first) onsay(`${tale.name}. ${fig}. ${spoken(tale.line ?? [], hidden)}`);
+		onsay(`${tale.name}. ${fig}. ${spoken(tale.line ?? [], hidden)}`);
 	}
 	$effect(() => {
 		onrings(story.rings(at, near));
@@ -178,41 +182,53 @@
 	function go(place: number, ms = 620): void {
 		void through?.go(placeFor(place), ms);
 	}
+	/** What led near to a part, and where the same one is found once it is made again. */
 	let opener: HTMLElement | undefined;
+	let again = '';
 	let away = $state<HTMLButtonElement>();
 	let stage = $state<HTMLElement>();
 
 	function approach(part: HoldPart): void {
 		if (story.near(part, at) === null) return;
-		if (near === null) opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
-		// nearer to another month's payment, the island turns to it
+		if (near === null) {
+			opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+			again = madeAgain(opener);
+		}
 		near = part;
+		// the payment in hand may be another month's, and the island turns to the month its words are of
+		const to = story.lies?.(part, at) ?? at;
+		const there = to === at;
+		if (!there) go(to);
 		onlow();
 		void tick().then(() => {
 			fitted();
-			tell();
+			// on its way it is told once it is there
+			if (there) tell();
 			away?.focus({ preventScroll: true });
 		});
 	}
 	/** `quiet`: something else has the reader's hand, so nothing is said and the focus stays. */
 	function leave(quiet = false): void {
 		if (near === null) return;
-		const had = document.activeElement === away;
 		near = null;
-		left(quiet, had);
+		left(quiet);
 	}
-	function left(quiet: boolean, had: boolean): void {
-		const plate = opener?.dataset.plate;
+	function left(quiet = false): void {
 		void tick().then(() => {
 			fitted();
 			if (quiet) return;
 			tell();
-			if (!had) return;
-			// a label is made again with the picture it is on
-			const same = plate === undefined ? null : stage?.querySelector<HTMLElement>(`[data-plate="${plate}"]`);
-			const to = [same ?? undefined, opener].find((node) => node?.isConnected && !node.closest('[inert]'));
-			(to ?? stage?.querySelector<HTMLElement>('[role="slider"]'))?.focus({ preventScroll: true });
+			if (lost()) focused(opener, again === '' ? null : named(again));
 		});
+	}
+
+	/* ---------- where the focus is, once what had it has gone ---------- */
+
+	const named = (one: string): HTMLElement | null => stage?.querySelector<HTMLElement>(one) ?? null;
+	const lost = (): boolean => document.activeElement === null || document.activeElement === document.body;
+	/** To one of these that is still there, else to the ruler, or to the labels of an island that is turned to no other place. */
+	function focused(...first: readonly (HTMLElement | null | undefined)[]): void {
+		heir([...first, named('[role="slider"]'), named('[data-plate]')])?.focus({ preventScroll: true });
 	}
 	export function turnTo(move: Move): void {
 		onlow();
@@ -245,6 +261,14 @@
 
 	const dates = $derived(story.dates);
 	const pad = $derived(phone ? 72 : 96);
+	/** A key that means a side of a card, and not a day along the ruler. */
+	function keyed(e: KeyboardEvent): void {
+		const to = e.altKey || e.ctrlKey || e.metaKey ? undefined : dates.key?.(e.key);
+		if (to === undefined || to === null) return;
+		e.preventDefault();
+		e.stopPropagation();
+		turnTo({ place: to });
+	}
 	function ruled(to: number, ms: number): void {
 		leave(true);
 		onlow();
@@ -255,8 +279,9 @@
 			else void through.go(place, ms);
 		} else if (story.side(through.to) !== place) go(place, ms || 420);
 	}
-	const named = (to: number): string => {
-		const one = story.at(normal(dates.back(to)));
+	/** It is always where the island is. Two sides of a card may lie on one day, so what is said is the one in hand. */
+	const valued = (): string => {
+		const one = story.at(at);
 		return `${one.name}, ${one.fig ? spoken([{ fig: one.fig }], hidden) : (one.text ?? '')}`;
 	};
 	/** The same measure as the ruler's own, for the range over it. */
@@ -276,8 +301,27 @@
 	/** Where the words begin, and where they end: kept while a walk goes on, so that the island stands still under them. */
 	let words = $state.raw({ left: 0, foot: 0, box: { l: 0, t: 0, r: 0, b: 0 } });
 	const large = $derived(figOf({ phone, beside, still: story.still, width, wide }));
-	const ground = $derived(groundOf({ phone, height, fig: large, ranged: story.range !== null }));
-	const fig = $derived(ground.short ? Math.min(SHORT_FIG, large) : large);
+	const ground = $derived(groundOf({ phone, width, height, fig: large, ranged: story.range !== null }));
+	/** Where the words stand beside the island the range goes on under them, and never up to their buttons. */
+	const range = $derived(
+		beside && story.range && words.left > 0
+			? rangeUnder({
+					most: ground.range,
+					shore: height - ground.ground + 2,
+					foot: words.foot,
+					left: mostFrom(story.range, x, words.left)
+				})
+			: ground.range
+	);
+	const packed = $derived(beside && close && near === 'pay');
+	const fig = $derived(
+		packed ? payFigOf({ height, ground: ground.ground, large }) : ground.short ? Math.min(SHORT_FIG, large) : large
+	);
+	/** As today's labels have it, so that it stays where it is while the months go by. */
+	const aside = $derived.by(() => {
+		const first = ground.short ? story.plates(story.now).filter((p) => p.first) : [];
+		return first.length > 0 && first.every((p) => p.side === 'left');
+	});
 	const clear = $derived(
 		padOf({
 			phone,
@@ -287,7 +331,8 @@
 			words: words.foot,
 			ground: ground.ground,
 			near: close,
-			hangs: drawn.draw.kind === 'loan'
+			hangs: drawn.draw.kind === 'loan',
+			aside
 		})
 	);
 
@@ -365,6 +410,15 @@
 			}))
 	);
 
+	// a label, and what may be done with the part gone near to, go with the place they belong to
+	$effect.pre(() => {
+		const shown = [plates, tale, close];
+		const had = document.activeElement;
+		if (shown.length === 0 || lost()) return;
+		void tick().then(() => {
+			if (had?.isConnected === false && lost()) focused();
+		});
+	});
 	/* ---------- the way out ---------- */
 
 	let leaving = $state(false);
@@ -375,7 +429,7 @@
 		await new Promise((done) => setTimeout(done, 380));
 		await goto(resolve(back.href));
 	}
-	const aside = $derived(beside ? words.left * 0.5 + 200 : 0);
+	const off = $derived(beside ? words.left * 0.5 + 200 : 0);
 </script>
 
 {#snippet pair(p: Pair)}
@@ -455,11 +509,12 @@
 	class:beside
 	class:short={ground.short}
 	class:is-near={close}
+	class:packed
 	class:is-fast={fast}
 	class:is-out={leaving}
 	style:height="{height}px"
 	style:--fig="{fig}px"
-	style:--dh-aside="{aside}px"
+	style:--dh-aside="{off}px"
 	bind:this={stage}
 >
 	<Sky
@@ -471,12 +526,14 @@
 		words={beside ? [{ l: words.left, t: 0, r: width, b: height }] : [words.box]}
 	>
 		{#snippet horizon(view)}
-			<Range {view} fall={story.range} tall={ground.range} at={dates.on(pos)} {x} />
+			<Range {view} fall={story.range} tall={range} at={dates.on(pos)} {x} />
 		{/snippet}
 		<div class="dh-scene">
 			<Scene
 				{subject}
-				label="{title}: the island that is the loan. Its words and the ruler of dates say everything in it."
+				label="{title}: the island that is {story.noun}. Its words{story.still
+					? ''
+					: ' and the ruler of dates'} say everything in it."
 				{hidden}
 				pad={clear}
 				lit={near === null ? null : [near]}
@@ -486,9 +543,7 @@
 						near = to;
 					}
 				}
-				onleave={() => {
-					left(false, document.activeElement === away || document.activeElement === document.body);
-				}}
+				onleave={left}
 				arrive
 				onready={(made: Through<HoldPart> | null) => {
 					through = made;
@@ -499,14 +554,21 @@
 		</div>
 	</Sky>
 
-	<div class="dh-dial" style:top="{height - ground.ground + 1}px" inert={story.still} bind:this={dialBox}>
+	<div
+		class="dh-dial"
+		style:top="{height - ground.ground + 1}px"
+		role="presentation"
+		inert={story.still}
+		onkeydowncapture={keyed}
+		bind:this={dialBox}
+	>
 		<Ruler
 			max={dates.max}
 			at={dates.on(pos)}
 			today={dates.today}
 			marks={dates.marks}
 			label={dates.label}
-			valuetext={named}
+			valuetext={valued}
 			jump={dates.jump}
 			onmove={ruled}
 			{pad}
@@ -587,7 +649,7 @@
 						aria-label="Back to today"
 						onclick={() => {
 							turnTo({ place: story.now });
-							stage?.querySelector<HTMLElement>('[role="slider"]')?.focus({ preventScroll: true });
+							focused();
 						}}
 					>
 						<CalendarCheck class="lc" aria-hidden="true" /><span>Today</span>

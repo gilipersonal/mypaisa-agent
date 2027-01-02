@@ -38,15 +38,15 @@ function said(): string[] {
 	house.on('month', (m) => all.push(`month ${String(m)}`));
 	return all;
 }
-const tap = ({ x, y }: Pick<Spot, 'x' | 'y'>, more: object = {}): void => {
-	page.host.fire('pointerdown', { clientX: x, clientY: y, ...more });
-	page.host.fire('pointerup', { clientX: x, clientY: y, ...more });
+/** A tap as a browser sends it: the finger down, up, and the click that follows. */
+const tap = ({ x, y }: Pick<Spot, 'x' | 'y'>, more: object = {}, on: FakeNode = page.host): void => {
+	for (const event of ['pointerdown', 'pointerup', 'click']) on.fire(event, { clientX: x, clientY: y, ...more });
 };
 function drag(dx: number, dy = 0): void {
 	page.host.fire('pointerdown', { clientX: 200, clientY: 300 });
 	for (let i = 1; i <= 6; i++)
 		page.host.fire('pointermove', { clientX: 200 + (dx * i) / 6, clientY: 300 + (dy * i) / 6 });
-	page.host.fire('pointerup', { clientX: 200 + dx, clientY: 300 + dy });
+	for (const event of ['pointerup', 'click']) page.host.fire(event, { clientX: 200 + dx, clientY: 300 + dy });
 }
 /** Where the handle is, by its own style: the middle of it is the cloth's edge. */
 const edge = (): number => Number(/,([-\d.]+)px/.exec(String(gripOf(page.host).style.transform))?.[1]) + 26;
@@ -136,14 +136,28 @@ describe.each([
 		const all = said();
 		const grip = gripOf(page.host);
 		const { x, box } = house.at('car');
-		grip.fire('pointerdown', { clientX: x, clientY: box.t + 3 });
-		grip.fire('pointerup', { clientX: x, clientY: box.t + 3 });
-		grip.fire('pointerdown', { button: 2 });
-		grip.fire('pointerup');
-		grip.fire('pointerdown');
-		grip.fire('pointercancel');
-		grip.fire('pointerup');
+		tap({ x, y: box.t + 3 }, {}, grip);
+		tap({ x, y: box.t + 3 }, { button: 2 }, grip);
+		for (const event of ['pointerdown', 'pointercancel', 'pointerup', 'click']) grip.fire(event);
 		expect(all).toEqual(['press car']);
+	});
+	it('MA-504 QA-h1: a press is said on the click that ends a tap, once, so what it opens gets no click of its own', () => {
+		open(make);
+		const all = said();
+		const { x, y } = house.at('pensions');
+		const edge = house.at('car');
+		for (const [on, at, name] of [
+			[page.host, { clientX: x, clientY: y }, 'press pensions'],
+			[gripOf(page.host), { clientX: edge.x, clientY: edge.box.t + 3 }, 'press car']
+		] as const) {
+			all.length = 0;
+			on.fire('pointerdown', at);
+			on.fire('pointerup', at);
+			expect(all).toEqual([]);
+			on.fire('click', at);
+			on.fire('click', at);
+			expect(all).toEqual([name]);
+		}
 	});
 	it('MA-504: with nothing to pull there is no handle: all is paid, or one person’s part is shown', () => {
 		open(make, { calm: true });
@@ -276,6 +290,7 @@ describe.each([
 		page.host.fire('pointercancel', { clientX: x, clientY: y });
 		page.host.fire('pointerdown', { clientX: x, clientY: y });
 		page.host.fire('pointerup', { clientX: x + 30, clientY: y });
+		page.host.fire('click', { clientX: x + 30, clientY: y });
 		expect(all).toEqual([]);
 	});
 	it('MA-504: a mouse shows what can be pressed', () => {

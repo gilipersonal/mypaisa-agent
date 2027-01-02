@@ -11,7 +11,8 @@ The days between are only those the record gives:
 - **Else a year at a time:** for a policy or a PPF the years to go; for a deposit or a certificate that says when it
   opened, the years gone too.
 
-A record with no last day has none of this and is no term; nor is one closed before its day came."""
+A record with no last day has none of this and is no term; nor is one closed or sold before its day, on any later day:
+it never matured, so nothing here says that it did."""
 
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
@@ -40,6 +41,7 @@ from mypaisa_agent.wealth.pictures.deposits import (
 from mypaisa_agent.wealth.record_words import shown_name
 from mypaisa_agent.wealth.rounding import WIDE, js_round, ratio
 from mypaisa_agent.wealth.rows import money_attr, name_of, number_attr, text_attr
+from mypaisa_agent.wealth.tags import ended_early
 from mypaisa_agent.wealth.words import capital, ordinal, plural, rate_pct_text, short_day
 
 type Scheme = Literal["endowment", "ulip", "ppf", "certificate", "other"]
@@ -116,9 +118,10 @@ def spell_of(v: View) -> Spell | None:
 
 
 def term(v: View) -> Made | None:
-    """The record and its days, or that its day has passed; None for one with no last day on record."""
+    """The record and its days, or that its day has passed; None for one with no last day on record, and for one that
+    was over before it."""
     x = spell_of(v)
-    if x is None:
+    if x is None or ended_early(v.s.holding, v.r.events):
         return None
     if x.is_over:
         return Made(_matured(x))

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Shape } from '#lib/world/flat/pen.ts';
-import type { InvestmentLook } from '../gain.ts';
+import type { HallLook, InvestmentLook } from '../gain.ts';
 import { PicPen } from '../pen.ts';
 import { FLAT_MARKET_HALL, INVESTMENTS } from './investments.ts';
 
@@ -77,11 +77,10 @@ test('MA-503: metal is gold, or silver when it says so', () => {
 	for (const night of [false, true])
 		expect(drawn('commodity', { form: 'silver' }, { night })).not.toEqual(drawn('commodity', {}, { night }));
 });
-test('MA-503: an account shows one more for one more thing it holds', () => {
-	for (const name of ['investment_account', 'hall'] as const) {
-		const count = (n: number): number => all(drawn(name, { n })).length;
-		expect(count(3) - count(2)).toBeGreaterThan(0);
-		expect(count(4) - count(3)).toBe(count(3) - count(2));
-		expect(drawn(name, { n: 4, hidden: true })).toEqual(drawn(name, { hidden: true }));
-	}
+test('MA-503: a market hall opens one more stall for one more thing it holds', () => {
+	const hall = (o: HallLook): Shape[] => drawn('hall', o);
+	const count = (n: number): number => all(hall({ n })).length;
+	expect(count(3) - count(2)).toBeGreaterThan(0);
+	expect(count(4) - count(3)).toBe(count(3) - count(2));
+	expect(hall({ n: 4, hidden: true })).toEqual(hall({ hidden: true }));
 });

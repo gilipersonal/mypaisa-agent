@@ -102,13 +102,17 @@ export function poleOf(plate: Box, named: Box & { ax?: number }): Pole | undefin
 		x = across;
 		y = named.b - 2;
 	} else {
-		const inward = (named.r - named.l) * 0.26;
-		const foot = named.ax ?? (named.l + named.r) / 2;
-		x =
-			plate.r <= named.l + 1
-				? Math.max(named.l + 2, Math.min(foot - 4, named.l + inward))
-				: Math.min(named.r - 2, Math.max(foot + 4, named.r - inward));
+		const wide = named.r - named.l;
+		const top = named.ax ?? (named.l + named.r) / 2;
+		const left = plate.r <= named.l + 1;
 		y = within(named.t + 6, (plate.t + plate.b) / 2, named.b - 6);
+		// a chair has only its back up there, and a tower its mast: where the highest point is well off the middle, the pole
+		// goes to what stands under that point, and lower down to the near side, where a thing is as wide as its box
+		const lean = Math.abs(top - (named.l + named.r) / 2) > wide * 0.2 && y < named.t + (named.b - named.t) * 0.45;
+		const inward = lean ? wide : wide * 0.26;
+		x = left
+			? Math.max(named.l + 2, Math.min(top - 4, named.l + inward))
+			: Math.min(named.r - 2, Math.max(top + 4, named.r - inward));
 	}
 	const seen = Math.hypot(x - within(plate.l, x, plate.r), y - within(plate.t, y, plate.b));
 	if (seen < 4) return undefined;

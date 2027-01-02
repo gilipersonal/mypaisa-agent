@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { DebtDrawn } from '#lib/wealth/debt-drawn.ts';
 import { LOANS } from '../loan/golden.ts';
+import { modelOf } from './look.ts';
 import { buildFor, lineAt, ROOF, shareAt, wideAt } from './measure.ts';
 import { daySaid, heldOf, monthAt, monthNo, monthsOf, SAME_COURSES } from './places.ts';
 import { cardOf, DEBTS } from './testing.ts';
@@ -24,7 +26,7 @@ describe('the places of a loan that is paid off', () => {
 	it('MA-505: it stops where something happened, in order, one stop a place, each named', () => {
 		expect(held.stops.map((stop) => stop.id)).toEqual(['start', 'overpaid', 'today', 'fixed', 'end']);
 		expect(held.stops.map((stop) => stop.at)).toEqual(held.stops.map((stop) => stop.at).toSorted((a, b) => a - b));
-		expect(held.stops[0]).toMatchObject({ name: 'Borrowed', short: 'Jul 2021', done: true });
+		expect(held.stops[0]).toMatchObject({ name: 'Borrowed', short: 'by Jul 2021', done: true });
 		expect(held.stops.at(-1)).toMatchObject({ name: 'The last payment', done: false });
 		expect(held.signs.map(({ sign }) => sign).toSorted()).toEqual(['flag', 'gate', 'sign']);
 	});
@@ -107,7 +109,8 @@ describe('the other ways', () => {
 		expect(held.dial.rise).toBeNull();
 	});
 	it('MA-505: read twice and then cleared, it ends free', () => {
-		const held = heldOf({ ...DEBTS.reads, draw: { ...DEBTS.reads.draw, way: 'clear' } });
+		const over = { over: 'nothing', rate: true, payment: true, bill: 'none' } as const;
+		const held = heldOf({ ...DEBTS.reads, draw: { ...DEBTS.reads.draw, way: 'clear' } }, over);
 		expect(held.stops.map(({ id }) => id)).toEqual(['read-0', 'read-1', 'end']);
 		expect(held.left?.(2)).toBe(0);
 		expect(held.dial.rise).toBe(2);
@@ -129,6 +132,26 @@ describe('the other ways', () => {
 				expect(left >= 0 && left <= 1, `${name} at ${String(at)}`).toBe(true);
 			}
 		}
+	});
+});
+
+describe('what it says of itself', () => {
+	it('MA-503 R1-f405: a word this app has no picture of yet stands as any other loan, and a card’s as a card', () => {
+		const word = 'moon_base' as never;
+		for (const d of [DEBTS.mortgage, DEBTS.open, DEBTS.clear])
+			expect(heldOf({ ...d, what: word }).what).toBe('other_loan');
+		expect(heldOf({ ...cardOf('part'), what: word }).what).toBe('other_loan');
+	});
+	it('MA-504 R1-a5: how much of a loan is repaid is its own rock’s share, and is said of no other and of none unknown', () => {
+		const full = (d: DebtDrawn, place?: number, hidden = false) => modelOf(d).look(hidden, place).full;
+		const { dial, left } = heldOf(DEBTS.letter);
+		expect(full(DEBTS.letter)).toBeCloseTo(1 - (left?.(dial.now) ?? NaN), 1);
+		expect(full(DEBTS.letter, dial.last)).toBe(1);
+		const on = Array.from({ length: Math.ceil(dial.last) + 1 }, (_, i) => full(DEBTS.letter, i) ?? NaN);
+		expect(on).toEqual([...on].sort((a, b) => a - b));
+		for (const d of [DEBTS.bnpl, DEBTS.mortgage, DEBTS.car, DEBTS.open, cardOf('part')])
+			expect(full(d)).toBeUndefined();
+		expect(full(DEBTS.letter, 0, true)).toBeUndefined();
 	});
 });
 

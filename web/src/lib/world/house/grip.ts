@@ -15,8 +15,8 @@ export interface Grip {
 export interface GripOptions {
 	/** The edge has been pulled to `y`, in px of the host. */
 	pull: (y: number) => void;
-	/** It was only pressed. */
-	press: (e: PointerEvent) => void;
+	/** It was only pressed: said on the click, the last thing a tap sends, or what opens under the finger gets that. */
+	press: (e: MouseEvent) => void;
 }
 
 export function makeGrip(host: HTMLElement, { pull, press }: GripOptions): Grip {
@@ -29,12 +29,14 @@ export function makeGrip(host: HTMLElement, { pull, press }: GripOptions): Grip 
 	let edge = 0;
 	/** The finger on it: how far from the edge it took hold, and whether it has pulled. */
 	let held: { id: number; off: number; y: number; pulled: boolean } | null = null;
+	let pressed = false;
 
 	const inHost = (e: PointerEvent): number => {
 		const box = host.getBoundingClientRect();
 		return (e.clientY - box.top) * (host.clientWidth / (box.width || 1));
 	};
 	node.addEventListener('pointerdown', (e) => {
+		pressed = false;
 		if (e.button) return;
 		held = { id: e.pointerId, off: inHost(e) - edge, y: e.clientY, pulled: false };
 		try {
@@ -49,10 +51,13 @@ export function makeGrip(host: HTMLElement, { pull, press }: GripOptions): Grip 
 		held.pulled = true;
 		pull(inHost(e) - held.off);
 	});
-	node.addEventListener('pointerup', (e) => {
-		const pressed = held && !held.pulled;
+	node.addEventListener('pointerup', () => {
+		pressed = held !== null && !held.pulled;
 		held = null;
+	});
+	node.addEventListener('click', (e) => {
 		if (pressed) press(e);
+		pressed = false;
 	});
 	node.addEventListener('pointercancel', () => {
 		held = null;

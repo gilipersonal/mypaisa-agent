@@ -43,7 +43,9 @@
 	const first = $derived(isles[place] ?? isles[0]);
 	/** Only other islands are another row: new words on the same ones are not. */
 	const key = $derived(
-		JSON.stringify(isles.map(({ id, what, tone, nth, where, form, end }) => [id, what, tone, nth, where, form, end]))
+		JSON.stringify(
+			isles.map(({ id, what, tone, nth, where, form, repaid, end }) => [id, what, tone, nth, where, form, repaid, end])
+		)
 	);
 
 	const words = $derived(plate && first ? `${first.name} ${first.say}` : ' ');

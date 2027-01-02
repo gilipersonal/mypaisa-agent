@@ -181,6 +181,8 @@ export interface DebtDrawn {
 	tone: PartTone;
 	who: string;
 	on?: string;
+	/** MA-505: the record `on` names, where a press leads; not there for a reader who cannot open that one. */
+	onId?: string;
 	beingBuilt?: boolean;
 	end: DebtEnd;
 	draw: LoanDraw | CardDraw;

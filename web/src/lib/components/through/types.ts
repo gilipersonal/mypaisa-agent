@@ -213,7 +213,7 @@ export interface SceneProps<P extends string = string> {
 	near?: P | null;
 	/** Escape, from anywhere on the page, has left what was near. */
 	onleave?: () => void;
-	/** False: it is simply there. Left out, it arrives. */
+	/** False: it is simply there. Left out, the first subject arrives, once; one that takes its place is simply there. */
 	arrive?: boolean;
 	/** The engine, as soon as it is there, and null when it goes. */
 	onready: (through: Through<P> | null) => void;

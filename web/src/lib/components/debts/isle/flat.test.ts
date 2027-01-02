@@ -57,6 +57,13 @@ describe('the flat things', () => {
 		expect(colours(isle({ ...house, form: 'flat' }))).not.toBe(colours(isle(house)));
 	});
 
+	it('MA-504 R1-a5: a loan and a bag are another picture as they are repaid', () => {
+		for (const plot of ['letter', 'door', 'phone'] as const) {
+			const at = (repaid?: number): string => colours(isle({ ...lookOn(plot), repaid }));
+			expect(new Set([at(), at(0.4), at(1)]).size, plot).toBe(3);
+		}
+	});
+
 	it('MA-496: one that stands still fills its square', () => {
 		expect(flatSquare(true)[2]).toBeLessThan(flatSquare(false)[2]);
 	});

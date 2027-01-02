@@ -87,7 +87,7 @@
 						type="button"
 						class="ap-ev"
 						class:on={stop === here}
-						aria-pressed={stop === here}
+						aria-current={stop === here ? 'date' : undefined}
 						data-testid={IDS.event}
 						onclick={() => {
 							onGo(stop);

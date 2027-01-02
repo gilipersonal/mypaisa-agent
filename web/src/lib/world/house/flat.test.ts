@@ -26,12 +26,12 @@ afterEach(() => {
 const everything = (node: FakeNode = page.host): FakeNode[] => [node, ...node.childNodes.flatMap((n) => everything(n))];
 const number = (node: FakeNode, name: string): number => Number(node.attributes.get(name));
 /** The cloths' fronts: they stand in the group just before the pleats, and have a width of their own. */
-function cloths(): { high: number; fill: string }[] {
+function cloths(): { high: number; top: number; fill: string }[] {
 	const pleats = everything().find((n) => n.tag === 'rect' && n.attributes.get('fill')?.includes('pleats'));
 	const under = pleats?.parent?.childNodes[0];
 	return (under?.childNodes ?? [])
 		.filter(({ tag }) => tag === 'rect')
-		.map((n) => ({ high: number(n, 'height'), fill: n.attributes.get('fill') ?? '' }));
+		.map((n) => ({ high: number(n, 'height'), top: -number(n, 'y'), fill: n.attributes.get('fill') ?? '' }));
 }
 const standing = (): number => cloths().filter(({ high }) => high > 0).length;
 const turned = (word: string): FakeNode[] => everything().filter((n) => n.attributes.get('transform')?.includes(word));
@@ -56,6 +56,14 @@ describe('the flat house', () => {
 		go(60);
 		expect(standing()).toBe(0);
 		expect(everything().filter((n) => n.attributes.get('opacity') === '1').length).not.toBe(before);
+	});
+	it('MA-504 R1-a2: each loan’s cloth is as high as what is owed on it, in a house 10 high, and hangs on the one under it', () => {
+		open();
+		const near = (all: number[]): number[] => all.map((n) => Math.round(n * 100) / 100);
+		expect(near(cloths().map(({ high }) => high))).toEqual([5, 2, 1]);
+		expect(near(cloths().map(({ top }) => top))).toEqual([5, 7, 8]);
+		go(30);
+		expect(near(cloths().map(({ high }) => high))).toEqual([2.5, 0.33, 0]);
 	});
 	it('MA-504: each loan’s part is its own shade', () => {
 		open();

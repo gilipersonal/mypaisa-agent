@@ -33,6 +33,41 @@ describe('MA-502: the question', () => {
 		expect(f.aimed).toBeNull();
 	});
 
+	it('MA-502 R1-c1: a record it opened leaves the page behind as it was, and one pressed on the picture is gone to', () => {
+		const f = open();
+		expect([f.follows('world'), f.follows(undefined)]).toEqual([true, false]);
+		f.type('world');
+		f.open = true;
+		f.leave();
+		expect([f.open, f.text, f.follows('world')]).toEqual([false, 'world', false]);
+		f.away = false; // the page has been come back to
+		expect(f.follows('world')).toBe(true);
+	});
+
+	it('MA-502 R1-f711: how many is said with the one the keys are at, and with nothing found what to try', () => {
+		const f = open();
+		expect(f.said).toBe('');
+		f.type('world');
+		expect(f.said).toBe('1 found. World fund');
+		f.type('annuity');
+		expect(f.said).toBe('Nothing found. The nearest type is Pensions.');
+		f.type('zzz');
+		expect(f.said).toMatch(/^Nothing found\. \w+/);
+	});
+
+	it('MA-502 R1-f713: where the keys stand is shown once an arrow is pressed, and not for a finger or another word', () => {
+		const f = open();
+		f.type('deposit');
+		expect(f.keyed).toBe(false);
+		f.step(1);
+		expect(f.keyed).toBe(true);
+		f.aim(f.layout.all[0]?.key ?? null); // the mouse
+		expect(f.keyed).toBe(false);
+		f.step(1);
+		f.type('deposits');
+		expect(f.keyed).toBe(false);
+	});
+
 	it('MA-502: a type pressed takes the place of the words, which come back when it is let go', () => {
 		const f = open();
 		f.type('fund');

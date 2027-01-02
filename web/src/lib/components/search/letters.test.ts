@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { askedWords, cut, pieces, plain, queryOf, slipped, takenFor } from './letters.ts';
 
+const asked = (text: string) => askedWords(text, 2026).map((x) => x.w);
+
 describe('MA-502: a word as it is compared', () => {
 	it('MA-502: small letters, no accents, no plural, and short words as they are', () => {
 		expect(['Policies', 'DEPOSITS', 'café', 'ISAs', 'gas', 'bus', 'Access', 'ties'].map(plain)).toEqual([
@@ -19,15 +21,15 @@ describe('MA-502: a word as it is compared', () => {
 	});
 
 	it('MA-502: words that say nothing are left out, unless there are no others', () => {
-		expect(askedWords('which of my deposits end in 2027', 2026)).toEqual(['deposit', '2027']);
-		expect(askedWords('in the', 2026)).toEqual(['in', 'the']);
-		expect(askedWords('', 2026)).toEqual([]);
+		expect(asked('which of my deposits end in 2027')).toEqual(['deposit', '2027']);
+		expect(asked('in the')).toEqual(['in', 'the']);
+		expect(asked('')).toEqual([]);
 	});
 
 	it('MA-502: this year and next year are their numbers', () => {
-		expect(askedWords('maturing this year', 2026)).toEqual(['2026']);
-		expect(askedWords('deposits next year', 2026)).toEqual(['deposit', '2027']);
-		expect(askedWords('next', 2026)).toEqual(['next']);
+		expect(asked('maturing this year')).toEqual(['2026']);
+		expect(asked('deposits next year')).toEqual(['deposit', '2027']);
+		expect(asked('next')).toEqual(['next']);
 	});
 });
 
@@ -43,12 +45,20 @@ describe('MA-502: one slip', () => {
 	});
 
 	it('MA-502: it is allowed only where no word begins as it was typed, from four letters, and never in a number', () => {
-		const vocab = ['pension', 'flat', '2027', 'an'];
+		const here = ['pension', 'flat', '2027', 'an'];
+		const vocab = { here, meant: here, known: [] };
 		expect(queryOf('pens', vocab)).toEqual({ w: 'pens' });
 		expect(queryOf('pention', vocab)).toEqual({ w: 'pention', like: ['pension'] });
 		expect(queryOf('flt', vocab)).toEqual({ w: 'flt' });
 		expect(queryOf('2037', vocab)).toEqual({ w: '2037' });
 		expect(queryOf('zebra', vocab)).toEqual({ w: 'zebra' });
+		// a word the app knows is what it says, and so is the beginning of one
+		expect(queryOf('pention', { ...vocab, known: ['pention'] })).toEqual({ w: 'pention' });
+		expect(queryOf('penti', { ...vocab, known: ['pention'] })).toEqual({ w: 'penti' });
+		// in four letters the first is right, or the two are the wrong way round
+		expect(queryOf('slat', vocab)).toEqual({ w: 'slat' });
+		expect(queryOf('lfat', vocab)).toEqual({ w: 'lfat', like: ['flat'] });
+		expect(queryOf('flit', vocab)).toEqual({ w: 'flit', like: ['flat'] });
 		expect(takenFor({ w: 'pention', like: ['pensioner', 'pension'] })).toBe('pension');
 		expect(takenFor({ w: 'flat' })).toBe('flat');
 	});

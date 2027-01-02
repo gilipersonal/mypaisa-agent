@@ -2,7 +2,7 @@
 import type { What } from '#lib/wealth/what.ts';
 import type { Shape } from '#lib/world/flat/pen.ts';
 import { PicPen } from '../pen.ts';
-import { toneFor } from '../tone.ts';
+import { isWhat, toneFor } from '../tone.ts';
 import type { Flat, Look, PicTone } from '../types.ts';
 import { CASH } from './cash.ts';
 import { DEBTS } from './debts.ts';
@@ -23,8 +23,9 @@ export interface FlatLook extends Look {
 	small: boolean;
 	tone?: PicTone | undefined;
 }
+/** A word with no picture is an empty one: the place it is drawn in keeps its room, and nothing breaks. */
 export function flatOf(what: What, { night, small, tone = toneFor(what), ...look }: FlatLook): Shape[] {
 	const pen = new PicPen({ tone, night, small });
-	FLATS[what](pen, look);
+	if (isWhat(what)) FLATS[what](pen, look);
 	return pen.shapes;
 }

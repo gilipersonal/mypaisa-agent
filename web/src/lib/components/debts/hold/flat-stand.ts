@@ -4,6 +4,7 @@ import { buildOf, type AnyHome } from '#lib/pictures/homes-form.ts';
 import type { Build as HomeBuild } from '#lib/pictures/homes-form.ts';
 import { flatOf } from '#lib/pictures/flat/pictures.ts';
 import { PicPen } from '#lib/pictures/pen.ts';
+import type { Look } from '#lib/pictures/types.ts';
 import type { HomeWhat } from '#lib/wealth/what.ts';
 import { Pen, type Shape } from '#lib/world/flat/pen.ts';
 import { HUB } from '../../through/size.ts';
@@ -164,7 +165,7 @@ function card(m: Model, c: Paints, night: boolean): FlatStand {
 		const there = made.get(key);
 		if (there) return there;
 		const sheet = shapePaper();
-		if (m.held.card) (back ? printBack : printFront)(sheet.paper, cardWords(m.d, m.held.card, hidden), night);
+		if (m.held.card) (back ? printBack : printFront)(sheet.paper, cardWords(m.d, m.held.card, hidden, m.known), night);
 		const pen = new Pen();
 		const rx = (CARD.r / CARD.w) * FACE.w;
 		pen.within({ tag: 'rect', at: { width: FACE.w, height: FACE.h, rx } }, (p) => {
@@ -223,8 +224,8 @@ const LAID: Record<'home' | 'block' | 'car' | 'letter', { at: Vec3; wide: number
 };
 const KEY: { at: Vec3; k: number } = { at: [2.72, PLOT, 0.92], k: 0.78 };
 
-function pictureOf(m: Model, hidden: boolean, night: boolean): Shape[] {
-	const look = { ...m.look(hidden), night, small: false, tone: m.tone };
+function pictureOf(m: Model, said: Look, night: boolean): Shape[] {
+	const look = { ...said, night, small: false, tone: m.tone };
 	if (m.build.scene !== 'home') return flatOf(m.held.what, look);
 	const build = buildOf(m.held.what as AnyHome, look);
 	const country = build.endsWith('IN') ? 'IN' : build.endsWith('UK') ? 'UK' : look.country;
@@ -254,18 +255,18 @@ export function flatStand(c: Paints, m: Model, night: boolean): FlatStand {
 function picture(m: Model, night: boolean): FlatStand {
 	const { scene } = m.build;
 	const laid = LAID[scene === 'card' ? 'letter' : scene === 'home' && isBlock(m) ? 'block' : scene];
-	const made = new Map<boolean, Shape[]>();
+	const made = new Map<number | undefined, Shape[]>();
 	const hung = scene === 'home' ? keyShapes(m.tone, night) : null;
-	const shapes = (hidden: boolean): Shape[] => {
-		const there = made.get(hidden) ?? pictureOf(m, hidden, night);
-		made.set(hidden, there);
+	const shapes = (look: Look): Shape[] => {
+		const there = made.get(look.full) ?? pictureOf(m, look, night);
+		made.set(look.full, there);
 		return there;
 	};
 	return (f) => {
 		const [x, y, z] = laid.at;
 		const lean = m.held.dial.whole ? Math.sin(f.turn) * 0.12 : f.pose.sway * 0.4;
 		const at = f.on([x + lean, y, z]);
-		const own = placed(shapes(m.held.built !== null && f.pose.hidden > 0.5), at, (at.k * laid.wide) / 100, 'thing');
+		const own = placed(shapes(m.look(f.pose.hidden > 0.5, f.pose.pos)), at, (at.k * laid.wide) / 100, 'thing');
 		if (!hung) return [own];
 		const gate = f.on([KEY.at[0] + lean, KEY.at[1], KEY.at[2]]);
 		const k = gate.k * KEY.k;

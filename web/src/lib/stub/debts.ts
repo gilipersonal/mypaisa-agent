@@ -1709,7 +1709,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 	events.push({
 		id: 'first',
 		icon: 'flag',
-		title: inr ? `Borrowed · first EMI ${dayLabel(firstDay, true)}` : `First payment · ${dayLabel(firstDay, true)}`,
+		title: `Borrowed · first ${inr ? 'EMI' : 'payment'} ${dayLabel(firstDay, true)}`,
 		note: inr
 			? `at ${rate(d.rate ?? 0)} over ${count(years, 'year')}`
 			: `${count(years, 'year')} at ${rate(d.rate ?? 0)}`,

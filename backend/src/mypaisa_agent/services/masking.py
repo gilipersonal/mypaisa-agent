@@ -52,9 +52,10 @@ drawing's own days say too. What a home leaves over its loan goes (`TimePair.apa
 
 **An island's size is an amount** (MA-497, `domain/isles.py`): over the largest of them, or beside a debt the viewer
 reads, it gives the amount away. So every island, thing and stone is sent the same size and says so (`even`), with no
-part of it risen, fallen or repaid. What a member or a country has of an island is all of it or none. What its things
-are (MA-502, `types`) comes largest first to a member and in the words' own order to a viewer, as the debts' does with
-the amounts hidden. Who each is with stays too, as its key detail has it: a name, and no amount somebody typed in one.
+part of it risen, fallen, drawn or repaid. What a member or a country has of an island is all of it or none. What its
+things are (MA-502, `types`) comes largest first to a member and in the words' own order to a viewer, as the debts' does
+with the amounts hidden. Who each is with stays too, as its key detail has it: a name, and no amount somebody typed in
+one.
 
 **A debt's account number** (MA-499) goes to a viewer nowhere, though Debts are shown to them in figures: its key detail
 has the system's dots, as an asset's has, and so has the number wherever else a word holds it (`mask_debt`).
@@ -281,7 +282,7 @@ UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
     TagPart: {"share": ZERO},
     Isles: {"even": True},
     Isle: {"part": ONE, "brief": ""},
-    IsleThing: {"part": ONE, "up": None, "down": None},
+    IsleThing: {"part": ONE, "up": None, "down": None, "drawn": None},
     IslePart: {"share": ZERO},
     IsleSoon: {"share": ZERO},
     IsleStone: {"part": ONE, "repaid": None},
@@ -429,7 +430,22 @@ def _masked[M: DomainModel](model: M) -> M:
 # What names or links a thing, never a sentence: a record's or a payment's id, where a press goes, and a document's own
 # closed words.
 AS_SENT: Final = frozenset(
-    {"currency", "href", "icon", "id", "key", "kind", "method", "record", "tone", "view", "way", "where", "who"}
+    {
+        "currency",
+        "href",
+        "icon",
+        "id",
+        "key",
+        "kind",
+        "method",
+        "on_id",
+        "record",
+        "tone",
+        "view",
+        "way",
+        "where",
+        "who",
+    }
 )
 NAMES: Final = frozenset(
     {

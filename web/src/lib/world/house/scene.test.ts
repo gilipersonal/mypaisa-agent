@@ -42,16 +42,21 @@ const go = (month: number): void => {
 	house.month(month);
 	page.run(32);
 };
-/** How high each loan's cloth is. */
-function cloths(): number[] {
+/** Where each loan's cloth is, from its foot, and how high. */
+function bands(): { foot: number; high: number }[] {
 	const all = find('cloth');
 	if (!(all instanceof three.InstancedMesh)) return [];
 	const place = new three.Matrix4();
 	return Array.from({ length: all.count }, (_, i) => {
 		all.getMatrixAt(i, place);
-		return new three.Vector3().setFromMatrixScale(place).y;
+		const [at, size] = [
+			new three.Vector3().setFromMatrixPosition(place),
+			new three.Vector3().setFromMatrixScale(place)
+		];
+		return { foot: at.y, high: size.y };
 	});
 }
+const cloths = (): number[] => bands().map(({ high }) => high);
 const standing = (): number => cloths().filter((high) => high > 0.01).length;
 /** How light the panes of a storey are, all together. */
 function light(id: string): number {
@@ -72,6 +77,14 @@ describe('the 3D house', () => {
 		expect([find('flag')?.visible, find('crane')?.visible]).toEqual([true, false]);
 		go(0);
 		expect([standing(), find('flag')?.visible, find('crane')?.visible]).toEqual([3, false, true]);
+	});
+	it('MA-504 R1-a2: each loan’s cloth is as high as what is owed on it, in a house 10 high, and hangs on the one under it', () => {
+		open();
+		const near = (all: number[]): number[] => all.map((n) => Math.round(n * 100) / 100);
+		expect(near(cloths())).toEqual([5, 2, 1]);
+		expect(near(bands().map(({ foot }) => foot))).toEqual([0, 5, 7]);
+		go(30);
+		expect(near(cloths())).toEqual([2.5, 0.33, 0]);
 	});
 	it('MA-504: hidden is even: every loan’s cloth is as high', () => {
 		open({ even: true });

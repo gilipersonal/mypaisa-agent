@@ -17,7 +17,7 @@
 	// leads with how it grew, or its one value, or the income it will pay, and sets its own details two across.
 	// From 900 px of page its parts stand on two sides under its head (MA-473, board Web v5 · An open asset 1a): what it
 	// did at the left, what it is at the right (sides.ts); under that they are one column, in the api's order.
-	// An asset the api sends a picture of is one picture with everything round it instead (MA-489, 1a: picture/Page.svelte);
+	// An asset the api sends a picture of is its island through time instead (MA-501, 1b: through/AssetPage.svelte);
 	// the editor, its saving, the kept files and the viewer are the same ones, held here. So is a debt the api sends a
 	// drawing of (MA-496: debts/loan/Debt.svelte), fetched with its picture; until both are here its shape stands, and
 	// where they cannot be fetched the sheet is the plain one.

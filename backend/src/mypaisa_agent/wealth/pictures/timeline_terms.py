@@ -18,6 +18,7 @@ from mypaisa_agent.wealth.pictures.common import Made, View
 from mypaisa_agent.wealth.pictures.deposits import A_FLIGHT, A_ROW, Climb, Pays, climb_of, pays_of, plain_day, said
 from mypaisa_agent.wealth.pictures.ruler import NOW, Stop, Tale, Try, lit, soonest
 from mypaisa_agent.wealth.pictures.terms import POLICIES, Spell, credits_of, now_said, nth, premiums_of, spell_of
+from mypaisa_agent.wealth.pictures.timeline import ONLY_OPENED
 from mypaisa_agent.wealth.rounding import WIDE, js_round
 from mypaisa_agent.wealth.rows import money_attr, number_attr
 from mypaisa_agent.wealth.tags import was_due
@@ -39,7 +40,8 @@ def _interest(label: str, n: Fig) -> TimePair:
 
 
 def quarters_tale(v: View, made: Made) -> Tale:
-    """The day it opened and each quarter: what the interest makes it, over what was put in."""
+    """The day it opened and each quarter: what the interest makes it, over what was put in, or for one whose interest
+    is paid on its last day what was put in, until that day."""
     c = climb_of(v)
     if c is None:
         msg = "a deposit drawn in quarters has its terms on record"
@@ -73,6 +75,8 @@ def quarters_tale(v: View, made: Made) -> Tale:
             pairs=(_put(c.put), _interest("Interest in all", c.interest)),
         )
     ends = ends._replace(lights=lit(p, "land", *ends.lights))
+    if c.is_paid_at_end:
+        quarters = [_not_yet_its_own(c, i, s) for i, s in enumerate(quarters)]
     tried = [] if made.what_if is None else [s.steps[-1].value.amount for s in made.what_if.stops if s.steps]
     return Tale(
         shows="coins",
@@ -96,6 +100,25 @@ def _quarter(c: Climb, i: int, made: Made) -> Stop:
         text=said(added, " of interest was added, which makes " if done else " will be added, to make ", value, "."),
         pairs=(_put(c.put), _interest("Interest by then", c.less(q.value, c.terms.principal))),
         lights=lit(made.picture, f"step:{i}", f"year:{i // A_FLIGHT}"),
+    )
+
+
+def _not_yet_its_own(c: Climb, i: int, s: Stop) -> Stop:
+    """A quarter of a deposit whose interest is paid on its last day (QA-a1). Until then the record is worth what was
+    put in, so that is the figure and the interest is said beside it; the coins rise by the interest all the same. The
+    sentence names the figure, and is short: a phone shows two lines of it."""
+    added, all_in = c.added[i], c.less(c.qs[i].value, c.terms.principal)
+    return s._replace(
+        fig=c.put,
+        drawn=c.money(c.qs[i].value).amount,
+        text=said(
+            added,
+            " of interest was added" if s.done else " will be added",
+            *((", ", all_in, " in all by then") if i else ()),
+            ". It is paid at maturity, on top of ",
+            c.put,
+            ".",
+        ),
     )
 
 
@@ -191,7 +214,7 @@ def _opened(x: Spell, made: Made) -> tuple[Stop, ...]:
     done, all_at_once = day <= x.v.r.today, x.scheme in {"certificate", "other"}
     principal = x.money("principal") if all_at_once else None
     if principal is None:
-        text = said("It was opened. What was put in then is not on record.")
+        text = said(ONLY_OPENED)
     else:
         rate = number_attr(x.v.s.holding, "rate")
         at = "" if rate is None else f", at {rate_pct_text(rate)} a year"

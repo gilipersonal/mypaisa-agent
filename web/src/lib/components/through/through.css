@@ -396,6 +396,9 @@
 .thr-rail.many .tick.in {
 	stroke-width: 2;
 }
+.thr-rail .fine {
+	stroke-width: 1.5;
+}
 .thr-rail .pay {
 	stroke-width: 2;
 }
@@ -648,11 +651,8 @@ button.thr-plate:focus-visible .in {
 		font-size: 16px;
 		line-height: 21px;
 		top: 44px;
-		flex-direction: column;
-		gap: 0;
-	}
-	.thr-share .rest {
-		align-items: flex-end;
+		/* one row: a second would go under the sheet, which stands over the foot of the ground */
+		gap: 0 6px;
 	}
 	.thr-plate {
 		font-size: 14px;

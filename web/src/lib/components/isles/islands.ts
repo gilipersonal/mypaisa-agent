@@ -25,6 +25,7 @@ export const thingOf = (t: IsleThing): WorldThing => ({
 	...(t.up === undefined ? {} : { up: t.up }),
 	...(t.down === undefined ? {} : { down: t.down }),
 	...(t.built === undefined ? {} : { built: t.built }),
+	...(t.drawn === undefined ? {} : { drawn: t.drawn }),
 	...(t.pays === undefined ? {} : { pays: t.pays }),
 	...(t.gone === undefined ? {} : { gone: t.gone }),
 	...(t.locked === undefined ? {} : { locked: t.locked })

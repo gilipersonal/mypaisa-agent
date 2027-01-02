@@ -6,15 +6,16 @@ import { render } from 'svelte/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { components } from '#lib/api-types.d.ts';
 import { homeSeam } from '#lib/api/wealth-api.ts';
-import type { HomeLoan, HomeMonths, HomePick, OutgoingStep } from '#lib/wealth/home.ts';
-import type { DatedRow } from '#lib/wealth/records.ts';
+import type { HomeLoan, HomeMonths, HomePick, OutgoingStep, OwnedRow, Payout, Payouts } from '#lib/wealth/home.ts';
 import type { HouseData } from '#lib/world/house/types.ts';
+import { endsOf } from '../isles/sky.ts';
 import { daysOf } from '../month/leaves.ts';
 import { oursBoard, padOf, rightBoards, sizeFor, tillOf, type Ground, type Right, type Room } from './boards.ts';
 import {
 	bandsOf,
 	clears,
 	dayName,
+	frontsOf,
 	hasHouse,
 	houseOf,
 	kindOf,
@@ -26,12 +27,14 @@ import {
 	partOfHouse,
 	payoutsIn,
 	paysOn,
+	pictureOf,
 	readyAfter,
 	whoseOn,
 	yearsOf
 } from './house.ts';
 import HomeHouseCase from './HomeHouseCase.svelte';
 import HouseWait from './HouseWait.svelte';
+import { SheetPlace } from './place.ts';
 
 const GOLDEN = fileURLToPath(new URL('../../../../../../backend/tests/golden/home-page/', import.meta.url));
 const ROUTES = fileURLToPath(new URL('../../../../routes/', import.meta.url));
@@ -57,8 +60,8 @@ const last = v5.months.length - 1;
 
 type Case = Partial<{ month: number; part: string; hidden: boolean; show: string }>;
 const draw = (page: HomeMonths, props: Case = {}): string => render(HomeHouseCase, { props: { page, ...props } }).body;
-const wide = (page: HomeMonths, props: Case = {}): string => {
-	vi.stubGlobal('window', { innerWidth: 1440 });
+const wide = (page: HomeMonths, props: Case = {}, innerWidth = 1440): string => {
+	vi.stubGlobal('window', { innerWidth });
 	const h = draw(page, props);
 	vi.unstubAllGlobals();
 	return h;
@@ -220,6 +223,16 @@ describe('MA-504: what opens over the page', () => {
 		expect(words(draw(v5, { show: 'bnpl_1', month: 10 }))).toContain('Paid off');
 		expect(words(draw(v5, { show: 'home_loan_1' }))).toContain('No payment on record');
 	});
+	it('MA-504 K4: with amounts hidden a loan’s sheet does not say how much is repaid, as its own page does not', () => {
+		const told = v5.loans.filter(({ id }) => words(draw(v5, { show: id })).includes('Repaid so far'));
+		expect(told.length).toBeGreaterThan(1);
+		for (const { id, endLabel } of told) {
+			const h = words(draw(v5, { show: id, hidden: true }));
+			expect(h, id).not.toMatch(/repaid|what was borrowed/i);
+			// what is no amount is still there
+			expect(h, id).toContain(endLabel ?? 'Paid off');
+		}
+	});
 	it('MA-504: the largest, each a link to its record, and a picked part’s own', () => {
 		expect(words(draw(v5, { show: 'largest' }))).toContain('Open Assets');
 		expect(draw(v5, { show: 'largest' })).toContain(`href="${v5.picks[0]?.largest.rows[0]?.href ?? '-'}"`);
@@ -326,8 +339,26 @@ describe('MA-504: what is owed, month by month', () => {
 		};
 		expect(largestLeft(page, 0, 1, false).map((l) => l.id)).toEqual(['mortgage']);
 		expect(largestLeft(page, 0, 2, false)).toHaveLength(2);
-		expect(largestLeft(page, 0, 2, true)).toEqual(v5.loans.slice(0, 2));
 		expect(largestLeft(page, 100, 2, false)).toEqual([]);
+	});
+	it('MA-504 R1-a1: hidden, the boards, the sheet of loans and the names of an end come in no order of size', () => {
+		const end = 40;
+		const sent = v5.loans.map((loan) => ({ ...loan, atMonth: end }));
+		const of = (loans: HomeLoan[]): HomeMonths => ({ ...v5, loans });
+		const [one, other] = [of(sent), of(sent.toReversed())];
+		for (const at of [0, 12])
+			expect(largestLeft(one, at, 2, true).map((l) => l.id)).toEqual(largestLeft(other, at, 2, true).map((l) => l.id));
+		expect(endsOf(one.loans)[0]?.loans.map((l) => l.id)).toEqual(endsOf(other.loans)[0]?.loans.map((l) => l.id));
+		const listed = (page: HomeMonths): string[] =>
+			[...draw(page, { show: 'loans', hidden: true }).matchAll(/class="hm-n hm-open" href="([^"]*)"/g)].map(
+				(m) => m[1] ?? ''
+			);
+		expect(listed(one)).toHaveLength(sent.length);
+		expect(listed(one)).toEqual(listed(other));
+		// shown, the sheet keeps the api's own order, the largest first
+		expect(words(draw(v5, { show: 'loans' })).indexOf(v5.loans[0]?.name ?? '-')).toBeLessThan(
+			words(draw(v5, { show: 'loans' })).indexOf(v5.loans[1]?.name ?? '-')
+		);
 	});
 });
 
@@ -339,6 +370,32 @@ describe('MA-504: what goes out, and what pays in', () => {
 		expect([0, 2, 3, 8, 40].map((at) => outgoingAt(page, at)?.atMonth)).toEqual([0, 0, 3, 3, 9]);
 		const { outgoing: _outgoing, ...old } = v5;
 		expect(outgoingAt(old, 0)).toBeUndefined();
+	});
+	it('MA-504 R1-f601 R1-f101: nothing more to pay is said when no loan is left, and else that no payment is on record', () => {
+		const NO_MORE = 'nothing more to pay';
+		const NONE = 'no monthly payment is on record for what is left';
+		/** As the api sends it from now on: a step at nothing says so only once nothing is owed either. */
+		const owedStill = (page: HomeMonths): HomeMonths => ({
+			...page,
+			outgoing: { steps: page.outgoing?.steps.map(({ none: _none, ...step }) => step) ?? [] }
+		});
+		const end = pageOf('board').months.length - 1;
+		for (const [page, month] of [
+			[pageOf('nothing-ends'), 0],
+			[owedStill(pageOf('nothing-ends')), 0],
+			[pageOf('board'), end],
+			[owedStill(pageOf('board')), end],
+			[pageOf('viewer'), end]
+		] as const) {
+			const said = words(wide(page, { month }));
+			expect(said).toContain(NONE);
+			expect(said).not.toContain(NO_MORE);
+		}
+		expect(words(wide(v5, { month: last }))).toContain(NO_MORE);
+		for (const h of [wide(v5), wide(v5, { month: 40 }), wide(pageOf('board'))]) {
+			expect(words(h)).not.toContain(NONE);
+			expect(words(h)).not.toContain(NO_MORE);
+		}
 	});
 	it('MA-504: what a day pays is its one payout, or the page’s own sum of them, never one added up here', () => {
 		const items = (v5.payouts?.items ?? []).slice(0, 2);
@@ -366,14 +423,250 @@ describe('MA-504: what goes out, and what pays in', () => {
 		const { payouts: _payouts, ...none } = v5;
 		expect(payoutsIn(none)).toBe(0);
 	});
-	it('MA-504: the rest stand under their years, without the ones the page has', () => {
-		const row = (id: string, under?: string) => ({ id, ...(under ? { under } : {}) }) as DatedRow;
-		const rows = [row('a', '2026'), row('b'), row('c', '2027'), row('d')];
-		expect(yearsOf(rows, new Set(['a', 'c'])).map(([y, of]) => [y, of.map((r) => r.id)])).toEqual([
-			['2026', ['b']],
-			['2027', ['d']]
+	it('MA-504: the rest stand under their years, in the order the api lists them', () => {
+		const rest = [paying('a', '2027-06-01'), paying('b', '2027-06-01'), paying('c', '2028-01-02')];
+		expect(yearsOf(rest).map(([year, days]) => [year, days.map((day) => day.rows.map((p) => p.id))])).toEqual([
+			['2027', [['a', 'b']]],
+			['2028', [['c']]]
 		]);
-		expect(yearsOf([], new Set())).toEqual([]);
+		expect(yearsOf([])).toEqual([]);
+	});
+});
+
+/** A made-up payout: what a deposit at a made-up bank pays on a day, beside a today of 2 Dec 2026. */
+function paying(id: string, on: string, over: Partial<Payout> = {}): Payout {
+	const days = Math.round((Date.parse(on) - Date.parse('2026-12-02')) / 86_400_000);
+	const [year = '', month = '1', day = '1'] = on.split('-');
+	const named = `${String(Number(day))} ${new Date(Date.parse(on)).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })} ${year}`;
+	return {
+		id,
+		name: `Lotus Bank ${id}`,
+		href: `/assets/${id}`,
+		gets: { amount: '1000', currency: 'GBP' },
+		whose: 'Mani',
+		day: days < 0 ? `Was due ${named}` : named,
+		soFar: { amount: '1000', currency: 'GBP' },
+		ready: { amount: '5000', currency: 'GBP' },
+		on,
+		days,
+		wait: days < 0 ? 'was due' : `in ${String(days)} days`,
+		place: `Lotus Bank ${id}`,
+		atMonth: Math.max(1, (Number(year) - 2026) * 12 + Number(month) - 12),
+		...over
+	};
+}
+const withPayouts = (over: Partial<Payouts>): HomeMonths => ({
+	...v5,
+	payouts: { items: [], total: { amount: '0', currency: 'GBP' }, rest: [], more: over.rest?.length ?? 0, ...over }
+});
+/** Each leaf of the ready card, by what is drawn on it: what only a screen reader hears is left out. */
+function leavesOf(h: string): { front: string; seen: string; heard: string }[] {
+	return h
+		.split('class="hh-pay')
+		.slice(1)
+		.map((rest) => {
+			const button = rest.slice(rest.indexOf('>') + 1, rest.indexOf('</button>'));
+			const front = /class="hh-front">(.*?)<\/span>/s.exec(button)?.[1] ?? '';
+			const seen = button.replace(/<span class="sr-only">.*?<\/span>/gs, '');
+			const heard = button.replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>.*?<\/\1>/gs, '');
+			return { front: words(front).trim(), seen: words(seen).trim(), heard: words(heard).trim() };
+		});
+}
+
+describe('MA-504: the leaves of the days that pay out next', () => {
+	it('MA-504 R1-f602: a leaf has its year when that is not this one, and a day gone by says it was due', () => {
+		expect(leavesOf(draw(pageOf('v5.akash.akash.GBP'))).map(({ front }) => front)).toEqual([
+			'Mar 10 2029',
+			'Mar 31 2031',
+			'Dec 7 2033'
+		]);
+		expect(leavesOf(draw(v5)).map(({ front }) => front)).toEqual(['Dec 10', 'Dec 14', 'May 25 2027']);
+		const [gone, next] = leavesOf(draw(withPayouts({ items: [paying('a', '2026-11-20'), paying('b', '2026-12-20')] })));
+		expect(gone?.seen).toContain('was due');
+		expect(gone?.heard.match(/was due/gi)).toHaveLength(1);
+		expect(next?.seen).not.toContain('was due');
+	});
+	it('MA-504 R1-f606: what is only worth that today, or a sum assured, says so, and so does the figure that counts it', () => {
+		const page = pageOf('v5.akash.akash.GBP');
+		const [first, ppf] = leavesOf(draw(page));
+		expect(ppf?.seen).toContain('worth today');
+		expect(ppf?.heard).toContain('worth today');
+		expect(first?.seen).not.toContain('worth today');
+		const COUNTS = 'after 31 Mar 2031 , with SBI PPF at today’s value';
+		expect(words(draw(page, { month: 60 }))).toContain(COUNTS);
+		expect(words(draw(page, { month: 30 }))).not.toContain('with SBI PPF');
+		expect(leavesOf(draw(pageOf('v5.akash.mashu.GBP')))[1]?.seen).toContain('sum assured');
+		const two = ['a', 'b'].map((id) => paying(id, '2026-12-20', { note: 'worth today' }));
+		expect(words(draw(withPayouts({ items: two }), { month: 1 }))).toContain('with 2 payouts at today’s value');
+	});
+	it('MA-504 R1-f608: a screen reader is told the figure once it has landed, never the digits on their way', () => {
+		const h = draw(v5);
+		const at = h.indexOf('data-stat="ready"');
+		const lead = h.slice(at, h.indexOf('</p>', at));
+		expect(lead).toMatch(/^[^>]*aria-live="polite"/);
+		expect(lead).toMatch(/<b aria-hidden="true">[^<]*(?:<!--[^>]*-->)*£197,766/);
+		expect(lead).toMatch(/<span class="sr-only">(?:<!--[^>]*-->)*£197,766/);
+	});
+	it('MA-504 QA-h2: a day pays all that pays on it, however many that is, and the sheet never splits it', () => {
+		const items = [
+			paying('first', '2026-12-10'),
+			paying('second', '2026-12-14'),
+			...['a', 'b', 'c', 'd', 'e', 'f'].map((id) => paying(id, '2027-05-25'))
+		];
+		const together = [{ on: '2027-05-25', gets: { amount: '6000', currency: 'GBP' as const }, story: {} }];
+		const page = withPayouts({ items, together, rest: [paying('later', '2027-06-01')] });
+		const leaves = leavesOf(draw(page));
+		expect(leaves).toHaveLength(3);
+		expect(leaves[2]?.seen).toContain('£6,000');
+		expect(words(draw(page))).toContain('All 9');
+		const sheet = words(draw(page, { show: 'payouts' }));
+		const [next, year] = [sheet.indexOf('Next'), sheet.indexOf(' 2027 Lotus Bank later')];
+		expect(year).toBeGreaterThan(next);
+		for (const { place } of items) {
+			expect(sheet.indexOf(place)).toBeGreaterThan(next);
+			expect(sheet.indexOf(place)).toBeLessThan(year);
+		}
+	});
+});
+
+describe('MA-504: every payout, in the sheet over the page', () => {
+	const joint = paying('sixth', '2027-06-01', { gets: { amount: '5000', currency: 'GBP' }, whose: 'Akash and Mashu' });
+	const page = withPayouts({
+		items: [paying('first', '2026-12-10', { digits: '…2041', term: '1 yr deposit' })],
+		rest: [joint, paying('seventh', '2028-01-02', { note: 'sum assured' })]
+	});
+	const rows = (h: string): string[] => h.split('data-testid="mp.home.payout"').slice(1).map(words);
+	it('MA-504 R1-f604: the later ones are the page’s own, at the view’s share, each like the first ones', () => {
+		const all = rows(draw(page, { show: 'payouts' }));
+		expect(all).toHaveLength(3);
+		expect(all[1]).toContain('£5,000');
+		expect(all[1]).toContain('1 Jun 2027');
+		expect(all[1]).toContain('Akash and Mashu');
+		expect(all[2]).toContain('sum assured');
+		for (const row of draw(page, { show: 'payouts' }).split('data-testid="mp.home.payout"').slice(0, 3))
+			expect(row).toMatch(/aria-expanded="false"[^<]*$/);
+		expect(words(draw(page, { show: 'payouts' }))).not.toMatch(BROKEN);
+	});
+	it('MA-504 QA-h7: a viewer sees every one of them with its amount hidden, and is told when some are not listed', () => {
+		const h = draw(page, { show: 'payouts', hidden: true });
+		expect(rows(h)).toHaveLength(3);
+		expect(h).not.toMatch(AMOUNT);
+		const { rest: _rest, ...kept } = page.payouts ?? {
+			items: [],
+			total: { amount: '0', currency: 'GBP' as const },
+			more: 0
+		};
+		const older = words(draw({ ...page, payouts: kept }, { show: 'payouts' }));
+		expect(older).toContain('2 later payouts are not listed here');
+		expect(words(h)).not.toContain('not listed here');
+	});
+	it('MA-504 R1-f604: a reader who may not open some of the later ones is told how many more there are, and whose', () => {
+		const told = (more: number, over: Partial<Payouts> = {}): string =>
+			words(draw(withPayouts({ items: page.payouts?.items ?? [], rest: [joint], more, ...over }), { show: 'payouts' }));
+		expect(told(4)).toContain('There are 3 more. They belong to members who do not share their detail.');
+		expect(told(2)).toContain('There is 1 more. It belongs to a member who does not share their detail.');
+		expect(told(2, { rest: [] })).toContain('There are 2 more.');
+		for (const said of [told(1), told(0, { rest: [] })]) expect(said).not.toMatch(/There (is|are) \d/);
+		// what the api writes for one of the members, and for the viewer
+		for (const { name, page: own } of pages) {
+			const { rest, more = 0 } = own.payouts ?? {};
+			const said = words(draw(own, { show: 'payouts' }));
+			expect(/There (is|are) \d+ more\./.test(said), name).toBe(rest !== undefined && more > rest.length);
+		}
+	});
+	it('MA-504 R1-f610: a payout has the last digits of its account, and how soon it is', () => {
+		const [first, second] = rows(draw(page, { show: 'payouts' }));
+		expect(first).toContain('Lotus Bank first …2041');
+		expect(first).toContain('10 Dec 2026 · in 8 days · 1 yr deposit · Mani');
+		expect(second).not.toContain('…');
+		const gone = rows(draw(withPayouts({ items: [paying('late', '2026-11-20')] }), { show: 'payouts' }))[0];
+		expect(gone?.match(/was due/gi)).toHaveLength(1);
+	});
+});
+
+describe('MA-504: the storeys and the crates say what Home said of them', () => {
+	const floors = (h: string): string[] =>
+		h
+			.split('data-testid="mp.home.kind"')
+			.slice(1)
+			.map((row) => row.slice(0, row.indexOf('</a>')));
+	const floor = (h: string, name: string): string => words(floors(h).find((row) => words(row).includes(name)) ?? '');
+	it('MA-504 R1-f603: each kind has how many records it holds and what it gained or lost, while the whole is shown', () => {
+		for (const h of [draw(v5), wide(v5)]) {
+			expect(floors(h)).toHaveLength(5);
+			expect(floor(h, 'Property')).toMatch(/5 homes.*up £125,842/);
+			expect(floor(h, 'Investments')).toMatch(/30 funds and shares.*up £53,640/);
+			expect(floor(h, 'Deposits')).toMatch(/30 deposits.*up £2,280/);
+			expect(floor(h, 'Cash')).toContain('17 accounts and pots');
+			expect(floor(h, 'Cash')).not.toMatch(/\bup\b/);
+			// a link holds no button
+			for (const row of floors(h)) expect(row).not.toContain('<button');
+		}
+		// in lakhs and crores there is no room for the amount, and the per cent says it
+		expect(floor(draw(pageOf('v5.akash.household.INR')), 'Property')).toContain('up 32.4%');
+		const hidden = floor(draw(v5, { hidden: true }), 'Property');
+		expect(hidden).toContain('up 32.4%');
+		expect(hidden).not.toMatch(AMOUNT);
+	});
+	it('MA-504 R1-f603: a part picked has neither, for both are the whole’s', () => {
+		const h = draw(v5, { part: 'member:mashu' });
+		expect(floor(h, 'Property')).not.toMatch(/homes|\bup\b/);
+		const { isles: _isles, ...old } = v5;
+		expect(floor(draw(old), 'Property')).not.toMatch(/homes|\bup\b/);
+	});
+	const crates = (h: string): string[] =>
+		h
+			.split('class="hh-crate')
+			.slice(1)
+			.map((c) => words(c.slice(c.indexOf('>') + 1, c.indexOf('</a>'))));
+	it('MA-504 R1-f605: a crate says whose part it is, and where it is held when two are called the same', () => {
+		for (const h of [draw(pageOf('v5.akash.akash.GBP')), wide(pageOf('v5.akash.akash.GBP'))]) {
+			const [home, one, other] = crates(h);
+			expect(home).toMatch(/Home, Reading .*Your half/);
+			for (const pension of [one, other]) expect(pension).toMatch(/Workplace pension · Aviva .*Akash/);
+		}
+		expect(crates(wide(v5))[2]).not.toContain('Aviva');
+		// a phone has the room to say all of it
+		expect(crates(draw(pageOf('v5.akash.akash.GBP')))[1]).toContain('opens at 57');
+	});
+	it('MA-504 R1-f605: all the largest are a press away, however few they are', () => {
+		const few: HomeMonths = {
+			...v5,
+			picks: v5.picks.map((pick) => ({ ...pick, largest: { ...pick.largest, rows: pick.largest.rows.slice(0, 2) } }))
+		};
+		expect(words(draw(few))).toContain('All 2');
+	});
+	it('MA-504 QA-h9: the smallest phone gives the names more of the shelf, and a word too long for its room breaks', () => {
+		const lessee: HomeMonths = {
+			...v5,
+			picks: v5.picks.map((pick) => ({
+				...pick,
+				largest: {
+					...pick.largest,
+					rows: pick.largest.rows.map((row, i) => (i === 1 ? { ...row, name: 'Leaseholdings' } : row))
+				}
+			}))
+		};
+		const largest = (width: number): number => Number(/hh-box"[^>]*height: ?(\d+)px/.exec(wide(v5, {}, width))?.[1]);
+		expect(largest(320)).toBeLessThan(largest(390));
+		const names = wide(lessee, {}, 320)
+			.split('class="hh-crate')
+			.slice(1)
+			.map((crate) => /class="hh-nm( long)?[^>]*>([^<]*)/.exec(crate)?.slice(1));
+		expect(names).toHaveLength(3);
+		expect(names[1]).toEqual([' long', 'Leaseholdings']);
+		expect(names[0]?.[0], names[0]?.[1]).toBeUndefined();
+	});
+	it('MA-504 QA-h8: three fronts stand side by side on the narrowest shelf, and keep their sizes beside each other', () => {
+		const near = (all: number[]) => all.map((n) => Math.round(n));
+		expect(near(frontsOf([1, 0.49, 0.46], 108, false))).toEqual([108, 53, 50]);
+		const close = frontsOf([1, 0.96, 0.9], 108, false);
+		expect(close.reduce((sum, side) => sum + side, 0)).toBeLessThanOrEqual(220);
+		expect((close[1] ?? 0) / (close[0] ?? 1)).toBeCloseTo(0.96);
+		expect(frontsOf([1, 0.01], 108, false)[1]).toBe(22);
+		// hidden, or a viewer's, every one is as large as the next
+		expect(new Set(frontsOf([1, 0.5, 0.2], 108, true)).size).toBe(1);
+		expect(new Set(frontsOf([undefined, undefined], 108, false)).size).toBe(1);
 	});
 });
 
@@ -393,6 +686,15 @@ describe('MA-504: where the boards stand', () => {
 		expect(placed).toMatchObject({ x: 12, y: 190, rod: { from: 110, to: 133, y: 212 } });
 		expect(oursBoard(box(60, 100, 200, 400), size, ground, 18, 22).x).toBe(8);
 		expect(oursBoard(box(130, 380, 200, 400), size, ground, 18, 22).y).toBe(314);
+	});
+	it('MA-504 QA-h5: what is ours never lies on the total: it goes under it, or beside it over the ground', () => {
+		const total = box(16, 120, 280, 180);
+		expect(oursBoard(box(330, 100, 380, 300), size, ground, 8, 18, total)).toMatchObject({ x: 222, y: 182 });
+		const near = { ...ground, foot: 210 };
+		expect(oursBoard(box(330, 100, 380, 200), size, near, 8, 18, total).x).toBe(288);
+		// clear of it already, it stays at its place
+		expect(oursBoard(box(400, 100, 450, 300), size, ground, 8, 18, total)).toMatchObject({ x: 292, y: 160 });
+		expect(oursBoard(box(130, 300, 200, 400), size, ground, 8, 18, total)).toMatchObject({ x: 22, y: 314 });
 	});
 	it('MA-504: what is owed hangs at the top of the cloth and a loan in the middle of its own', () => {
 		const placed = rightBoards([right('owed', 100, 400, true), right('mortgage', 200, 400)], ground);
@@ -432,8 +734,21 @@ describe('MA-504: where the boards stand', () => {
 	});
 });
 
+describe('MA-504: the phone’s sheet, when Home is gone back to', () => {
+	it('MA-504 QA-h10: it stands as it was last left, once, and where it was low there is nothing to put back', () => {
+		const place = new SheetPlace();
+		expect(place.back()).toBeUndefined();
+		place.leave({ height: 'half', top: 0 });
+		place.leave({ height: 'full', top: 420 });
+		expect(place.back()).toEqual({ height: 'full', top: 420 });
+		expect(place.back()).toBeUndefined();
+		place.leave({ height: 'low', top: 0 });
+		expect(place.back()).toBeUndefined();
+	});
+});
+
 describe('MA-504: how the page is laid out', () => {
-	const room: Room = { w: 390, h: 760, top: 230, cards: 390, time: 0, under: 0 };
+	const room: Room = { w: 390, h: 760, head: 146, top: 230, said: 374, cards: 390, time: 0, under: 0 };
 	it('MA-504: a phone first, then by the stage’s own width', () => {
 		expect([sizeFor(true, 1400), sizeFor(false, 700), sizeFor(false, 760), sizeFor(false, 1000)]).toEqual([
 			'low',
@@ -447,12 +762,18 @@ describe('MA-504: how the page is laid out', () => {
 		expect(padOf('low', { ...room, w: 320 }, 150).left).toBe(94);
 		expect(padOf('low', { ...room, under: 40 }, 150).bottom).toBe(204);
 	});
+	it('MA-504 QA-h5: on a phone on its side the house stands beside the total, not under it', () => {
+		const side: Room = { ...room, w: 667, h: 375, head: 60, top: 142, said: 290, cards: 667 };
+		expect(padOf('low', side, 170)).toEqual({ top: 66, right: 100, bottom: 184, left: 398 });
+		// the total reaches too far across, and the house keeps its place under it
+		expect(padOf('low', { ...side, said: 420 }, 170)).toMatchObject({ top: 154, left: 100 });
+	});
 	it('MA-504: a sheet pulled all the way up covers the house, which never shrinks to nothing', () => {
 		expect(padOf('low', room, 730).bottom).toBe(760 - 230 - 130 + 14);
 		expect(padOf('low', { ...room, h: 300 }, 200).bottom).toBe(14);
 	});
 	it('MA-504: on a wide page it stands beside the cards, over the months, under the total only where that is over it', () => {
-		const big: Room = { w: 1116, h: 780, top: 100, cards: 476, time: 135, under: 0 };
+		const big: Room = { w: 1116, h: 780, head: 12, top: 100, said: 1100, cards: 476, time: 135, under: 0 };
 		expect(padOf('full', big, 0)).toEqual({ top: 20, right: 754, bottom: 159, left: 136 });
 		expect(padOf('mid', { ...big, cards: 430 }, 0)).toMatchObject({ top: 112, left: 130 });
 	});
@@ -469,5 +790,80 @@ describe('MA-504: names too long for the pill', () => {
 		const h = draw(housed({ ...bare, loans }));
 		expect(words(h)).toContain('2 loans go');
 		expect(h).toContain('when Lake View home loan and Park Road home loan are paid off');
+	});
+});
+
+describe('the pictures in what opens over the page', () => {
+	/** Every picture of a sheet, in order: its own drawing and no more. */
+	const pics = (h: string): string[] => [...h.matchAll(/<svg class="pic .*?<\/svg>/gs)].map(([svg]) => svg);
+	const picOf = (page: HomeMonths, props: Case): string => {
+		const [first = ''] = pics(draw(page, props));
+		expect(first).toMatch(/<(path|rect|ellipse|circle)/);
+		return first;
+	};
+	const withLoan = (over: Partial<HomeLoan>, repaid?: number): HomeMonths => ({
+		...v5,
+		loans: v5.loans.map((loan) => (loan.id === 'bnpl_1' ? { ...loan, ...over } : loan)),
+		...(v5.isles && {
+			isles: {
+				...v5.isles,
+				stones: (v5.isles.stones ?? []).map((stone) => {
+					const { repaid: _repaid, ...rest } = stone;
+					return stone.id === 'bnpl_1' ? { ...rest, ...(repaid !== undefined && { repaid }) } : stone;
+				})
+			}
+		})
+	});
+	const firstLargest = (over: Partial<OwnedRow>): HomeMonths => ({
+		...v5,
+		picks: v5.picks.map((pick) => ({
+			...pick,
+			largest: { ...pick.largest, rows: pick.largest.rows.map((row, i) => (i === 0 ? { ...row, ...over } : row)) }
+		}))
+	});
+
+	it('MA-503 R1-f405: a word this app has no picture of yet is the plain picture of its kind, never an empty box', () => {
+		const word = 'moon_base' as never;
+		expect(picOf(withLoan({ what: word }), { show: 'bnpl_1' })).toBe(
+			picOf(withLoan({ what: 'other_loan' }), { show: 'bnpl_1' })
+		);
+		const paid = (what?: Payout['what']) =>
+			picOf(withPayouts({ items: [paying('a', '2026-12-10', what && { what })] }), { show: 'payouts' });
+		expect(paid(word)).toBe(paid('fixed_deposit'));
+		expect(picOf(firstLargest({ what: word }), { show: 'largest' })).toBe(
+			picOf(firstLargest({ what: 'house' }), { show: 'largest' })
+		);
+	});
+
+	it('MA-504 R1-a5: a loan’s lines and a bag’s tags fill as it is repaid, and claim nothing where nobody may know', () => {
+		for (const what of ['personal_loan', 'bnpl'] as const) {
+			const at = (repaid?: number, hidden = false) => picOf(withLoan({ what }, repaid), { show: 'bnpl_1', hidden });
+			expect(new Set([at(), at(0.4), at(1)]).size, what).toBe(3);
+			expect(at(0.4, true), what).toBe(at(undefined, true));
+		}
+		// how much of a home's loan is repaid is not how far its walls are up
+		const home = (repaid?: number) => picOf(withLoan({ what: 'home_loan_building' }, repaid), { show: 'bnpl_1' });
+		expect(home(0.9)).toBe(home());
+	});
+
+	it('MA-503 R1-f404: a home being built has its walls as far up as its loan is drawn, on the shelf and in the sheet', () => {
+		const built = (drawn?: number): HomeMonths =>
+			firstLargest({ what: 'building', ...(drawn !== undefined && { drawn }) });
+		const shelf = (page: HomeMonths, hidden = false): string => {
+			const h = draw(page, { hidden });
+			return pics(h.slice(h.indexOf('class="hh-crate')))[0] ?? '';
+		};
+		const sheet = (page: HomeMonths, hidden = false): string => picOf(page, { show: 'largest', hidden });
+		for (const seen of [shelf, sheet]) {
+			expect(new Set([seen(built(0.1)), seen(built(0.6)), seen(built(1))]).size).toBe(3);
+			expect(seen(built())).toBe(seen(built(0)));
+			expect(seen(built(0.6), true)).toBe(seen(built(), true));
+		}
+		// what the api wrote is what is handed on, and only of a home being built
+		const rows = pageOf('v5.akash.mashu.GBP').picks[0]?.largest.rows ?? [];
+		expect(rows.flatMap((row) => pictureOf(row, false).look.full ?? [])).toEqual(
+			rows.flatMap((row) => row.drawn ?? [])
+		);
+		expect(rows.some((row) => row.what === 'building' && row.drawn !== undefined)).toBe(true);
 	});
 });

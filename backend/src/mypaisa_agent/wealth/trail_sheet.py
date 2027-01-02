@@ -39,6 +39,7 @@ from mypaisa_agent.wealth.returns import Growth, counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, js_round
 from mypaisa_agent.wealth.rows import money_attr, name_of, number_attr, text_attr
 from mypaisa_agent.wealth.sources import Sources
+from mypaisa_agent.wealth.tags import HELD_KINDS, ran_until
 from mypaisa_agent.wealth.totals import amount_of
 from mypaisa_agent.wealth.trail import (
     CASH,
@@ -96,6 +97,11 @@ class Read(NamedTuple):
         return self.h.today.isoformat()
 
     @property
+    def until(self) -> str:
+        """The last day it ran, which its payouts and its interest are counted to."""
+        return ran_until(self.holding, self.events, self.today)
+
+    @property
     def kind(self) -> str:
         return self.holding.record.kind
 
@@ -137,7 +143,7 @@ def steps_of(r: Read, m: Moved) -> tuple[TrailStep, ...]:
             TrailStep(
                 way=way,
                 label=label_of(r, way),
-                name=label_of(r, way) if way != "out" or payouts_of(r.holding, r.today) else NAMES[way],
+                name=label_of(r, way) if way != "out" or payouts_of(r.holding, r.until) else NAMES[way],
                 note=note_of(r, m, way),
                 fig=fig(n, r.ccy),
                 rows=rows_of(r, m, way),
@@ -157,7 +163,7 @@ def steps_of(r: Read, m: Moved) -> tuple[TrailStep, ...]:
 
 def label_of(r: Read, way: TrailWay) -> str:
     """A deposit earns interest, and an MIS pays out."""
-    if way == "out" and payouts_of(r.holding, r.today) is not None:
+    if way == "out" and payouts_of(r.holding, r.until) is not None:
         return "Paid out"
     if way == "up" and money_attr(r.holding, "principal") is not None:
         return "Interest"
@@ -170,7 +176,7 @@ def note_of(r: Read, m: Moved, way: TrailWay) -> tuple[Bit, ...]:
         case "in":
             return (words(plural(count, "payment") if count else began(r)),)
         case "out":
-            payouts = payouts_of(r.holding, r.today)
+            payouts = payouts_of(r.holding, r.until)
             if payouts is not None:
                 return (words(plural(len(payouts.paid), "payout")),)
             times = "once" if count == 1 else plural(count, "time")
@@ -185,9 +191,13 @@ def note_of(r: Read, m: Moved, way: TrailWay) -> tuple[Bit, ...]:
 
 
 def began(r: Read) -> str:
-    """When it was opened, "on 14 Mar 2016", or that the total is as recorded."""
+    """When it was opened, "on 14 Mar 2016", or that the total is as recorded. Only what opened a deposit went in on
+    that one day: a total put in, a policy's and a PPF's may have gone in over years, so they are "since" it."""
     day = text_attr(r.holding, "opened")
-    return f"on {long_day(day)}" if day else "as recorded"
+    if not day:
+        return "as recorded"
+    at_once = money_attr(r.holding, "invested") is None and r.kind not in HELD_KINDS
+    return f"{'on' if at_once else 'since'} {long_day(day)}"
 
 
 # ---------- what a step is made of ----------
@@ -229,7 +239,7 @@ def first_row(r: Read, way: TrailWay) -> TrailRow:
 
 
 def payout_rows(r: Read) -> tuple[TrailRow, ...]:
-    payouts = payouts_of(r.holding, r.today)
+    payouts = payouts_of(r.holding, r.until)
     if payouts is None:
         return ()
     each = fig(payouts.each, r.ccy)
@@ -243,7 +253,7 @@ def change_rows(r: Read, m: Moved, way: TrailWay) -> tuple[TrailRow, ...]:
     """What a rise or a fall is: each quarter's interest, or the one sum."""
     terms = terms_of(r.holding)
     if way == "up" and terms is not None:
-        done = [q for q in quarters(*terms) if q.day <= r.today]
+        done = [q for q in quarters(*terms) if q.day <= r.until]
         if done and js_round(done[-1].value) == js_round(m.value):
             return tuple(
                 TrailRow(
@@ -272,7 +282,7 @@ def change_title(r: Read, m: Moved) -> str:
 
 
 def change_note(r: Read) -> str:
-    if payouts_of(r.holding, r.today) is not None:
+    if payouts_of(r.holding, r.until) is not None:
         return "all of it paid out, so the deposit stays as it was"
     if money_attr(r.holding, "principal") is not None:
         return "the value now, less what was put in"
@@ -491,7 +501,7 @@ def rate_stops(r: Read, m: Moved, terms: tuple[Decimal, Decimal, str, str]) -> W
         at_rate = WIDE.divide(pct, HUNDRED)
         qs = quarters(principal, at_rate, opened, matures)
         end = qs[-1].value if qs else principal
-        value = m.value if pct == own else js_round(deposit_value(principal, at_rate, opened, matures, r.today))
+        value = m.value if pct == own else js_round(deposit_value(principal, at_rate, opened, matures, r.until))
         outs = (
             WhatIfOut(label="At maturity", fig=whole(end, r.ccy)),
             WhatIfOut(label="Interest in all", fig=whole(WIDE.subtract(end, principal), r.ccy), up=True),

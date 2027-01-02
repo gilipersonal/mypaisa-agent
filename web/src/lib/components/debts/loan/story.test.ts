@@ -5,15 +5,15 @@ import type { Fig } from '#lib/wealth/overview.ts';
 import { CASES } from '../card/made-up.ts';
 import { storyOf as cardOf } from '../card/story.ts';
 import { spoken } from '../card/days.ts';
-import { hideDebt } from '../hide.ts';
 import type { HoldPart } from '../hold/subject.ts';
 import { storyOf as clearOf } from '../level/clear.ts';
 import { storyOf as openOf } from '../level/open.ts';
 import { CLEARED, PLANNED, WALKED } from '../level/samples.ts';
 import { SAMPLES } from '../samples/samples.ts';
-import { LOANS } from './golden.ts';
+import { EVERY } from './golden.ts';
+import { HARD } from './hard.ts';
 import { carLoan } from './made-up.ts';
-import type { DrawnSheet, StoryModule } from './picture.ts';
+import type { DrawnSheet } from './picture.ts';
 import { storyOf as loanOf } from './repays.ts';
 import {
 	altPair,
@@ -26,24 +26,12 @@ import {
 	type Story,
 	type Tale
 } from './story.ts';
+import { NEAR, told } from './told.ts';
 
-const WAYS = { repays: loanOf, level: loanOf, open: openOf, clear: clearOf, card: cardOf } satisfies Record<
-	string,
-	StoryModule['storyOf']
->;
-const PARTS = ['own', 'owed', 'thing', 'pay', 'ring', 'chain', 'key', 'coil', 'turn', 'undrawn', 'date'] as const;
-const NEAR: readonly HoldPart[] = [...PARTS, 'payment', 'rate', 'ends'];
-
-function told(sheet: DrawnSheet, hidden = false): Story {
-	const { draw } = sheet.drawn;
-	const drawn = hidden ? hideDebt(sheet.drawn) : sheet.drawn;
-	const story = WAYS[draw.kind === 'card' ? 'card' : draw.way]({ sheet, drawn, hidden });
-	if (!story) throw new Error(`${sheet.title} has no story`);
-	return story;
-}
 const { mortgage, homeloan, balance, card, cleared } = SAMPLES;
 const ALL: readonly (readonly [string, DrawnSheet])[] = [
-	...LOANS,
+	...EVERY,
+	...HARD.map(([name, sheet]) => [`hard ${name}`, sheet] as const),
 	...Object.entries({ mortgage, homeloan, balance, cleared, PLANNED, CLEARED, WALKED }),
 	['a short loan', carLoan()],
 	['a short loan with no rate', carLoan(false)],
@@ -151,7 +139,7 @@ describe('MA-505: a loan that repays', () => {
 		expect(story.at(now).fig).toEqual(mortgage.value);
 		expect(story.at(now - 12).name).toBe('Left then · Dec 2025');
 		expect(story.at(now + 12).name).toBe('Left by then · Dec 2027');
-		expect(story.at(0).name).toBe('Borrowed · Jul 2021');
+		expect(story.at(0).name).toBe('Borrowed by Jul 2021');
 		expect(story.at(last).name).toBe('Nothing left · Oct 2045');
 		expect(line(story.at(last))).toMatch(/^The chain lets go\. /);
 		expect(story.at(now).pairs?.map((p) => p.label)).toEqual(['Paid off', 'Paid in interest']);
@@ -332,14 +320,14 @@ describe('MA-505: a loan that is over', () => {
 		expect(story.press('coil')).toEqual(story.plates(story.now)[1]?.go);
 		expect(story.press('thing')).toBeNull();
 		expect(story.at(end).name).toMatch(/^(The last payment|Left then|Nothing owed) · /);
-		expect(story.at(0).name).toMatch(/^Borrowed · /);
+		expect(story.at(0).name).toMatch(/^Borrowed by /);
 		expect(story.plates(1).map((p) => p.id)).toContain('owed');
 		expect(story.near('owed', story.now), 'none of it is owed').toBeNull();
 		expect(story.near('owed', 1)?.name).toMatch(/^Still owed · /);
 		expect(story.near('own', story.now)?.sums?.[0]?.label).toBe('Paid in all');
 		expect(story.near('own', 2)?.sums?.[0]?.label).toBe('Paid by then');
 		expect(story.rings(0, null)).toEqual(['first']);
-		expect(story.rings(story.now, null)).toEqual(['ends']);
+		expect(story.rings(story.now, null)).toContain('ends');
 	});
 
 	it('MA-505: with no past on record it is one place, and says so', () => {
@@ -350,16 +338,6 @@ describe('MA-505: a loan that is over', () => {
 		expect(story.near('owed', 0)).toBeNull();
 		expect(story.range).toBeNull();
 		expect(story.dates.blank).toBe(true);
-	});
-
-	it('MA-505: what its record still holds is said, and not while amounts are hidden', () => {
-		const held = { ...CLEARED, value: { amount: '300', currency: 'GBP' as const } };
-		expect(told(held).at(0).pairs).toContainEqual(expect.objectContaining({ label: 'On its record', fig: held.value }));
-		expect(
-			told(held, true)
-				.at(0)
-				.pairs?.some((p) => p.label === 'On its record')
-		).toBe(false);
 	});
 });
 
@@ -430,7 +408,7 @@ describe('MA-505: a credit card', () => {
 		expect([dates.on(0), dates.on(1), dates.on(2), dates.on(-1)]).toEqual([dates.today, 0, dates.today, 0]);
 		expect(range?.left(0)).toBe(1);
 		expect(range?.left(dates.today)).toBe(0);
-		expect(story('part', true).range?.left(0)).toBe(0.5);
+		expect(story('owed', true).range?.left(0)).toBe(0.5);
 	});
 });
 

@@ -302,7 +302,8 @@ type DebtDraw = Annotated[LoanDraw | CardDraw, Field(discriminator="kind")]
 
 class DebtDrawn(DomainModel):
     """One debt's own page: whose it is in words, what it is `on`, how it ends, and its drawing. `what`, `where` and
-    `form` are its picture's, as on the page (MA-503)."""
+    `form` are its picture's, as on the page (MA-503). `on_id` is the record `on` names, where a press leads (MA-505);
+    none for a reader who cannot open that one."""
 
     today: str
     kind: DebtThing
@@ -314,6 +315,7 @@ class DebtDrawn(DomainModel):
     tone: PartTone
     who: str
     on: str | None = None
+    on_id: str | None = None
     being_built: bool = False
     end: DebtEnd
     draw: DebtDraw

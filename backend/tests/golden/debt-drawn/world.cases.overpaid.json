@@ -186,7 +186,13 @@
 					"note": "shortened the term by 5 months; saves £260 in interest",
 					"fig": {"amount": "400", "currency": "GBP"}
 				},
-				{"id": "first", "icon": "flag", "title": "First payment · Tue 5 Mar 2024", "note": "5 years at 6.5%", "fig": {"amount": "12000", "currency": "GBP"}}
+				{
+					"id": "first",
+					"icon": "flag",
+					"title": "Borrowed · first payment Tue 5 Mar 2024",
+					"note": "5 years at 6.5%",
+					"fig": {"amount": "12000", "currency": "GBP"}
+				}
 			],
 			"history": {
 				"open": "Show all 34 payments",

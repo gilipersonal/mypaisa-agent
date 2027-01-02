@@ -27,6 +27,8 @@ export interface IsleThing {
 	down?: number;
 	/** False for a home still being built. */
 	built?: boolean;
+	/** For a home being built alone: how much of its loan is drawn, 0 to 1. A viewer is not sent it. */
+	drawn?: number;
 	pays?: string;
 	/** How far through its term it is: time, so it stays with amounts hidden. */
 	gone?: number;
@@ -122,6 +124,8 @@ export interface IslesOf {
 export interface Isles {
 	/** Amounts are hidden from this reader: every island, thing and stone is drawn the same size. */
 	even?: true;
+	/** MA-502: the household's day, "2026-12-02", which "this year" goes by and not this device's. */
+	today?: string;
 	/** In ring order; a kind with nothing is left out. */
 	kinds: Isle[];
 	/** Largest first. Assets leaves them out. */

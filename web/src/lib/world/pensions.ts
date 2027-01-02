@@ -28,9 +28,10 @@ interface Rest {
 	record: WorldThing;
 	what: What;
 	size: Size;
-	/** Its scale against the others': the area of its front is its part of the largest. */
+	/** Its scale against the others': the area of its front, drawn as finely as it will be, is its part of the largest. */
 	scale: number;
 	look: Look & Gated;
+	fine: Fine;
 }
 type Fine = 'whole' | 'plain' | 'low';
 
@@ -43,18 +44,21 @@ function fineOf(i: number, count: number, own: number): Fine {
 }
 
 /** What each is. Of one type no two near each other look alike: another cloth, its gate on the other side. */
-function restsOf(s: Stuff, records: readonly (WorldThing & Gated)[], hidden: boolean): Rest[] {
+function restsOf(s: Stuff, records: readonly WorldThing[], hidden: boolean, own: number): Rest[] {
 	const seen = new Map<What, number>();
-	return records.map((record) => {
+	return records.map((record, i) => {
 		const what = whatOf('pensions', record);
+		const fine = fineOf(i, records.length, own);
+		const drawn = { plain: fine === 'plain', low: fine === 'low' };
 		const nthOfIts = seen.get(what) ?? 0;
 		seen.set(what, nthOfIts + 1);
 		return {
 			record,
 			what,
-			size: sizeOf(s, what),
-			scale: Math.max(LEAST, lengthOf(record)) * fitOf(s, what, {}, 1),
-			look: { ...lookOf(record, hidden), look: nthOfIts % 3, age: record.age }
+			fine,
+			size: sizeOf(s, what, drawn),
+			scale: Math.max(LEAST, lengthOf(record)) * fitOf(s, what, drawn, 1),
+			look: { ...lookOf(record, hidden), ...drawn, look: nthOfIts % 3 }
 		};
 	});
 }
@@ -279,7 +283,9 @@ export const pensions: KindMaker = (s, { things: records, r, tone, seed = 'pensi
 	const edge = rimOf(reachOf(land, r));
 	const count = records.length;
 	const [few, many] = [count < FEW, count > MANY];
-	const rests = restsOf(s, records, hidden);
+	/** How many have a node of their own; the rest share one bed. */
+	const own = many ? 10 : count;
+	const rests = restsOf(s, records, hidden, own);
 	const pool = count < 20 ? POOL : null;
 	const put = settle(
 		rests.map(({ what, scale, size: { w, h, d }, look }) => ({
@@ -301,22 +307,19 @@ export const pensions: KindMaker = (s, { things: records, r, tone, seed = 'pensi
 	scene.node.scale.setScalar(unit);
 	node.add(scene.node);
 
-	/** How many have a node of their own; the rest share one bed. */
-	const own = many ? 10 : count;
 	const things: Record<string, ThingModel> = {};
 	const crowd = thrifty(s);
-	rests.forEach(({ record, what, size, look }, i) => {
+	rests.forEach(({ record, what, size, look, fine }, i) => {
 		const place = nth(put, i);
 		const at: Vec3 = [place.x * unit, nth(scene.high, i) * unit, place.z * unit];
 		const scale = place.scale * unit;
 		const turn = -clamp((place.x / FIELD) * 0.3, -0.2, 0.2) * (few ? 1 : 0.4);
 		const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-		/* A thing is laid by the middle of what it covers, whichever side its gate is on. */
-		const dx = (-(size.x0 + size.x1) / 2) * scale * place.side;
+		/* A thing is laid by the middle of what it covers, whichever side its gate is on: in a crowd always the right. */
+		const dx = (-(size.x0 + size.x1) / 2) * scale * (fine === 'low' ? 1 : place.side);
 		const dz = (-(size.z0 + size.z1) / 2) * scale;
 		const off: Vec3 = [cos * dx + sin * dz, 0, cos * dz - sin * dx];
-		const fine = fineOf(i, count, own);
-		const shown = { ...look, side: place.side, plain: fine === 'plain', low: fine === 'low' };
+		const shown = { ...look, side: place.side };
 		const model = { at, h: place.h * unit, r: place.w * unit };
 		if (i >= own) {
 			pour(s, crowd, what, shown, { at: [at[0] + off[0], at[1], at[2] + off[2]], turn, scale });

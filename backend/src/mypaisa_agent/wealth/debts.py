@@ -1408,11 +1408,11 @@ def by_member(c: Ctx, debts: Sequence[Debt], live: Sequence[Debt], columns: tupl
 
     fixed = next((d for d in live if d.id in FIXED_UNTIL), None)
     fixed_words = (
-        f" Interest left counts the {SHORT.get(fixed.id) or 'loan'} at {rate_text(fixed.rate or ZERO)} after its "
+        f" Interest left counts the {SHORT.get(fixed.id) or 'loan'} at {rate_text(fixed.rate)} after its "
         f"fixed rate ends on {day_label(FIXED_UNTIL[fixed.id], with_year=True)}, since the lender{APOSTROPHE}s "
         "variable rate is "
         "not known yet."
-        if fixed is not None
+        if fixed is not None and fixed.rate is not None
         else ""
     )
     return ByMember(

@@ -340,8 +340,9 @@ class TimeStop(DomainModel):
 
     `fig` is absent where no figure is on record for the day, and `about` says it is worked out and not read from
     anything. `pairs` are three at most. `at` is its place along the ruler, by days. `size` is the figure on the one
-    scale; `line` how much of that is owed, or was put in; `gone` how much of the term has gone by then. `lights` are
-    the keys of the picture's sentences that go with the day."""
+    scale; `line` how much of that is owed, or was put in; `gone` how much of the term has gone by then. A quarter of a
+    deposit whose interest is paid on its last day has what was put in as its figure, and a size with the interest that
+    is in by then. `lights` are the keys of the picture's sentences that go with the day."""
 
     id: str
     mark: StopMark

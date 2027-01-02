@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
-import { sizeOf } from '#lib/pictures/solid/things.ts';
+import { describe, expect, it, vi } from 'vitest';
 import type { DepositWhat } from '#lib/wealth/what.ts';
 import { deposits } from './deposits.ts';
 import { makeStuff } from './stuff.ts';
+import { unevenness } from './testing.ts';
 import type { ThingModel, WorldThing } from './types.ts';
 
 const NOW = '2026-12-02';
@@ -112,15 +112,43 @@ describe('MA-497: the terraces', () => {
 	});
 });
 
+/** How far one is turned to the middle of the hill. */
+const turn = (x: number): number => (x / 3) * 0.35;
+
 describe('MA-503: on the terraces stands the thing each record is', () => {
 	it('gives every one a front true to its amount, whatever its shape', () => {
-		const things = make(KINDS);
-		const whole = KINDS.map(({ id, part, what = 'fixed_deposit' }) => {
-			const size = sizeOf(S, what, { country: 'IN' });
-			const scale = (things[id]?.h ?? 0) / size.h;
-			return (size.face * scale * scale) / part;
-		});
-		for (const one of whole) expect(one).toBeCloseTo(whole[0] ?? 0, 6);
+		expect(unevenness(KINDS, make(KINDS), turn)).toBeLessThan(1.05);
+	});
+
+	it.each([
+		['whole and plain', {}],
+		['with a padlock or a medal for its term', { locked: true }],
+		['one of a crowd', { gone: 0.6 }]
+	])('R1-f403: %s, a front is true to its amount', (_, more) => {
+		for (const what of WHATS) {
+			const things = Array.from({ length: 34 }, (_, i) => ({ id: `d${String(i)}`, what, part: 0.97 ** i, ...more }));
+			expect(unevenness(things, make(things), turn), what).toBeLessThan(1.05);
+		}
+	});
+
+	it('R1-f402: one that pays within the month is as large as an equal one, its flag over it', () => {
+		for (const what of WHATS) {
+			const things = ['2026-12-10', '2027-11-09'].map((pays) => ({ id: pays, what, part: 1, pays }));
+			const { '2026-12-10': near, '2027-11-09': far } = make(things);
+			expect(near?.r).toBe(far?.r);
+			expect(near?.h).toBeGreaterThan(far?.h ?? Infinity);
+		}
+	});
+
+	it('R1-f408: the day is the household’s: half past midnight in British Summer Time is the next day', () => {
+		vi.useFakeTimers({ now: new Date('2027-05-31T23:30:00Z') });
+		try {
+			const days = ['2027-05-31', '2027-06-01'].map((pays) => ({ id: pays, part: 1, pays }));
+			const all = deposits(S, { things: days, r: 3, tone: 'c5' }).things;
+			expect(all['2027-06-01']?.h).toBeGreaterThan((all['2027-05-31']?.h ?? Infinity) * 1.05);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('draws a safe where nobody says what a record is', () => {

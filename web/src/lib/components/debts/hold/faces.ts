@@ -8,6 +8,7 @@ import { maskedMoney } from '#lib/privacy/mask.ts';
 import { PicPen } from '#lib/pictures/pen.ts';
 import type { Shape } from '#lib/world/flat/pen.ts';
 import { dayName } from '../card/days.ts';
+import { knownOf, type Known } from '../known.ts';
 import { written } from './letters.ts';
 
 /* ---------- the words ---------- */
@@ -33,8 +34,9 @@ function money(fig: Fig, hidden: boolean): string {
 	return formatMoney(fig.amount, fig.currency, { whole: !/\.\d*[1-9]/.test(fig.amount) });
 }
 
-/** The first amount of its own sentence is what it stands at today. */
-function frontOf(card: CardDraw, hidden: boolean): FaceWords {
+/** The first amount of its own sentence is what it stands at today; one that was closed has the last figure on its record. */
+function frontOf(card: CardDraw, { over, value }: Known, hidden: boolean): FaceWords {
+	if (over === 'left' && value) return { head: 'Last on record', figure: money(value, hidden) };
 	const said = card.say.find((bit) => bit.fig)?.fig;
 	if (card.state === 'credit' && said) return { head: 'In credit', figure: money(said, hidden), tick: true };
 	if ((card.state === 'owed' || card.state === 'part') && said)
@@ -45,28 +47,38 @@ function frontOf(card: CardDraw, hidden: boolean): FaceWords {
 	return { head: 'Owed today', figure, tick: true, ...(!none && { word: true }) };
 }
 
-function paidOf({ state, statement }: CardDraw, today: string, hidden: boolean): string | undefined {
-	if (!statement) return undefined;
-	const { paidDay, left, leftY, due } = statement;
-	if (paidDay) return `Paid in full ${dayName(paidDay)}`;
-	if (leftY === 0 || state === 'clear' || state === 'credit') return 'Paid in full';
+/** What became of the statement, and whether nothing of it is left to pay. */
+function footOf(
+	{ state, statement }: CardDraw,
+	{ bill }: Known,
+	today: string,
+	hidden: boolean
+): Pick<FaceWords, 'foot' | 'tick'> {
+	if (!statement) return {};
+	const { paidDay, left, due } = statement;
+	if (bill === 'nothing') return { foot: 'Nothing to pay', tick: true };
+	if (bill === 'paid') return { foot: paidDay ? `Paid in full ${dayName(paidDay)}` : 'Paid in full', tick: true };
 	const by = due ? `${due < today ? 'was due' : 'due'} ${dayName(due)}` : '';
-	if (state === 'part' && left) return [`${money(left, hidden)} left`, by].filter(Boolean).join(', ');
-	return by ? by.charAt(0).toUpperCase() + by.slice(1) : undefined;
+	const part = left && (state === 'part' || bill === 'left') ? `${money(left, hidden)} left` : '';
+	const foot = [part, by].filter(Boolean).join(', ');
+	return foot ? { foot: foot.charAt(0).toUpperCase() + foot.slice(1) } : {};
 }
 
-export function cardWords(d: DebtDrawn, card: CardDraw, hidden: boolean): CardWords {
+export function cardWords(
+	d: DebtDrawn,
+	card: CardDraw,
+	hidden: boolean,
+	known: Known = knownOf({ drawn: { ...d, draw: card } })
+): CardWords {
 	const { statement } = card;
-	const foot = paidOf(card, d.today, hidden);
 	return {
 		title: d.title,
-		front: frontOf(card, hidden),
+		front: frontOf(card, known, hidden),
 		back: statement
 			? {
 					head: `Statement · ${dayName(statement.day)}`,
 					figure: money(statement.fig, hidden),
-					...(foot && { foot }),
-					...(foot?.startsWith('Paid') && { tick: true })
+					...footOf(card, known, d.today, hidden)
 				}
 			: null
 	};

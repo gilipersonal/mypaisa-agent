@@ -418,7 +418,7 @@
 							}
 						},
 						{
-							"text": " is yours."
+							"text": " is owned."
 						}
 					],
 					"quiet": [
@@ -447,7 +447,7 @@
 					"pairs": [
 						{
 							"key": "own",
-							"label": "Yours",
+							"label": "Owned",
 							"fig": {
 								"amount": "1101620",
 								"currency": "INR"

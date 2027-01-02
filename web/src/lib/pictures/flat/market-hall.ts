@@ -1,6 +1,6 @@
 /** The market hall drawn flat (MA-503), for an account's own page: as in 3D (`solid/market-hall.ts`). */
 import { arc, type Corner2 } from '../bench.ts';
-import { levelOf, stallsOf, type InvestmentLook } from '../gain.ts';
+import { levelOf, stallsOf, type HallLook } from '../gain.ts';
 import type { PicPen } from '../pen.ts';
 import type { Flat } from '../types.ts';
 import { area, boxed, cage, huesOf, parted, roomy, short, type FlatInvestment, type Hues } from './investment-parts.ts';
@@ -54,7 +54,7 @@ function lantern(f: PicPen, c: Hues, high: number): void {
 }
 
 /** An arch for each thing it holds, its awning out and its goods on the table. Small, there is room for three. */
-function stalls(f: PicPen, c: Hues, o: InvestmentLook): void {
+function stalls(f: PicPen, c: Hues, o: HallLook): void {
 	const { small } = f;
 	const { arches, open, stocked } = small ? { arches: 3, open: 3, stocked: true } : stallsOf(o);
 	const apart = (W * 2 - 4) / arches;

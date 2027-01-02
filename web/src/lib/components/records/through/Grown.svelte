@@ -1,36 +1,31 @@
 <script lang="ts">
-	// How a pension or an account grew, in figures (MA-501, 1b): what each stretch of time came to, every value on record,
-	// the newest first, and what each year added. The page has no graph. A few rows, and the rest in the pop-up.
+	// How a pension or an account grew (MA-501, 1b): its graph, which those two have (MA-471, MA-459), and what each year
+	// added. Every value on record is in the pop-up; with no graph to read them on, the newest of them stand here too.
+	import type { Snippet } from 'svelte';
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
 	import { headed } from '#lib/components/lists/paging.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
-	import type { GraphRead, GraphYear } from '#lib/wealth/picture.ts';
+	import type { GraphYear } from '#lib/wealth/picture.ts';
 	import Money from '../Money.svelte';
-	import Periods from './Periods.svelte';
-	import { yearOf, type GrownRow } from './press.ts';
+	import { fewOf, yearOf, type GrownRow } from './press.ts';
 
 	let {
 		title,
 		values,
 		years,
-		periods,
+		graph,
 		id
 	}: {
 		title: string;
 		/** None where the page has its own list of them. */
 		values: readonly GrownRow[];
 		years: readonly GraphYear[];
-		periods?: {
-			ranges: readonly { id: string; label: string; off?: string }[];
-			start: string;
-			reads: readonly GraphRead[];
-		};
+		graph?: Snippet | undefined;
 		id: string;
 	} = $props();
 
 	const privacy = usePrivacy();
-	const FEW = 3;
-	const some = <T,>(all: readonly T[]) => all.slice(0, all.length > FEW + 2 ? FEW : all.length);
+	const shown = $derived(graph ? [] : fewOf(values));
 </script>
 
 {#snippet allValues(rows: readonly GrownRow[])}
@@ -60,7 +55,7 @@
 <section class="ap-sec" aria-labelledby={id}>
 	<header>
 		<h3 {id}>{title}</h3>
-		{#if values.length > some(values).length}
+		{#if values.length > shown.length}
 			<ShowAll
 				label="All {String(values.length)}"
 				title="Every value"
@@ -70,12 +65,12 @@
 			/>
 		{/if}
 	</header>
-	{#if periods}<Periods {...periods} />{/if}
-	{#if values.length > 0}{@render allValues(some(values))}{/if}
+	{@render graph?.()}
+	{#if shown.length > 0}{@render allValues(shown)}{/if}
 	{#if years.length > 0}
 		<header>
 			<h4>What each year added</h4>
-			{#if years.length > some(years).length}
+			{#if years.length > fewOf(years).length}
 				<ShowAll
 					label="All {String(years.length)}"
 					title="What each year added"
@@ -85,6 +80,6 @@
 				/>
 			{/if}
 		</header>
-		{@render allYears(some(years))}
+		{@render allYears(fewOf(years))}
 	{/if}
 </section>

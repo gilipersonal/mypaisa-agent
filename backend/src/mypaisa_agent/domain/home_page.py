@@ -129,9 +129,9 @@ class Payout(DomainModel):
     """What pays out and when. `note` says what `gets` is when it is no maturity value; `so_far` is it and every one
     above it; `at_month` is left out when it falls past the last month. `on` is the day itself, `days` how far it is
     from the household's today and `wait` that in words. `place`, `term` and `digits` are the name in its parts, and
-    `share` is of the listed ones together, left out of a viewer's copy (MA-481). `ready` is what is ready to spend once
-    the day's listed payouts are in, the same on every row of one day (MA-504). `what`, `where` and `form` are its
-    picture (MA-503)."""
+    `share` is of the soonest ones together, left out of a viewer's copy (MA-481) and of every later one. `ready` is
+    what is ready to spend once all of the day's payouts are in, the same on every row of one day (MA-504). `what`,
+    `where` and `form` are its picture (MA-503)."""
 
     id: str
     name: str
@@ -166,9 +166,12 @@ class PaidTogether(DomainModel):
 
 
 class Payouts(DomainModel):
-    """The soonest to pay out, and `together` the days that two or more of them share."""
+    """`items` are the soonest to pay out, whole days of them, `total` what they come to and `together` the days that
+    two or more of them share. `rest` is every later one the reader could open, in order, and `more` how many come later
+    in all (MA-504): a viewer's `rest` is shorter than that wherever a member keeps their detail to themselves."""
 
     items: tuple[Payout, ...]
+    rest: tuple[Payout, ...] = ()
     total: Fig
     more: int
     together: tuple[PaidTogether, ...] = ()
@@ -200,7 +203,8 @@ class Bar(DomainModel):
 class OwnedRow(DomainModel):
     """One of the largest. `side` is how wide it is drawn beside the largest of its card, whose own is 1: the square
     root of its part of that one, so the sizes drawn are to each other as the amounts are (MA-504). `what`, `where` and
-    `form` are its picture (MA-503)."""
+    `form` are its picture (MA-503), and `drawn`, for a home being built and nothing else, how much of its loan is
+    drawn, 0 to 1, as on its island: how far its walls stand."""
 
     id: str
     name: str
@@ -212,6 +216,7 @@ class OwnedRow(DomainModel):
     where: str
     form: Form | None = None
     side: Decimal | None = None
+    drawn: Decimal | None = None
 
 
 class OwnCard(DomainModel):
@@ -266,7 +271,8 @@ class House(DomainModel):
 
 class OutgoingStep(DomainModel):
     """What is paid each month from `at_month` until the next step. `says` sets it against today's, absent today itself
-    and when it is today's again; `none` is when nobody pays anything any more, known where the figure is hidden."""
+    and when it is today's again. `none` is when nothing is owed any more, known where the figure is hidden. At 0 with
+    `none` false something is still owed, and no monthly payment is on record for it."""
 
     at_month: int
     fig: Fig

@@ -160,6 +160,16 @@ describe('MA-497: a plate stands beside what it names', () => {
 
 describe('MA-497: a pole', () => {
 	const plate: Box = { l: 100, t: 100, r: 200, b: 140 };
+	it('MA-501 QA-s7: ends on a chair’s back and not in the sky over its seat, and lower down on its near side', () => {
+		// its highest point is the top of its back, far to the left of its middle
+		const chair = { l: 200, t: 100, r: 330, b: 220, ax: 216 };
+		const right = (t: number) => poleOf({ l: 380, t, r: 540, b: t + 40 }, chair)?.x2 ?? 0;
+		expect(right(94)).toBe(220);
+		expect(right(170)).toBeGreaterThan(290);
+		expect(poleOf({ l: 20, t: 94, r: 160, b: 134 }, chair)?.x2).toBe(212);
+		// what is as wide at its top as at its foot keeps the nearest side
+		expect(poleOf({ l: 380, t: 94, r: 540, b: 134 }, { ...chair, ax: 262 })?.x2).toBeGreaterThan(290);
+	});
 	it('MA-497: goes from the plate’s near edge to the thing under, over or beside it', () => {
 		expect(poleOf(plate, { l: 140, t: 180, r: 160, b: 220 })).toMatchObject({ x2: 150, y1: 130 });
 		expect(poleOf(plate, { l: 140, t: 40, r: 160, b: 70 })?.y2).toBe(68);

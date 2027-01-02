@@ -231,6 +231,14 @@ describe('MA-502: what the search looked at lately goes with the session', () =>
 			expect(check.none()).toBe(true);
 		}
 	);
+
+	it('MA-502 R1-f703: a cookie that ran out with no page open leaves none of it for whoever signs in next', async () => {
+		const { store, none } = looked();
+		const { s } = session([problem(401, 'unauthenticated')], { store });
+		await expect(s.check()).resolves.toEqual({ kind: 'out', why: 'none' });
+		s.signedIn();
+		expect(none()).toBe(true);
+	});
 });
 
 describe('MA-185 AC3: back to the page after signing in again (b1: its address only, for this tab)', () => {

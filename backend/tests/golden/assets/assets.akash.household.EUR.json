@@ -2702,7 +2702,7 @@
                 "amount": "143777",
                 "currency": "EUR"
               },
-              "head": "30 fixed terms · of what we own",
+              "head": "30 deposits · of what we own",
               "id": "deposits",
               "label": "Deposits",
               "lists": [
@@ -2808,7 +2808,7 @@
               "open": "Open Deposits",
               "share": 0.10427078023909729,
               "shareText": "10.4%",
-              "sub": "30 fixed terms",
+              "sub": "30 deposits",
               "to": {
                 "kind": "deposits"
               },

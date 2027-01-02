@@ -5,6 +5,7 @@
  * same are drawn once and shared. Nothing is drawn unless something changed, and when the last island has gone from the
  * page everything is given back. */
 import { SMALL } from '#lib/pictures/flat/pictures.ts';
+import { able, idle, later } from '#lib/world/able.ts';
 import { onto, svg } from '#lib/world/flat/pen.ts';
 import type { Shape } from '#lib/world/flat/pen.ts';
 import type { DebtLook, LiveIsle } from '../parts.ts';
@@ -406,14 +407,6 @@ export class Studio {
 
 /* ---------- the browser ---------- */
 
-function able(): boolean {
-	const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-	if (saves || window.matchMedia('(prefers-reduced-data: reduce)').matches) return false;
-	const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-	// a browser allows only so many at once: the one asked is given back
-	gl?.getExtension('WEBGL_lose_context')?.loseContext();
-	return gl !== null;
-}
 async function load(): Promise<Kit> {
 	const [three, { makeStuff: stuff }, { debtThing: thing }] = await Promise.all([
 		import('three'),
@@ -421,20 +414,6 @@ async function load(): Promise<Kit> {
 		import('#lib/world/debts.ts')
 	]);
 	return { three, stuff, thing };
-}
-function later(f: () => void, ms: number): () => void {
-	const timer = setTimeout(f, ms);
-	return () => {
-		clearTimeout(timer);
-	};
-}
-function idle(f: () => void): () => void {
-	// Safari has no idle callback, whatever the DOM types say
-	if (typeof window.requestIdleCallback !== 'function') return later(f, 50);
-	const wait = window.requestIdleCallback(f, { timeout: 300 });
-	return () => {
-		window.cancelIdleCallback(wait);
-	};
 }
 /** The app puts its theme on the root; the system's own counts where nothing is forced. */
 function theme(f: () => void): () => void {

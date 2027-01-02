@@ -1,11 +1,14 @@
 /** What a debt's own island is drawn from (MA-505): the document's months, days and lengths, put on a dial. A place is a
  * month, 0 the day it was borrowed, or today where its past is not on record; a card has two, its front and its back. Every
  * length is the api's: here they are looked up, never divided or added. Pure. */
+import { debtOf } from '#lib/pictures/tone.ts';
 import type { CardDraw, Day, DebtDrawn, LoanDraw, LoanMonth } from '#lib/wealth/debt-drawn.ts';
+import type { Fig } from '#lib/wealth/overview.ts';
 import type { DebtPicWhat } from '#lib/wealth/what.ts';
 import { clamp, mix } from '../../through/sums.ts';
 import type { DialSpec, Stop } from '../../through/types.ts';
 import { dayName, monthName, shortDay } from '../card/days.ts';
+import { knownOf, type Known } from '../known.ts';
 
 const TAU = Math.PI * 2;
 /** A month turns the wheel by one of its twelve fields. */
@@ -86,8 +89,10 @@ export interface Months {
 	first: number;
 	now: number;
 	last: number;
-	/** The place the chain lets go at; null for a loan that has no end on record. */
+	/** The place the chain lets go at; null for a loan that has no end on record, or was closed with a balance on it. */
 	rise: number | null;
+	/** The place of the last month there is a row of: what is left there is what was left from then on. */
+	end: number;
 	/** Its past is on record. */
 	past: boolean;
 	/** The row of a place, where there is one. */
@@ -96,7 +101,7 @@ export interface Months {
 }
 
 /** The dial of a loan: the page's ruler and the island count the same places. Null where no month is on record. */
-export function monthsOf({ today, draw }: { today: Day; draw: LoanDraw }): Months | null {
+export function monthsOf({ today, draw }: { today: Day; draw: LoanDraw }, over?: Known['over']): Months | null {
 	const rows = draw.months ?? [];
 	const [head, tail] = [rows[0], rows.at(-1)];
 	if (!head || !tail) return null;
@@ -107,7 +112,8 @@ export function monthsOf({ today, draw }: { today: Day; draw: LoanDraw }): Month
 	const first = past ? from : Math.min(from, now);
 	const byPlace = new Map(rows.map((row) => [monthNo(row.month) - first, row]));
 	const end = monthNo(tail.month) - first;
-	const ends = tail.leftY === 0;
+	// hidden, every length is 0: what the record says of its end goes before the drawing
+	const ends = over === undefined || over === 'no' ? tail.leftY === 0 : over === 'nothing';
 	const cleared = draw.way === 'clear';
 	const last = cleared ? Math.max(end, now - first) : end;
 	const made = draw.soFar?.payments;
@@ -121,6 +127,7 @@ export function monthsOf({ today, draw }: { today: Day; draw: LoanDraw }): Month
 		now: at,
 		last,
 		rise: ends ? end : null,
+		end,
 		past,
 		row: (place) => byPlace.get(place),
 		placeOf: (day) => monthNo(day) - first
@@ -180,9 +187,9 @@ function stopsOf(draw: LoanDraw, m: Months): { stops: Stop[]; signs: { at: numbe
 		if (at < 0 || at > m.last) return;
 		if (sign) signs.push({ at, sign });
 		if (stops.some((stop) => stop.at === at)) return;
-		// the month of the first payment is the month it was borrowed in, as the record says it
-		const month = m.first + (at === 0 && m.past ? 1 : at);
-		stops.push({ id, at, name, short: monthSaid(month), done: at <= m.now, tall: sign ? 1.4 : 0.8 });
+		// the day it was borrowed is on no record: only that it was by the month of its first payment
+		const short = at === 0 && m.past ? `by ${monthSaid(m.first + 1)}` : monthSaid(m.first + at);
+		stops.push({ id, at, name, short, done: at <= m.now, tall: sign ? 1.4 : 0.8 });
 	};
 	put('today', m.now, 'Today');
 	if (m.rise !== null) put('end', m.rise, 'The last payment', 'gate');
@@ -201,12 +208,14 @@ const LEAST = 0.12;
 
 function paidOff(d: DebtDrawn, draw: LoanDraw, m: Months): Held {
 	const clear = draw.way === 'clear';
+	// closed with a balance still on its record, it is as it was last known: nothing says that its chain let go
+	const freed = clear && m.rise !== null;
 	const measured = leftAt(draw, m, d.end.lump !== undefined);
 	const part = draw.topIs === 'sanctioned' && draw.undrawn ? measured(m.now) : 1;
 	const told = (draw.months ?? []).some((row) => row.pay !== undefined);
 	const [ahead, full] = [Math.max(1, m.last - m.now), Math.max(1, m.last)];
 	return {
-		what: d.what,
+		what: debtOf(d.what),
 		dial: { last: m.last, now: m.now, step: MONTH, rest: 'places', rise: m.rise },
 		...stopsOf(draw, m),
 		left: (place) => clamp(measured(place) / (part || 1), 0, 1),
@@ -216,12 +225,12 @@ function paidOff(d: DebtDrawn, draw: LoanDraw, m: Months): Held {
 		post: postAt(m, told, clear),
 		wheel: true,
 		chained: true,
-		coil: clear,
+		coil: freed,
 		gaps: [],
 		day: null,
 		age: (place) => Math.pow(clamp(m.past ? place / full : 0.35 + (0.65 * place) / full, 0, 1), 0.45),
 		hour: (place) => {
-			if (clear) return m.rise !== null && place >= m.rise ? 0.26 : 0.04;
+			if (freed) return place >= m.end ? 0.26 : 0.04;
 			return place <= m.now ? -0.2 + 0.32 * (m.now ? place / m.now : 1) : 0.12 + (0.72 * (place - m.now)) / ahead;
 		},
 		card: null,
@@ -231,76 +240,85 @@ function paidOff(d: DebtDrawn, draw: LoanDraw, m: Months): Held {
 
 /* ---------- a loan with no month on record ---------- */
 
+/** A balance that was read: what was left, and the day. One that is over and was last read with something left has nothing
+ * left now, on no day there is a reading of. */
+export interface Reading {
+	day?: Day;
+	left?: Fig;
+	leftY: number;
+}
+/** The places of a loan that was read more than once, for its island and its words alike; none of one that was not. Asked of
+ * the drawing as the api sent it: hidden, every reading is 0. */
+export function readingsOf({ reads = [] }: LoanDraw, { over }: Pick<Known, 'over'>): readonly Reading[] {
+	const last = reads.at(-1);
+	if (!last || reads.length < 2) return [];
+	return over === 'nothing' && last.leftY > 0 ? [...reads, { leftY: 0 }] : reads;
+}
+
 /** A loan read more than once: a place is a day it was read on, and nothing is said of the days between. */
-function readings(d: DebtDrawn, draw: LoanDraw): Held | null {
-	const reads = draw.reads ?? [];
-	if (reads.length < 2) return null;
-	const last = reads.length - 1;
-	const clear = draw.way === 'clear';
-	const ys = reads.map((read) => read.leftY);
-	const over = clear && ys[last] !== 0 ? [...ys, 0] : ys;
-	const end = over.length - 1;
-	const at = (place: number): number => over[clamp(place, 0, end)] ?? 0;
+function readings(d: DebtDrawn, draw: LoanDraw, known: Known): Held | null {
+	const reads = readingsOf(draw, known);
+	if (reads.length === 0) return null;
+	const end = reads.length - 1;
+	const freed = known.over === 'nothing';
+	const at = (place: number): number => reads[clamp(place, 0, end)]?.leftY ?? 0;
 	return {
-		...alone(d, draw),
-		dial: { last: end, now: end, step: TAU / 9, rest: 'stops', rise: clear ? end : null },
-		stops: over.map((_, i) => {
-			const read = reads[i];
-			return {
-				id: read ? `read-${String(i)}` : 'end',
-				at: i,
-				name: read ? daySaid(read.day) : 'Paid off',
-				short: read ? daySaid(read.day) : 'Paid off',
-				done: true
-			};
+		...alone(d, draw, known),
+		dial: { last: end, now: end, step: TAU / 9, rest: 'stops', rise: freed ? end : null },
+		stops: reads.map(({ day }, i) => {
+			const said = day ? daySaid(day) : 'Nothing owed';
+			return { id: day ? `read-${String(i)}` : 'end', at: i, name: said, short: said, done: true };
 		}),
 		left: (place) => mix(at(Math.floor(place)), at(Math.floor(place) + 1), clamp(place, 0, end) % 1),
 		courses: coursesOf(draw.course),
-		signs: clear ? [{ at: end, sign: 'gate' }] : [],
+		signs: freed ? [{ at: end, sign: 'gate' }] : [],
 		same: heldOrFree,
 		chained: true,
-		coil: clear,
+		coil: freed,
 		day: null
 	};
 }
 
-/** A payment that is known and does not clear it has a rate that is known too. */
-function gapsOf(d: DebtDrawn, draw: LoanDraw): Gap[] {
-	const pays = (draw.marks ?? []).some((mark) => mark.id === 'next');
-	const gaps: Gap[] = pays ? [] : ['payment', 'rate'];
-	if (d.end.recorded === undefined) gaps.push('ends');
+/** What an open loan's record does not say. Its end may be a month the picture cannot walk to: it is on record all the same. */
+function gapsOf({ end }: DebtDrawn, { over, rate, payment }: Known): Gap[] {
+	if (over !== 'no') return [];
+	const gaps: Gap[] = [];
+	if (!payment) gaps.push('payment');
+	if (!rate) gaps.push('rate');
+	if (end.recorded === undefined && end.label === undefined) gaps.push('ends');
 	return gaps;
 }
 
-/** One stop: a loan with no end, whose rock nobody has measured, or one that is cleared and whose past is not known. */
-function alone(d: DebtDrawn, draw: LoanDraw): Held {
-	const clear = draw.way === 'clear';
+/** One stop: a loan with no end, whose rock nobody has measured, or one that is over and whose past is not known. */
+function alone(d: DebtDrawn, draw: LoanDraw, known: Known): Held {
+	// closed with a balance still on its record, it is as it was last known, like any other that was read once
+	const freed = known.over === 'nothing';
 	const day = draw.read ?? null;
 	return {
-		what: d.what,
-		dial: { last: 0, now: 0, step: TAU, rest: 'stops', rise: clear ? 0 : null, ...(!clear && { whole: true }) },
+		what: debtOf(d.what),
+		dial: { last: 0, now: 0, step: TAU, rest: 'stops', rise: freed ? 0 : null, ...(!freed && { whole: true }) },
 		stops: [
 			{
 				id: 'today',
 				at: 0,
-				name: clear ? 'Nothing owed' : 'The balance on record',
+				name: freed ? 'Nothing owed' : 'The balance on record',
 				short: day ? daySaid(day) : 'Today',
 				done: true
 			}
 		],
-		left: clear ? () => 0 : null,
-		same: clear ? () => 0 : () => 1,
+		left: freed ? () => 0 : null,
+		same: freed ? () => 0 : () => 1,
 		there: 1,
 		courses: SAME_COURSES,
 		post: () => null,
 		wheel: false,
 		signs: [],
-		chained: !clear,
-		coil: clear,
-		gaps: clear ? [] : gapsOf(d, draw),
-		day: clear || !day ? null : daySaid(day),
-		age: () => (clear ? 1 : 0.6),
-		hour: () => (clear ? 0.26 : 0.1),
+		chained: !freed,
+		coil: freed,
+		gaps: gapsOf(d, known),
+		day: freed || !day ? null : daySaid(day),
+		age: () => (freed ? 1 : 0.6),
+		hour: () => (freed ? 0.26 : 0.1),
 		card: null,
 		built: null
 	};
@@ -309,23 +327,32 @@ function alone(d: DebtDrawn, draw: LoanDraw): Held {
 /* ---------- a card ---------- */
 
 /** What is left of its last statement today, as a part of it: a card that owes all of it, or nobody knows how much, is
- * dark to the top. */
-function leftOfCard(draw: CardDraw): number {
-	if (draw.state !== 'owed' && draw.state !== 'part') return 0;
-	if (draw.statement?.paidDay) return 0;
-	return draw.statement?.leftY ?? 1;
+ * dark to the top. One with no statement is dark while anything is owed on it. */
+function leftOfCard({ state, statement }: CardDraw, { bill, over }: Known): number {
+	if (bill === 'owed' || bill === 'left') return statement?.leftY ?? 1;
+	return bill === 'none' && (state === 'owed' || state === 'part' || over === 'left') ? 1 : 0;
 }
 
-function cardOf(d: DebtDrawn, draw: CardDraw): Held {
+function cardOf(d: DebtDrawn, draw: CardDraw, known: Known): Held {
 	const { statement } = draw;
-	const today = leftOfCard(draw);
+	const today = leftOfCard(draw, known);
 	const unread = draw.state === 'none';
-	// the rock is the statement: all of it dark on the day it came, and behind the card when that day is read
+	// the rock is the statement: all of it dark on the day it came, and behind the card when that day is read; one that
+	// asked for nothing was never dark
+	const came = known.bill === 'nothing' ? 0 : 1;
 	const turned =
 		(front: number) =>
 		(place: number): number =>
-			statement ? mix(front, 1, 0.5 - 0.5 * Math.cos(place * Math.PI)) : front;
-	const stops: Stop[] = [{ id: 'today', at: 0, name: 'Owed today', short: shortDay(d.today), done: true }];
+			statement ? mix(front, came, 0.5 - 0.5 * Math.cos(place * Math.PI)) : front;
+	const stops: Stop[] = [
+		{
+			id: 'today',
+			at: 0,
+			name: known.over === 'left' ? 'Last on record' : 'Owed today',
+			short: shortDay(d.today),
+			done: true
+		}
+	];
 	if (statement)
 		stops.push({
 			id: 'statement',
@@ -335,7 +362,7 @@ function cardOf(d: DebtDrawn, draw: CardDraw): Held {
 			done: true
 		});
 	return {
-		what: d.what,
+		what: debtOf(d.what),
 		dial: statement
 			? { last: 1, now: 0, step: Math.PI, whole: true, rest: 'stops' }
 			: { last: 0, now: 0, step: TAU, rest: 'stops' },
@@ -358,11 +385,12 @@ function cardOf(d: DebtDrawn, draw: CardDraw): Held {
 	};
 }
 
-export function heldOf(d: DebtDrawn): Held {
+/** `known` is asked of the whole sheet; a drawing that stands alone says what it can itself. */
+export function heldOf(d: DebtDrawn, known: Known = knownOf({ drawn: d })): Held {
 	const { draw } = d;
-	if (draw.kind === 'card') return cardOf(d, draw);
-	const months = draw.way === 'open' ? null : monthsOf({ today: d.today, draw });
-	return months ? paidOff(d, draw, months) : (readings(d, draw) ?? alone(d, draw));
+	if (draw.kind === 'card') return cardOf(d, draw, known);
+	const months = draw.way === 'open' ? null : monthsOf({ today: d.today, draw }, known.over);
+	return months ? paidOff(d, draw, months) : (readings(d, draw, known) ?? alone(d, draw, known));
 }
 
 /** The month a field of the wheel stands for while the island is at a place: the nearest one that falls on it. */

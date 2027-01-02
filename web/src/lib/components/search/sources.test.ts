@@ -5,7 +5,7 @@ import type { DebtsDrawn } from '#lib/wealth/debt-drawn.ts';
 import { dated, endless, only, WHOLE } from '../debts/page/cases.ts';
 import { hidePage } from '../debts/hide.ts';
 import { pageOf } from '../records/isles/made-up.ts';
-import { assetsSource } from './assets.ts';
+import { assetsSource, thisYear } from './assets.ts';
 import { debtsSource } from './debts.ts';
 import { ISLES, source } from './made-up.ts';
 import { answer, indexOf, tally } from './match.ts';
@@ -139,6 +139,58 @@ describe('MA-502: Debts', () => {
 		expect(ids('mortgage')).toEqual(['mortgage']);
 	});
 
+	it('MA-502 R1-f701: an end that is not the one its record has is said as the page says it, and found by both', () => {
+		const cases = JSON.parse(
+			readFileSync(new URL('../../../../../backend/tests/golden/debt-drawn/world.cases.json', import.meta.url), 'utf8')
+		) as { drawn: DebtsDrawn };
+		const from = debtsSource({ ...WHOLE, drawn: cases.drawn }, { hidden: false });
+		const all = indexOf(from);
+		const ask = (text: string) => answer(all, { text, marks: [], sort: 'big' }, false).rows;
+		const why = (text: string, id: string) => ask(text).find((r) => r.record.id === id)?.why;
+		const ends = (id: string) => of(id, from)?.facts[1];
+
+		// its planned day has gone by: it is taken as cleared, and never still to come
+		expect(of('payoff_gone', from)?.end).toEqual({
+			year: '2027',
+			month: 0,
+			on: '2027-01',
+			say: 'Taken as cleared in Jan 2027'
+		});
+		expect(ends('payoff_gone')).toEqual({
+			label: 'Ends',
+			text: 'Jan 2027, taken as cleared; planned for Oct 2026'
+		});
+		expect(why('2027', 'payoff_gone')).toBe('Taken as cleared in Jan 2027');
+		expect(why('october 2026', 'payoff_gone') ?? why('oct 2026', 'payoff_gone')).toBe('Planned for Oct 2026');
+
+		// an end date with no payment to lead to it is a date all the same
+		const alone = of('date_alone', from);
+		expect(alone?.end).toEqual({ year: '2027', month: 4, on: '2027-05', say: 'End date May 2027' });
+		expect([alone?.state, alone?.tags]).toEqual(['', []]);
+		expect(ends('date_alone')).toEqual({ label: 'Ends', text: 'May 2027, its end date on record' });
+		for (const text of ['2027', 'may', 'friend may 2027'])
+			expect(why(text, 'date_alone'), text).toBe('End date May 2027');
+		expect(ask('no end date').map((r) => r.record.id)).not.toContain('date_alone');
+
+		// and one with neither has none
+		expect([of('nothing_known', from)?.end, of('nothing_known', from)?.state]).toEqual([
+			undefined, 'No end date on record'
+		]); // prettier-ignore
+	});
+
+	it('MA-502 R1-f701: where the payments make another month than the record’s, both are said', () => {
+		const other = debtsSource(
+			only(
+				(d) => d.end.how === 'payments',
+				(d) => ({ ...d, end: { ...d.end, recorded: 'May 2029' } })
+			),
+			{ hidden: false }
+		).records[0];
+		expect(other?.end?.say).toMatch(/^Ends [A-Z][a-z]{2} 20\d\d$/);
+		expect(other?.planned).toEqual({ words: 'May 2029', say: 'Its record says May 2029' });
+		expect(other?.facts[1]?.text).toMatch(/, its record says May 2029$/);
+	});
+
 	it('MA-502: a card that owes nothing is paid in full; one whose balance is hidden, or owed, is only a card', () => {
 		const card = (amount: string) =>
 			only(
@@ -175,6 +227,21 @@ describe('MA-502: Debts', () => {
 		expect(hid.types.map((t) => t.id)).toEqual(debts.types.map((t) => t.id));
 	});
 
+	it('MA-504 R1-a5: a loan’s picture is as far on as it is repaid, and with amounts hidden it says nothing of it', () => {
+		const repaid = { share: 0.35, text: '35% repaid' };
+		const page = { ...WHOLE, groups: WHOLE.groups.map((g) => ({ ...g, rows: g.rows.map((r) => ({ ...r, repaid })) })) };
+		const full = (hidden: boolean) => {
+			const { records, types } = debtsSource(page, { hidden });
+			const fills = (what: string) => what === 'personal_loan' || what === 'bnpl';
+			return [
+				records.filter((r) => fills(r.type)).map((r) => r.pic),
+				types.filter((t) => fills(t.id)).map((t) => t.pic)
+			].map((pics) => new Set(pics.flatMap(({ look, debt }) => [look.full, debt?.repaid])));
+		};
+		expect(full(false)).toEqual([new Set([0.35]), new Set([0.35])]);
+		expect(full(true)).toEqual([new Set([undefined]), new Set([undefined])]);
+	});
+
 	it('MA-502: every debt the backend writes is found by its own name, and under each of its owners', () => {
 		const file = (name: string) => {
 			const url = new URL(`../../../../../backend/tests/golden/debt-drawn/${name}`, import.meta.url);
@@ -200,5 +267,15 @@ describe('MA-502: Debts', () => {
 			// a type's figure is the api's, or none
 			expect(from.types.reduce((n, t) => n + t.count, 0)).toBe(from.records.length);
 		}
+	});
+});
+
+describe('MA-502: the year it is', () => {
+	it('MA-502 QA-s10: is the household’s own where its document says the day, and London’s where it does not', () => {
+		const later = new Date('2027-01-02T09:00:00Z');
+		expect(thisYear({ ...ISLES, today: '2026-12-02' }, later)).toBe(2026);
+		expect(thisYear(ISLES, later)).toBe(2027);
+		// in London it is the new year already, whatever this device's clock calls it
+		expect(thisYear(ISLES, new Date('2026-12-31T23:59:00Z'))).toBe(2026);
 	});
 });

@@ -654,7 +654,7 @@ def test_ma446_the_kind_switch_has_the_boards_words_and_figures() -> None:
         ("Property", "5 homes", 654913, "55.6%"),
         ("Pensions", "5 pensions", 202962, "17.2%"),
         ("Investments", "30 funds and shares", 176058, "14.9%"),
-        ("Deposits", "30 fixed terms", 122886, "10.4%"),
+        ("Deposits", "30 deposits", 122886, "10.4%"),
         ("Cash", "17 accounts and pots", 21708, "1.8%"),
     ]
     prop = part_of(kinds, "property")

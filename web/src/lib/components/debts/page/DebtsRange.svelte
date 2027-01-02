@@ -15,7 +15,9 @@
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import { CARD_FROM, type Height } from '#lib/components/sheets/drag.ts';
 	import { debtsSource } from '#lib/components/search/debts.ts';
+	import { Finder as Question } from '#lib/components/search/finder.svelte.ts';
 	import Finder from '#lib/components/search/Finder.svelte';
+	import type { FindType } from '#lib/components/search/types.ts';
 	import Over from '#lib/components/sheets/Over.svelte';
 	import Stand from '#lib/components/sheets/Stand.svelte';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
@@ -46,6 +48,8 @@
 	import Row from './Row.svelte';
 	import { heard, spoken, told } from './say.ts';
 	import Shares from './Shares.svelte';
+	import TogetherBody from './TogetherBody.svelte';
+	import TogetherHead from './TogetherHead.svelte';
 	import { tint } from '../bits/tint.ts';
 	import Total from './Total.svelte';
 	import { Walk, type RangePage } from './walk.svelte.ts';
@@ -74,8 +78,13 @@
 	const phone = $derived(width.width < CARD_FROM);
 
 	const drawn = $derived(privacy.on ? hidePage(page.drawn) : page.drawn);
-	const walk = new Walk(() => ({ ...page, drawn }));
+	const walk = new Walk(
+		() => ({ ...page, drawn }),
+		() => privacy.on
+	);
 	const front = $derived(walk.front);
+	/** What the search brought to the front together, until one of them is gone near to. */
+	const some = $derived(walk.near ? undefined : walk.together);
 	/** The one card. Of several, the page's summary is about one alone, so each has a line of its own (`Cards`). */
 	const card = $derived(walk.cards.length === 1 ? walk.cards[0] : undefined);
 	/** One loan has nothing to be picked from, and no other to go to. */
@@ -95,11 +104,11 @@
 			walk.settle();
 		}
 	);
-	// the debt whose page is opened is the one found in front on the way back
+	// the debt whose page is opened is the one found in front on the way back; the search leaves the page as it was
 	whenever(
 		() => id,
 		() => {
-			if (id !== undefined && walk.find(id)) walk.reading.picked = id;
+			if (question.follows(id) && walk.find(id)) walk.reading.picked = id;
 		}
 	);
 
@@ -141,6 +150,8 @@
 	});
 	whenever(() => [phone, id], measure);
 
+	/** Where the way back stands on a wide page: under what is owed, which takes two lines where the page is narrower. */
+	const under = $derived(phone ? undefined : `${String(Math.max(108, size.top + 4))}px`);
 	const tall = $derived(
 		phone ? Math.round(Math.max(300, Math.min(540, size.view - low + 26 - size.at - size.full))) : size.h
 	);
@@ -219,7 +230,7 @@
 		return `until ${loan.end.label ?? sayMonth(loan.ends)}`;
 	};
 	const isles: SkyIsle[] = $derived(
-		walk.loans.map((l) => ({ ...l.look, id: l.id, name: l.short, say: tag(l), end: l.ends }))
+		walk.shown.map((l) => ({ ...l.look, id: l.id, name: l.short, say: tag(l), end: l.ends }))
 	);
 
 	/* ---------- going ---------- */
@@ -256,8 +267,9 @@
 		} else main()?.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' });
 	}
 	function back() {
-		walk.away();
-		void kept(ahead);
+		if (walk.near) walk.away();
+		else walk.apart();
+		void kept(() => away ?? ahead());
 	}
 	function step(by: 1 | -1) {
 		walk.step(by);
@@ -278,10 +290,10 @@
 	function bare(e: KeyboardEvent) {
 		if (e.target === document.body && id === undefined && over === undefined) key(e);
 	}
-	/** Escape steps back once: from a loan to the range, then from a month to today. */
+	/** Escape steps back once: from a loan to the range, from some of them to every one, then from a month to today. */
 	function key(e: KeyboardEvent) {
 		if (e.key !== 'Escape' || e.defaultPrevented || (phone && height !== 'low' && !walk.near)) return;
-		if (walk.near) back();
+		if (walk.near || some) back();
 		else if (walk.n > 0) {
 			walk.home();
 			void kept(ahead);
@@ -292,38 +304,20 @@
 
 	/* ---------- one place to look (MA-502) ---------- */
 
-	/** With five or fewer there is nothing to look for. */
-	const searched = $derived(page.drawn.debts.length > 5);
 	const source = $derived(debtsSource(walk.page, { hidden: privacy.on }));
-	const isOfCards = (to: string) => walk.cards.some((c) => c.id === to);
-	/** Near to a loan; a card is on its raft; one that is paid off is not on the picture, and has its own page. */
-	function sought(to: string): boolean {
-		if (walk.find(to)) {
-			if (!(walk.near && to === front?.id)) near(to);
-			return true;
+	const question = new Question(
+		() => source,
+		() => privacy.on
+	);
+	/** A kind of debt: its islands alone, and each of it in the card, a card and one that is paid off with them. */
+	function soughtType(type: FindType, ids: readonly string[]) {
+		walk.gather({ what: type.id, name: type.name, each: type.each, ids });
+		if (phone) {
+			height = 'half';
+			return;
 		}
-		if (!isOfCards(to)) {
-			open(to);
-			return false;
-		}
-		if (walk.near) walk.away();
-		if (phone) height = 'low';
-		else main()?.scrollTo({ top: 0, behavior: 'instant' });
-		return true;
-	}
-	/** Its picture is there: the keyboard goes on from the loan, or the card opens. */
-	function landed(to: string) {
-		if (isOfCards(to)) over = card ? 'card' : 'cards';
-		else if (walk.find(to)) pic?.querySelector<HTMLElement>('.debt-sky-plate')?.focus({ preventScroll: true });
-	}
-	function spot(to: string) {
-		const thing = isOfCards(to)
-			? pic?.querySelector('.dr-raft .debt-isle')
-			: [...(pic?.querySelectorAll<HTMLElement>('.debt-sky-one') ?? [])].find(
-					(n) => n.dataset.isle === to && n.style.visibility !== 'hidden'
-				)?.lastElementChild;
-		const r = thing?.getBoundingClientRect();
-		return r && r.width > 0 ? { x: r.left, y: r.top, w: r.width } : null;
+		main()?.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' });
+		void tick().then(() => side?.querySelector<HTMLElement>('.dr-hd .nm')?.focus({ preventScroll: true }));
 	}
 
 	const after = $derived(walk.beside(1));
@@ -338,8 +332,11 @@
 	const backTo = $derived.by(() => {
 		if (before === undefined) return '';
 		if (before !== 'today') return `Back to ${before.short}`;
-		return walk.n > 0 ? 'Back to today' : `Back to ${walk.loans[0]?.short ?? 'the first'}`;
+		return walk.n > 0 ? 'Back to today' : `Back to ${walk.shown[0]?.short ?? 'the first'}`;
 	});
+
+	/** From a loan to what it was one of, or to every one. */
+	const wayBack = $derived(walk.near ? (walk.together?.name ?? 'Every loan') : 'Every debt');
 
 	/* ---------- said aloud ---------- */
 
@@ -362,6 +359,13 @@
 		() => walk.near && front?.id,
 		() => {
 			if (walk.near && front) status = `${fullName(front)}, ${spoken(front.now, privacy.on)}, on its own.`;
+		}
+	);
+
+	whenever(
+		() => some,
+		() => {
+			if (some) status = `${some.name}, ${String(some.ids.length)} of ${String(walk.page.drawn.debts.length)} debts.`;
 		}
 	);
 
@@ -455,21 +459,8 @@
 {/snippet}
 
 {#snippet finder()}
-	{#if searched}
-		<Finder
-			{source}
-			{phone}
-			onrecord={sought}
-			ontype={(_: unknown, ids: readonly string[]) => {
-				const [first] = ids;
-				if (first !== undefined && sought(first))
-					void tick().then(() => {
-						landed(first);
-					});
-			}}
-			onland={landed}
-			{spot}
-		/>
+	{#if source.records.length > 0}
+		<Finder finder={question} {source} {phone} onrecord={open} ontype={soughtType} />
 	{/if}
 {/snippet}
 {#if !phone}{@render finder()}{/if}
@@ -608,9 +599,16 @@
 	{/snippet}
 
 	<div class="dr-ctl" bind:this={controls}>
-		{#if walk.near}
-			<button type="button" class="dr-pill" data-testid={TestIDs.isleBack} bind:this={away} onclick={back}>
-				<ChevronLeft class="lc" aria-hidden="true" /><span>Every loan</span>
+		{#if walk.near || some}
+			<button
+				type="button"
+				class="dr-pill"
+				style:top={under}
+				data-testid={TestIDs.isleBack}
+				bind:this={away}
+				onclick={back}
+			>
+				<ChevronLeft class="lc" aria-hidden="true" /><span>{wayBack}</span>
 			</button>
 		{/if}
 		{#if phone && several}{@render turnBack()}{@render turnOn()}{/if}
@@ -629,6 +627,7 @@
 		<button
 			type="button"
 			class="dr-go i"
+			style:top={walk.near ? under : undefined}
 			aria-label="How to read this picture"
 			aria-haspopup="dialog"
 			data-testid={TestIDs.isleSum}
@@ -652,7 +651,7 @@
 		<Stand
 			bind:height
 			half={0.53}
-			label={front ? 'The loan in front' : 'What is owed'}
+			label={some?.name ?? (front ? 'The loan in front' : 'What is owed')}
 			tone={front ? front.look.tone : 'stone'}
 			class="dr-sheet {tint(front?.look ?? { tone: 'owed', nth: 0 })}"
 			onheight={(px: number) => {
@@ -664,7 +663,7 @@
 				<!-- svelte-ignore a11y_no_static_element_interactions (Escape, from anything in it) -->
 				<div class="dr {tint(front?.look ?? { tone: 'owed', nth: 0 })}" onkeydown={key}>
 					{#if phone}{@render finder()}{/if}
-					{#if front}
+					{#if some}<TogetherHead {walk} {some} {phone} />{:else if front}
 						<FrontHead
 							{walk}
 							loan={front}
@@ -684,7 +683,9 @@
 			{#snippet body()}
 				<!-- svelte-ignore a11y_no_static_element_interactions (the same) -->
 				<div class="dr dr-bd {tint(front?.look ?? { tone: 'owed', nth: 0 })}" class:phone onkeydown={key}>
-					{#if front}
+					{#if some}
+						{#key some}<div class="dr-in"><TogetherBody {walk} {some} /></div>{/key}
+					{:else if front}
 						{#key front.id}<div class="dr-in"><FrontBody {walk} loan={front} /></div>{/key}
 					{:else if card && !phone}
 						<CardPaper {card} facts={page.summary.card} />

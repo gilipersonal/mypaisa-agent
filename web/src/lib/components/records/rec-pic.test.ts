@@ -18,10 +18,18 @@ describe('what a record’s picture in a list says', () => {
 		expect(ofThing(THING, false)).toBeUndefined();
 	});
 
+	it('MA-503 R1-f405: nothing for a word this app has no picture of yet, so its list draws the small one it always had', () => {
+		for (const word of ['moon_base', 'constructor', ''] as never[]) {
+			expect(ofRow({ ...ROW, what: word }, false)).toBeUndefined();
+			expect(ofThing({ ...THING, what: word }, false)).toBeUndefined();
+			expect(ofThing({ ...THING, what: word, built: false }, false)?.what).not.toBe(word);
+		}
+	});
+
 	it('MA-503: of a record on an island, its type, its country and how it stands; a home being built is a site', () => {
 		const flat = ofThing({ ...THING, what: 'flat', up: 0.2 }, false);
 		expect(flat).toMatchObject({ what: 'flat', look: { country: 'UK', up: 0.2 } });
-		expect(ofThing({ ...THING, what: 'flat', built: false, gone: 0.6 }, false)).toMatchObject({
+		expect(ofThing({ ...THING, what: 'flat', built: false, drawn: 0.6 }, false)).toMatchObject({
 			what: 'building',
 			look: { full: 0.6 }
 		});

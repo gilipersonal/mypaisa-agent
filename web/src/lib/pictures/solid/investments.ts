@@ -1,10 +1,10 @@
 /** Investments in 3D (MA-503): what is owned of other people's businesses, and of metal. A share is an office tower; a fund
- * is many small companies in one basket; an account that holds others is a briefcase with a bar standing in it for each.
- * What every one of them says of its gain is in `gain.ts`. */
+ * is many small companies in one basket; an account that holds others is a briefcase with five bars standing in it, which
+ * stand for no number. What every one of them says of its gain is in `gain.ts`. */
 import type { InvestmentWhat } from '#lib/wealth/what.ts';
 import type { Vec3 } from '#lib/world/types.ts';
 import { rounded, type Bench, type Corner2 } from '../bench.ts';
-import { BARS, barsOf, levelOf } from '../gain.ts';
+import { BARS, levelOf } from '../gain.ts';
 import type { Paints } from '../paints.ts';
 import type { SolidPicture } from '../types.ts';
 import {
@@ -310,7 +310,7 @@ function barsLow(p: Bench, c: Paints, o: SolidInvestmentLook): void {
 	});
 }
 
-/* ---------- an account that holds others: a leather briefcase, and a bar standing in it for each ---------- */
+/* ---------- an account that holds others: a leather briefcase, and the bars standing in it ---------- */
 
 /** The case's rim, which the bars stand over, and where they stand in it. */
 const RIM = 1.16;
@@ -318,11 +318,10 @@ const BARS_Z = -0.1;
 
 function briefcase(p: Bench, c: Paints, o: SolidInvestmentLook): void {
 	const k = dressOf(c, o);
-	const count = barsOf(o);
-	const apart = Math.min(0.42, 1.78 / count);
+	const apart = 1.78 / BARS.length;
 	const w = apart * 0.76;
-	BARS.slice(0, count).forEach((tall, i) => {
-		const x = (i - (count - 1) / 2) * apart;
+	BARS.forEach((tall, i) => {
+		const x = (i - (BARS.length - 1) / 2) * apart;
 		const h = tall * 1.06;
 		if (k.empty) {
 			frame(p, k, { w, d: 0.3, h, at: [x, RIM, BARS_Z], thick: 0.03 });

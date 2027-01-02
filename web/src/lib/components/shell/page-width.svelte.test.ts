@@ -1,6 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PageWidth, TWO_SIDES_FROM, pageWidthOf } from './page-width.svelte.ts';
 
+/** The browser's frames: what is given draws one, and says how many things waited for it. */
+function framed(): () => number {
+	const waiting = new Map<number, () => void>();
+	let asked = 0;
+	vi.stubGlobal('requestAnimationFrame', (f: () => void) => {
+		waiting.set(++asked, f);
+		return asked;
+	});
+	vi.stubGlobal('cancelAnimationFrame', (id: number) => waiting.delete(id));
+	return () => {
+		const due = [...waiting.values()];
+		waiting.clear();
+		for (const f of due) f();
+		return due.length;
+	};
+}
+
 describe('MA-473 AC1: a detail page has two sides from a page of 900 px', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
@@ -44,17 +61,44 @@ describe('MA-473 AC1: a detail page has two sides from a page of 900 px', () => 
 				disconnect = disconnect;
 			}
 		);
+		const draw = framed();
 		const w = new PageWidth(1440);
 		const main = { clientWidth: 776 } as HTMLElement;
 		const stop = w.follow(main);
 		expect(w.width).toBe(776);
 		expect(w.wide).toBe(false);
 		seen?.([{ contentRect: { width: 912 } }]);
+		draw();
 		expect(w.wide).toBe(true);
 		seen?.([]);
+		draw();
 		expect(w.width).toBe(912);
 		stop();
 		expect(disconnect).toHaveBeenCalledOnce();
+	});
+
+	it('MA-501 K3: another width is taken up in the next frame, never while the browser tells of it, and not once it stops', () => {
+		let seen: ((entries: { contentRect: { width: number } }[]) => void) | undefined;
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				constructor(fn: typeof seen) {
+					seen = fn;
+				}
+				observe = vi.fn();
+				disconnect = vi.fn();
+			}
+		);
+		const draw = framed();
+		const w = new PageWidth(1440);
+		const stop = w.follow({ clientWidth: 1192 } as HTMLElement);
+		for (const width of [700, 390]) seen?.([{ contentRect: { width } }]);
+		expect(w.width, 'while the browser is telling').toBe(1192);
+		expect(draw(), 'the last it was told, once').toBe(1);
+		expect(w.width).toBe(390);
+		seen?.([{ contentRect: { width: 1192 } }]);
+		stop();
+		expect([draw(), w.width]).toEqual([0, 390]);
 	});
 
 	it('does nothing with no page to follow, or no observer to follow it with', () => {

@@ -68,6 +68,24 @@ describe('which thing stands for a debt', () => {
 		expect(lookOf({ ...debt('mortgage'), where: 'GB', form: 'flat' })).toMatchObject({ where: 'GB', form: 'flat' });
 	});
 
+	it('MA-503 R1-f405: a word this app has no picture of yet stands as any other loan', () => {
+		for (const word of ['moon_base', 'constructor', ''])
+			for (const kind of ['personal_loan', 'home_loan', 'other'] as const)
+				expect(lookOf({ ...debt(kind), what: word as DebtPicWhat }).what, word).toBe('other_loan');
+	});
+
+	it('MA-504 R1-a5: a loan and a bag carry how much is repaid, as the page’s own rows say it; no other does', () => {
+		const debts = (['personal_loan', 'bnpl', 'home_loan', 'car_loan'] as const).map((kind) => debt(kind));
+		const rows = debts.map(({ id }, i) => ({ id, repaid: { share: i / 10, text: '' } }));
+		expect([...looksOf(debts, rows).values()].map(({ repaid }) => repaid)).toEqual([0, 0.1, undefined, undefined]);
+		// with amounts hidden the page hands no rows, and a row may not know
+		for (const told of [undefined, [], debts.map(({ id }) => ({ id }))])
+			for (const look of looksOf(debts, told).values()) expect(look).not.toHaveProperty('repaid');
+		expect(
+			looksOf(debts, [{ id: debts[0]?.id ?? '', repaid: { share: 0, text: '' } }]).get(debts[0]?.id ?? '')?.repaid
+		).toBe(0);
+	});
+
 	it('MA-496: a debt’s own page shows what the list shows, where the page knows its place', () => {
 		const { debts } = SAMPLES.debts.drawn;
 		const looks = looksOf(debts);

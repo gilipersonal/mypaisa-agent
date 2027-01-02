@@ -1,6 +1,7 @@
 /** Where everything on a record's own island stands and how large it is at every place of its dial (MA-501): the one sum
  * the 3D and the drawn island are both made from, so a figure is as large in one as in the other. Pure. */
 import type { Look } from '#lib/pictures/types.ts';
+import type { TimeStop } from '#lib/wealth/picture.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
 import { clamp, mix } from '../../through/sums.ts';
 import type { Anchor, Bounds, Pose, Vec3 } from '../../through/types.ts';
@@ -21,6 +22,10 @@ export const COIN = 0.66;
 /** A coin that says nothing but that it came. */
 const PLAIN_COIN = 0.16;
 const PLAIN_HIGH = 3.2;
+
+/** Near to a part that is read on the pole, at least this much is in sight, and the pole with it. */
+const POLE_NEAR = 2.2;
+const POLE_WIDE = 0.3;
 
 /** How much taller than today's a try may stand before all of it is drawn smaller. */
 const ROOM = 1.15;
@@ -251,8 +256,18 @@ export class Plan {
 		const top = this.heapTop(pose);
 		if (role === 'in' && this.heap?.true) return this.#coin(pose, HEAP_FOOT, first, 2.5);
 		if (role === 'grew') return this.#coin(pose, first, Math.max(top, first + 0.1), 1.5);
-		if (role === 'due' && last > top) return this.#coin(pose, top, last, 1.5);
+		if (role === 'due' && last > top) {
+			// of coins all alike only the next one is outlined
+			const next = this.heap?.true ? last : (levels.find((level) => level > top + 1e-9) ?? last);
+			return this.#coin(pose, top, next, 1.5);
+		}
 		return null;
+	}
+	/** Near to it, the pole it is measured on is in sight too. */
+	#withPole({ at: [x, y, z], tip, r }: Anchor): Anchor {
+		if (!this.pole) return { at: [x, y, z], tip, r };
+		const wide = Math.max(r, POLE_NEAR);
+		return { at: [Math.max(x, this.pole[0] + POLE_WIDE - wide), y, z], tip, r: wide };
 	}
 	/** Its two parts, either side of the line: on the pole, or on the thing itself. */
 	#partAnchor(role: Role, pose: Pose): Anchor | null {
@@ -264,11 +279,11 @@ export class Plan {
 			const tip: Vec3 = this.pole
 				? [this.pole[0] + 0.1, FOOT + high * (role === 'whole' ? 0.9 : 0.6), this.pole[2]]
 				: this.#edge(0.62, k);
-			return { at: this.place([0, this.measure.h * 0.5, 0], k), tip, r: Math.max(1.8, high * 0.72) };
+			return this.#withPole({ at: this.place([0, this.measure.h * 0.5, 0], k), tip, r: Math.max(1.8, high * 0.72) });
 		}
 		const part = over ? (1 + line) / 2 : line / 2;
 		const tip: Vec3 = this.pole ? [this.pole[0] + 0.1, FOOT + high * part, this.pole[2]] : this.#edge(part, k);
-		return { at: this.place([0, this.measure.h * part, 0.3], k), tip, r: Math.max(1.3, high * 0.56) };
+		return this.#withPole({ at: this.place([0, this.measure.h * part, 0.3], k), tip, r: Math.max(1.3, high * 0.56) });
 	}
 	anchor(key: string, pose: Pose): Anchor | null {
 		const coin = this.heap?.comes.findIndex((stop) => this.tale.stops[stop]?.id === key) ?? -1;
@@ -276,7 +291,7 @@ export class Plan {
 			const levels = this.levels(pose);
 			return this.#coin(pose, levels[coin] ?? HEAP_FOOT, levels[coin + 1] ?? HEAP_FOOT, 1.25);
 		}
-		const role = roleOf(key);
+		const role = roleOf(key, this.tale);
 		if (role === null) return null;
 		if (role === 'gate') {
 			if (this.tale.family !== 'term' && this.tale.family !== 'pension') return null;
@@ -297,7 +312,10 @@ export class Plan {
 function heapOf(tale: Tale): Heap | null {
 	if (tale.family !== 'term' || tale.last === 0) return null;
 	if (tale.coins) return { comes: tale.stops.slice(1).map((_, i) => i + 1), true: true };
-	const comes = tale.stops.flatMap(({ mark }, i) => (mark === 'payout' || mark === 'premium' ? [i] : []));
+	// the last payout is paid on the day it ends
+	const came = (mark: TimeStop['mark']): boolean =>
+		mark === 'payout' || mark === 'premium' || (tale.payouts && mark === 'end');
+	const comes = tale.stops.flatMap(({ mark }, i) => (came(mark) ? [i] : []));
 	return comes.length ? { comes, true: false } : null;
 }
 

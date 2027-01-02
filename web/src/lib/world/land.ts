@@ -10,8 +10,8 @@ import { paintsOf } from '#lib/pictures/paints.ts';
 import type { Paints } from '#lib/pictures/paints.ts';
 import { garden, home } from '#lib/pictures/solid/homes.ts';
 import type { HomeCut } from '#lib/pictures/solid/homes.ts';
-import { fitOf, heapsOf, pouredOut, sizeOf } from '#lib/pictures/solid/things.ts';
-import { lookOf, whatOf } from '#lib/pictures/tone.ts';
+import { heapsOf, measured, pouredOut, sizedOnce, sizeOf, type Size } from '#lib/pictures/solid/things.ts';
+import { lookOf, shownOf, whatOf } from '#lib/pictures/tone.ts';
 import type { Look } from '#lib/pictures/types.ts';
 import { PI, TAU, areaOf, close, heightOver, round, sew, solidOf, spreadOf } from './shapes.ts';
 import type { Corner, Triangle } from './shapes.ts';
@@ -446,18 +446,35 @@ interface Plot extends Taken {
 	full: boolean;
 }
 
+/** How much of a home is drawn: what the island grows round it is never its own. */
+const cutOf = (full: boolean, count: number): HomeCut => (full ? 'bare' : count > CROWD ? 'speck' : 'few');
+
+/** A home's sizes as this island draws it: a home without its garden and one cut down cover less than the whole picture. */
+export const builtOf = (s: Stuff, what: HomeWhat, look: Look, cut: HomeCut): Size => {
+	const { country } = look;
+	const full = shownOf(what, look);
+	return sizedOnce(JSON.stringify(['home', what, country, cut, full]), () =>
+		measured(s, ({ poured, lit }) => {
+			const p = benchOf(s, poured, lit, new s.T.Matrix4());
+			home(p, paintsOf(s, 'c1'), { country, full, s, die: () => 0.5 }, what, cut);
+		})
+	);
+};
+
 /** What each home is, and how large: the area of its front is true to its amount, whatever its shape. Then one scale for
  * all, so that together they take their share of the land and none stands too tall. */
 function plotsOf(s: Stuff, things: readonly WorldThing[], r: number, hidden: boolean): Plot[] {
 	const count = things.length;
 	const whole = count > MANY ? 1 : count > 9 ? 4 : 9;
 	const share = count > 9 ? 0.36 : count > 1 ? 0.46 : 0.4;
-	const list = things.map((thing) => {
+	const list = things.map((thing, i) => {
 		const asked = whatOf('property', thing);
 		const what: HomeWhat = isHome(asked) ? asked : 'house';
 		const look = lookOf(thing, hidden);
-		const o = { country: look.country };
-		return { what, look, size: sizeOf(s, what, o), k: fitOf(s, what, o, Math.max(thing.part, 0.0004)) };
+		const built = builtOf(s, what, look, cutOf(i < whole, count));
+		/* One drawn whole needs the room of its garden too. */
+		const size = i < whole ? sizeOf(s, what, { country: look.country }) : built;
+		return { what, look, size, k: Math.sqrt(Math.max(thing.part, 0.0004) / built.face) };
 	});
 	const ground = list.reduce((sum, { k, size }) => sum + k * k * (size.w * 1.12) * (size.d * 1.15), 0) || 1;
 	const tallest = Math.max(0, ...list.map(({ k, size }) => k * Math.max(size.h, size.w * 0.92))) || 1;
@@ -709,9 +726,6 @@ function headroom(s: Stuff, things: readonly WorldThing[], r: number): THREE.Obj
 	const geometry = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(point, 3));
 	return Object.assign(new T.Object3D(), { name: 'room', geometry });
 }
-
-/** How much of a home is drawn: what the island grows round it is never its own. */
-const cutOf = (full: boolean, count: number): HomeCut => (full ? 'bare' : count > CROWD ? 'speck' : 'few');
 
 /** Property. Each home is its record's own form in its own country, the size of its front true to its amount, and one not
  * built yet stands in its scaffolding. What grows round a home is the island's, and stays when the home is lifted. */

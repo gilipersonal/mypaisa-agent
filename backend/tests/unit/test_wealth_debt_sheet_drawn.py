@@ -2,18 +2,20 @@
 cases are the debts of `tests/debt_worlds.py`, or ones made here on terms of their own. What is shown is added up again,
 month by month and year by year, and held to the sheet's own figures. Every name and figure is made up."""
 
+from collections.abc import Sequence
 from dataclasses import replace
 from decimal import Decimal
 from itertools import pairwise
 
 import pytest
 
-from mypaisa_agent.domain.asset_sheet import EventsSection, HistoryRow, StatsSection
+from mypaisa_agent.domain.asset_sheet import EventsSection, HistoryRow, SingleSection, StatsSection
 from mypaisa_agent.domain.debt_drawn import CardDraw, DebtDrawn, LoanDraw, LoanMonth, LoanYear
-from mypaisa_agent.domain.debt_sheet import DebtSheet
+from mypaisa_agent.domain.debt_sheet import DebtSection, DebtSheet
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
 from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.overview import Fig
+from mypaisa_agent.wealth.debt_sheet import ONE_BALANCE, compose_debt
 from mypaisa_agent.wealth.debt_sheet_drawn import Paid as PaidMonth
 from mypaisa_agent.wealth.debt_sheet_drawn import cut_of, shown_of
 from mypaisa_agent.wealth.debts_page import compose_debt_page, compose_debts_page
@@ -776,6 +778,10 @@ def test_ma505_a_loan_says_the_day_its_balance_is_from() -> None:
     assert loan(sheet_in(held, "x", "2027-02-10")).read == "2026-12-24", "and a later day reads nothing"
 
 
+def one_balance_said(sections: Sequence[DebtSection]) -> bool:
+    return any(isinstance(x, SingleSection) and x.title == ONE_BALANCE for x in sections)
+
+
 def read_twice(**attrs: object) -> Owed:
     """A loan with three balances: 9,000 in May, 7,400 in September and 6,000 today."""
     owed = owing("Family loan", 6000, **attrs)  # type: ignore[arg-type]
@@ -792,6 +798,21 @@ def test_ma505_a_loan_with_no_terms_has_the_balances_read_of_it() -> None:
     ]
     assert draw.reads[0].left_y == 1
     assert draw.reads[-1].left_y == draw.left_y == ratio(Decimal(6000), Decimal(9000))
+
+
+def test_ma505_r1_f507_a_loan_read_on_several_days_is_not_told_it_has_one_balance() -> None:
+    """Its picture stands on all three, so the note that there is one, and a chart to come, goes; the rest stays."""
+    reader, a = read_on(of(x=read_twice()), None)
+    told = compose_debt(a, reader, "x", "GBP").sections
+    page = compose_debt_page(a, reader, "x", "GBP").sections
+    assert page == tuple(x for x in told if not isinstance(x, SingleSection))
+    assert one_balance_said(told)
+    assert one_balance_said(LOANS["nothing_known"].sections), "one with the one balance is told so still"
+
+
+@each_loan
+def test_ma505_r1_f507_the_several_balances_of_a_loan_and_the_note_of_one_are_never_both_sent(sheet: DebtSheet) -> None:
+    assert not (loan(sheet).reads and one_balance_said(sheet.sections))
 
 
 def test_ma505_one_balance_is_no_course_of_them() -> None:

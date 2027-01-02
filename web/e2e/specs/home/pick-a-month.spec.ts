@@ -7,9 +7,9 @@
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { TestIDs } from '#lib/test-ids.ts';
-import type { HomePick } from '#lib/wealth/home.ts';
+import type { HomePick, Payouts } from '#lib/wealth/home.ts';
 import { checkpoint, expect, test } from '../../fixtures/test.ts';
-import { HomePage, shown } from '../../pages/home.ts';
+import { HomePage, plain, shown } from '../../pages/home.ts';
 
 /** What a viewer is sent for the made-up household of the boards. */
 const VIEWERS_COPY = fileURLToPath(new URL('../../../../backend/tests/golden/home-page/viewer.json', import.meta.url));
@@ -34,6 +34,12 @@ async function expectPart(home: HomePage, part: HomePick): Promise<void> {
 	await expect(home.whose.and(home.page.locator('[aria-pressed="true"]'))).toHaveCount(part.id === 'all' ? 0 : 1);
 	await expect(home.showAll).toHaveCount(part.id === 'all' ? 0 : 1);
 }
+
+/** Every payout, as the sheet lists them: the next ones, then the later ones. */
+const everyOne = (payouts: Payouts | undefined) => {
+	const { items, rest = [] } = must(payouts, 'deposits that pay out');
+	return [...items, ...rest];
+};
 
 /** The line of a member or a country. */
 function lineOf(home: HomePage, id: string, label: string) {
@@ -183,6 +189,73 @@ test.describe('Home, pick a month', () => {
 		await expect(home.next, 'no loan ends after the last month').toHaveCount(0);
 	});
 
+	test('MA-504 R1-f607: at the last loan’s end the pill goes, and the keyboard’s place goes to the line @regression', async ({
+		signedInPage: page
+	}) => {
+		const home = new HomePage(page);
+		const { page: doc } = await home.read();
+		const ends = [...new Set(doc.loans.flatMap((l) => l.atMonth ?? []))].sort((a, b) => a - b);
+		for (const at of ends) {
+			await home.next.press('Enter');
+			await home.expectMonth(doc, at);
+			await expect(at === ends.at(-1) ? home.line : home.next).toBeFocused();
+		}
+	});
+
+	test('MA-504 QA-h1: a tap on a loan’s cloth opens its sheet once, and it stays open @regression', async ({
+		signedInPage: page,
+		isMobile
+	}) => {
+		test.skip(!isMobile, 'a finger, on the phone');
+		const home = new HomePage(page);
+		const { x, y } = await home.cloth();
+		await page.touchscreen.tap(x, y);
+		await expect(home.over).toHaveCount(1);
+		// what the browser sends after the tap has long come, and a sheet it closed would have gone
+		await page.waitForTimeout(1200);
+		await expect(home.over).toBeVisible();
+		await home.close();
+	});
+
+	test('MA-504 QA-h5: in a short, wide window the total, both boards and the months each have their own room @regression', async ({
+		signedInPage: page,
+		isMobile
+	}) => {
+		test.skip(!isMobile, 'these are phones on their side, and a laptop at 200% zoom');
+		const home = new HomePage(page);
+		for (const [width, height] of [
+			[667, 375],
+			[740, 360],
+			[720, 450]
+		] as const) {
+			await page.setViewportSize({ width, height });
+			await expect.poll(() => home.overlaps(), { message: `${String(width)}x${String(height)}` }).toEqual([]);
+		}
+	});
+
+	test('MA-504 QA-h10: gone back to, the sheet stands as it was left, and by the tab it is low @regression', async ({
+		signedInPage: page,
+		isMobile
+	}) => {
+		test.skip(!isMobile, 'a wide page has no sheet');
+		const home = new HomePage(page);
+		const debts = home.stand.getByRole('link', { name: 'Debts' });
+		await home.sheet('Full');
+		// brought to where a finger can press it, and not pressed yet
+		await debts.click({ trial: true });
+		const left = await home.stoodAt();
+		expect(left.top, 'it is scrolled').toBeGreaterThan(0);
+		await debts.click();
+		await expect(home.hero, 'Debts has taken the page').toHaveCount(0);
+		await page.goBack();
+		await expect.poll(() => home.stoodAt()).toEqual(left);
+		await debts.click();
+		await expect(home.hero).toHaveCount(0);
+		await page.locator('.mp-tabbar').getByRole('link', { name: 'Home' }).click();
+		await expect(home.hero).toBeVisible();
+		await expect(home.stand).toHaveAttribute('data-at', 'low');
+	});
+
 	test('MA-477 AC9: a finger slid along the line keeps the month it is lifted at, and one moving up or down leaves it @regression', async ({
 		signedInPage: page,
 		isMobile,
@@ -234,10 +307,11 @@ test.describe('Home, pick a month', () => {
 	}) => {
 		const home = new HomePage(page);
 		const { page: doc } = await home.read();
-		const payouts = must(doc.payouts, 'deposits that pay out');
+		const payouts = everyOne(doc.payouts);
+		const last = must(doc.payouts, 'deposits that pay out').items.length - 1;
 		await home.everyPayout();
-		await expect(home.payouts).toHaveCount(payouts.items.length);
-		for (const [i, p] of payouts.items.entries()) {
+		await expect(home.payouts).toHaveCount(payouts.length);
+		for (const [i, p] of payouts.entries()) {
 			const row = home.payouts.nth(i);
 			await expect(row).toContainText(p.place);
 			await expect(row).toContainText(shown(p.gets));
@@ -247,7 +321,8 @@ test.describe('Home, pick a month', () => {
 			await expect(row).toHaveAttribute('aria-expanded', 'true');
 			await expect(home.story.getByTestId(TestIDs.homeRecord)).toHaveAttribute('href', p.href);
 			await home.expectMonth(doc, 0);
-			if (p.atMonth === undefined) continue;
+			// the way to its month is the same for every one: the first, the last of the next ones and the last of all
+			if (p.atMonth === undefined || ![0, last, payouts.length - 1].includes(i)) continue;
 			await home.story.getByRole('button', { name: /^See Home in / }).click();
 			await expect(home.over, 'another month closes it').toHaveCount(0);
 			await home.expectMonth(doc, p.atMonth);
@@ -263,7 +338,7 @@ test.describe('Home, pick a month', () => {
 		const home = new HomePage(page);
 		const { page: doc } = await home.read();
 		await home.everyPayout();
-		for (const [i, p] of must(doc.payouts, 'deposits that pay out').items.entries()) {
+		for (const [i, p] of everyOne(doc.payouts).entries()) {
 			const story = must(p.story, `how ${p.name} came to be`);
 			await home.payouts.nth(i).click();
 			for (const fig of [story.put, story.earned]) if (fig) await expect(home.story).toContainText(shown(fig));
@@ -555,5 +630,30 @@ test.describe('Home, pick a month', () => {
 		await expect(home.line).toHaveAttribute('aria-valuenow', String(doc.months.length - 1));
 		expect(await home.overflow(), 'pixels Home is wider than the window by, at the last month').toBeLessThanOrEqual(0);
 		await checkpoint(page, 'home at width, the last month');
+	});
+
+	test('MA-504 QA-h3: every word of Home’s cards has its own room at this width, in pounds and in rupees @sweep', async ({
+		signedInPage: page
+	}) => {
+		const home = new HomePage(page);
+		const { doc } = await home.read();
+		const mine = must(doc.views[1], 'a member to look at').id;
+		for (const view of [doc.view, mine]) {
+			await home.choose(TestIDs.headView, view);
+			for (const currency of ['GBP', 'INR']) {
+				await home.choose(TestIDs.headCurrency, currency);
+				await home.expectMonth((await home.read(view, currency)).page, 0);
+				await home.sheet('Full');
+				await expect.poll(() => home.crowded(), { message: `${view} in ${currency}` }).toEqual([]);
+				await home.sheet('Low');
+			}
+		}
+	});
+
+	test('MA-504 CQ-77: an amount is found as it is written, whatever marks a pattern would read in it @regression', () => {
+		const marks = String.raw`£1,178.50 (₹12.99) $5 ^ * + ? [a] {2} a|b \ \d`;
+		expect(new RegExp(`^${plain(marks)}$`).test(marks)).toBe(true);
+		expect(new RegExp(`^${plain('1.5')}$`).test('1x5')).toBe(false);
+		expect(new RegExp(`^${plain(String.raw`\d`)}$`).test('5')).toBe(false);
 	});
 });

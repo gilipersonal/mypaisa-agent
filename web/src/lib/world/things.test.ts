@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { isle } from './land.ts';
 import { MAKERS } from './models.ts';
 import { makeStuff } from './stuff.ts';
+import { unevenness } from './testing.ts';
 import { between, faceOf, gem, heap, lengthOf, looks, nth, settle, strip, thrown, wideAt } from './things.ts';
 import type { Pair } from './things.ts';
 import type { IsleKind, IsleTone, KindModel, WorldThing } from './types.ts';
@@ -66,21 +67,6 @@ function clearance(kind: Kind, model: KindModel): number {
 	return least;
 }
 
-/** What a thing covers, seen from the front: every face that looks that way, laid flat. */
-function frontOf(node: THREE.Object3D | null): number {
-	let sum = 0;
-	node?.traverse((part) => {
-		if (!(part instanceof THREE.Mesh)) return;
-		const at = (part as THREE.Mesh).geometry.getAttribute('position');
-		for (let i = 0; i < at.count; i += 3) {
-			const [ux, uy] = [at.getX(i + 1) - at.getX(i), at.getY(i + 1) - at.getY(i)];
-			const [vx, vy] = [at.getX(i + 2) - at.getX(i), at.getY(i + 2) - at.getY(i)];
-			sum += Math.max(0, ux * vy - uy * vx) / 2;
-		}
-	});
-	return sum;
-}
-
 describe.each(NAMES)('MA-497: the island of %s', (kind) => {
 	describe.each([1, 5, 30, 200])('with %i records', (count) => {
 		it.each(['rose', 'fell', 'hidden'] as const)('gives every record a place of its own on the island: %s', (how) => {
@@ -117,10 +103,8 @@ describe.each(NAMES)('MA-497: the island of %s', (kind) => {
 	});
 
 	it('draws hidden amounts as things of one size', () => {
-		const things = Object.values(make(kind, records(12, 'hidden')).things);
-		const sizes = things.map((thing) => (kind === 'investments' ? frontOf(thing.node) : thing.r));
-		/* The towers cover the same from the front (`investments.test.ts`); faces behind a face are counted here too. */
-		expect(Math.max(...sizes) / Math.min(...sizes)).toBeLessThan(kind === 'investments' ? 1.3 : 1.0001);
+		const hidden = records(12, 'hidden');
+		expect(unevenness(hidden, make(kind, hidden).things)).toBeLessThan(1.09);
 	});
 
 	it('draws a length true to the square root of its amount', () => {

@@ -19,6 +19,7 @@
 		id,
 		on,
 		phone,
+		short = false,
 		shows,
 		words,
 		each = '',
@@ -29,7 +30,9 @@
 		/** The keys are at it. */
 		on: boolean;
 		phone: boolean;
-		/** The picture can show a type apart from the rest. */
+		/** Its amount is written in short: there is no room for the longest beside it whole. */
+		short?: boolean;
+		/** On the picture a kind is one thing, its island. */
 		shows: boolean;
 		words: readonly Query[];
 		/** What a record is: "Fixed deposit". */
@@ -38,8 +41,13 @@
 		noun: readonly [string, string];
 	} = $props();
 	const privacy = usePrivacy();
+	const OPEN = 'Open its page';
 
-	const see = $derived(phone ? 'On the picture' : shows && option.key.startsWith('S:') ? 'See them on the picture' : 'See it on the picture'); // prettier-ignore
+	const see = $derived.by(() => {
+		if (phone) return 'On the picture';
+		const one = option.form !== 'whole' || option.count === 1 || (shows && option.type.of === undefined);
+		return one ? 'See it on the picture' : 'See them on the picture';
+	});
 	const doing = ({ form, count }: TypeOption) => {
 		if (form === 'whole') return see;
 		if (form === 'card') return count === 1 ? 'See it' : `See all ${String(count)}`;
@@ -66,9 +74,14 @@
 			if (fig) said.push(amount(fig, privacy.on));
 			return said.join(', ') + (option.form === 'whole' ? `. ${see}` : '');
 		}
-		const { record: r, why } = option;
-		const said = [r.name, each, ...second(option), amount(r.fig, privacy.on), why].filter((t) => t !== '');
-		return spoken([...new Set(said)].join(', '), privacy.on);
+		const { record: r, why, note, form } = option;
+		const said = [r.name, each, ...second(option), amount(r.fig, privacy.on)];
+		// what the large card shows of it is its facts, and a line its end or why it was found
+		if (form === 'best')
+			said.push(why, ...r.facts.map((f) => `${f.label} ${f.fig ? amount(f.fig, privacy.on) : (f.text ?? '')}`));
+		else said.push(note);
+		const line = [...new Set(said.filter((t) => t !== ''))].join(', ');
+		return spoken(form === 'best' ? `${line}. ${OPEN}` : line, privacy.on);
 	});
 	const paint = $derived('type' in option ? option.type.pic.paint : 'record' in option ? option.record.pic.paint : '');
 	const field = $derived(['tile', 'whole', 'card', 'best'].includes(option.form));
@@ -99,7 +112,7 @@
 				<b class="fnd-nm">{calledAs(type, count)}</b>
 				<span class="fnd-l2">{count}<span class="fnd-w1">&nbsp;{count === 1 ? type.one : type.many}</span></span>
 			</span>
-			{#if fig}<b class="fnd-fg"><Money {fig} /></b>{/if}
+			{#if fig}<b class="fnd-fg"><Money {fig} {short} /></b>{/if}
 			{#if doing(option)}<span class="fnd-do">{doing(option)}<ArrowRight class="lc" aria-hidden="true" /></span>{/if}
 		{/if}
 	{:else}
@@ -114,7 +127,7 @@
 			</span>
 		</span>
 		{#if option.form === 'row' && !phone}<span class="fnd-wn" class:fnd-why={why !== ''}>{note}</span>{/if}
-		<b class="fnd-fg"><Money fig={r.fig} /></b>
+		<b class="fnd-fg"><Money fig={r.fig} short={short && field} /></b>
 		{#if option.form === 'best'}
 			<span class="fnd-fs">
 				{#each r.facts as f (f.label)}
@@ -125,7 +138,7 @@
 					</span>
 				{/each}
 			</span>
-			<span class="fnd-do">Go to it<ArrowRight class="lc" aria-hidden="true" /></span>
+			<span class="fnd-do">{OPEN}<ArrowRight class="lc" aria-hidden="true" /></span>
 		{/if}
 	{/if}
 </div>

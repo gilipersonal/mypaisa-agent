@@ -84,10 +84,33 @@ describe('MA-496: the hand along the ridge', () => {
 		send('pointerdown', 100, 50);
 		send('pointermove', 105, 53);
 		send('pointerup', 105, 53);
+		send('click', 105, 53);
 		expect(said).toEqual(['press 105']);
 		send('pointerdown', 100, 50);
 		send('pointercancel', 100, 50);
+		send('click', 100, 50);
 		expect(said).toEqual(['press 105']);
+	});
+
+	it('MA-504 QA-h1: a tap is one press, and only its click says it, for what opens under the finger would get that', () => {
+		const { send, said } = table((p) => p.y > 40);
+		const lift = (x: number) => {
+			send('pointerdown', x, 50);
+			send('pointerup', x, 50);
+		};
+		lift(100);
+		expect(said).toEqual([]);
+		send('click', 100, 50);
+		send('click', 100, 50);
+		expect(said).toEqual(['press 100']);
+		// Safari gave the tap to the button beside it: that one acts, and the paper does not too
+		lift(120);
+		expect(send('click', 120, 50, { target: thing('button') }).prevented).toBe(0);
+		// a tap with no click is none, and the next finger does not say it
+		lift(140);
+		send('pointerdown', 20, 10);
+		send('click', 20, 10);
+		expect(said).toEqual(['press 100']);
 	});
 
 	it('MA-496: a drag the page takes over still lets go', () => {

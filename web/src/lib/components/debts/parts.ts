@@ -18,6 +18,9 @@ export interface DebtLook {
 	where?: string | undefined;
 	/** The home it bought, where the record says. */
 	form?: WhatForm | undefined;
+	/** Of a personal loan, or what was bought on later payments: how much is repaid, 0 to 1, by which its picture fills.
+	 * Left out where nobody says, and while amounts are hidden. */
+	repaid?: number | undefined;
 }
 
 /* ---------- the paper range: ridge/Ridge.svelte ---------- */

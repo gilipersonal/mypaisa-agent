@@ -1,8 +1,13 @@
 /** How much room an asset's picture has (MA-501, 1b), from its card, the page's window and the sheet at a phone's foot, and
  * how large its figure can be. Pure. */
 import type { Height } from '#lib/components/sheets/drag.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
+import { maskedMoney } from '#lib/privacy/mask.ts';
+import type { Fig } from '#lib/wealth/overview.ts';
 import type { Box, WorldPad } from '#lib/world/types.ts';
 import { clamp } from '../../through/sums.ts';
+
+export type Way = 'beside' | 'phone';
 
 /** The least the picture is high on a page with room for a card; more words beside it make it higher. */
 const WIDE = 580;
@@ -19,10 +24,15 @@ const LEAST_UP = 300;
 const CLEAR = 12;
 const ISLAND = 196;
 const ISLAND_SHORT = 150;
+const ISLAND_SMALL = 100;
+/** A window lower than this is a small phone's, or a phone's under its browser's bars: the figure is smaller and the sheet
+ * at the foot says the name alone, so that the line of dates is in sight as the page opens. */
+const SMALL = 700;
+export const isSmall = (way: Way, view: number): boolean => way === 'phone' && view > 0 && view < SMALL;
+/** What the ruler keeps clear at each end: the handle stands beside the round buttons, never under one. */
+export const ENDS: Record<Way, number> = { beside: 96, phone: 74 };
 /** With less than this, or with the sheet up, only the figure and its name stand over the picture. */
 const ROOMY = 430;
-
-export type Way = 'beside' | 'phone';
 
 export interface Room {
 	/** The picture's height, and the stage's, which the page scrolls by. */
@@ -54,7 +64,8 @@ export function roomOf(o: {
 	const cover = o.at === 'full' ? Math.round(o.view / 2) : o.cover;
 	const seen = o.view - (o.top - scroll) - cover + TUCKED;
 	const short = o.view > 0 && (up || seen < ROOMY);
-	const needed = o.words + o.ground + 2 * CLEAR + (short ? ISLAND_SHORT : ISLAND);
+	const isle = !short ? ISLAND : isSmall(o.way, o.view) ? ISLAND_SMALL : ISLAND_SHORT;
+	const needed = o.words + o.ground + 2 * CLEAR + isle;
 	const height = Math.max(up ? LEAST_UP : LEAST, seen, needed);
 	// what the sheet covers of it can be scrolled clear of it
 	return { height, stage: Math.max(height + Math.max(0, cover - TUCKED), o.view - (o.top - scroll)), short, scroll };
@@ -90,4 +101,27 @@ export function figureOf(o: { way: Way; width: number; up: boolean; texts: reado
 	const wide = (o.way === 'beside' ? tellOf(o.width) : o.width - 32) - o.less;
 	const longest = Math.max(1, ...o.texts.map(widthOf));
 	return Math.floor(clamp(wide / longest, 24, most));
+}
+
+/** What a value's pencil takes of the line its figure stands on. */
+const PENCIL = 46;
+/** A figure that rose, with its amount behind the mask: the longest there is while amounts are hidden. */
+const MASKED = `▲ ${maskedMoney('0', 'GBP', true)}`;
+const printed = (f: Fig): string =>
+	`${f.pre ?? ''}${formatMoney(f.amount, f.currency, { whole: !/\.\d*[1-9]/.test(f.amount) })}${f.post ?? ''}`;
+
+/** The same from a record's figures. With amounts hidden there is one size, of the mask alone, whatever the record: neither
+ * how long its figures are nor whether its value may be corrected shows. */
+export function figuresOf(o: {
+	way: Way;
+	width: number;
+	/** The sheet is up, or the phone a small one. */
+	up: boolean;
+	figs: readonly (Fig | undefined)[];
+	pencil: boolean;
+	hidden: boolean;
+}): number {
+	const { way, width, up, hidden } = o;
+	const texts = hidden ? [MASKED] : o.figs.flatMap((f) => (f ? [printed(f)] : []));
+	return figureOf({ way, width, up, texts, less: hidden || o.pencil ? PENCIL : 0 });
 }

@@ -4,7 +4,7 @@
  * walls as its loan has drawn. */
 import type { HomeWhat, OwedHomeWhat } from '#lib/wealth/what.ts';
 import type { Bench } from '../bench.ts';
-import { buildOf } from '../homes-form.ts';
+import { buildOf, wallsUp } from '../homes-form.ts';
 import type { AnyHome, Build } from '../homes-form.ts';
 import type { Paints } from '../paints.ts';
 import type { Solid, SolidLook, SolidPicture } from '../types.ts';
@@ -53,7 +53,7 @@ export function home(p: Bench, c: Paints, o: SolidLook, what: AnyHome, cut?: Hom
 	const place = p.sub([0, 0, 0], 0, storey);
 	const k = kitOf(o.s, c, o.die);
 	if (cut === 'few' || cut === 'speck') {
-		(cut === 'few' ? FEW : SPECKS)[build](place, k);
+		(cut === 'few' ? FEW : SPECKS)[build](place, k, wallsUp(o));
 		return;
 	}
 	draw(place, k, o, o.id !== undefined && o.die() > 0.5);
@@ -73,7 +73,7 @@ function owed(p: Bench, c: Paints, o: SolidLook, what: OwedHomeWhat, low: boolea
 	const place = p.sub([-gate.x * 0.16 * storey, 0, 0], 0, storey * 0.94);
 	const k = kitOf(o.s, c, o.die);
 	if (low) {
-		FEW[build](place, k);
+		FEW[build](place, k, wallsUp(o));
 		place.box(0.3, gate.long, 0.2, { at: [gate.x, 0.3, gate.z], col: c.gold });
 		return;
 	}

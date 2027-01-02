@@ -1,14 +1,16 @@
 /** What an asset's page through time works out for itself (MA-501, 1b): which date is in front, what stands beside the
  * picture there, which figure a press belongs to, and how its rows are kept full. Every amount, length, share and sentence
  * is the api's; a record the api sends no dates for has one, made of what its page already says. Pure. No Intl. */
+import { isWhat } from '#lib/pictures/tone.ts';
 import type { Change } from '#lib/wealth/change.ts';
 import type { Bit, CurveSection } from '#lib/wealth/curve.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { GrewSection } from '#lib/wealth/pension.ts';
-import type { Drawing, PicFact, Picture, TimePair, Timeline, TimeStop } from '#lib/wealth/picture.ts';
+import type { Drawing, PicFact, PicSum, Picture, TimePair, Timeline, TimeStop } from '#lib/wealth/picture.ts';
 import type { DatedRow, InsideSection, RecordSheet } from '#lib/wealth/records.ts';
 import type { WhatIfStop } from '#lib/wealth/trail.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
+import { seasonOf } from '../../through/sky.ts';
 import { clamp, soft } from '../../through/sums.ts';
 import type { RulerMark, Season } from '../../through/types.ts';
 
@@ -21,25 +23,36 @@ function namedDay(note: string): [name: string, label: string] {
 	return at > 0 ? [capital(note.slice(0, at).trim()), note.slice(at)] : [capital(note), ''];
 }
 
-/** The picture's sums that no figure and no date of the page says already: what is still to come, what it lands at. */
-function unsaid(picture: Picture, stops: readonly TimeStop[]): TimePair[] {
-	const said = new Set(
-		[
-			...(picture.facts ?? []).flatMap((f) => [f.fig, f.change?.fig]),
-			...stops.flatMap((s) => [s.fig, ...(s.pairs ?? []).map((p) => p.fig)])
-		].map((f) => f?.amount)
-	);
+const sameFig = (a: Fig | undefined, b: Fig | undefined): boolean =>
+	a !== undefined && a.currency === b?.currency && Number(a.amount) === Number(b.amount);
+
+/** The picture's sums that the page does not say already: what is still to come, what is paid out in all. One is said where
+ * a figure of the record or the date it opens on has that amount, and where another date has it as the same thing: what
+ * is paid out by a later day may come to as much as what is still to come, and says nothing of it. */
+function unsaid(picture: Picture, { stops, here }: Pick<Timeline, 'stops' | 'here'>): TimePair[] {
+	const now = stops[here];
+	const said = [
+		...(picture.facts ?? []).flatMap((f) => [f.fig, f.change?.fig]),
+		now?.fig,
+		...(now?.pairs ?? []).map((p) => p.fig)
+	];
+	const elsewhere = ({ key, fig }: PicSum): boolean =>
+		stops.some(
+			(s) =>
+				(s.lights?.includes(key) === true && sameFig(s.fig, fig)) ||
+				s.pairs?.some((p) => p.key === key && sameFig(p.fig, fig)) === true
+		);
 	// a date may have a pair of the same name: that quarter's interest beside the interest in all
 	const taken = new Set(stops.flatMap((s) => (s.pairs ?? []).map((p) => p.key)));
 	return (picture.sums ?? [])
-		.filter((s) => !said.has(s.fig.amount))
+		.filter((s) => !said.some((fig) => sameFig(fig, s.fig)) && !elsewhere(s))
 		.map(({ key, label, fig }) => ({ key: taken.has(key) ? `all:${key}` : key, label: capital(label), fig }));
 }
 
 /** The record's dates; from an api that sends none, today's figure alone. Its latest says what nothing else does. */
 export function timelineOf(sheet: Pick<RecordSheet, 'value' | 'valueNote'>, picture: Picture): Timeline {
 	const time = picture.time?.stops.length ? picture.time : onlyNow(sheet, picture);
-	const more = unsaid(picture, time.stops);
+	const more = unsaid(picture, time);
 	if (more.length === 0) return time;
 	const stops = time.stops.map((s, i) => (i === time.here ? { ...s, pairs: [...(s.pairs ?? []), ...more] } : s));
 	return { ...time, stops };
@@ -75,9 +88,10 @@ const DRAWN: Record<Exclude<Drawing['kind'], 'graph' | 'term'>, AssetWhat> = {
 	holding: 'share',
 	plan: 'mutual_fund'
 };
-/** What the thing is, where an older api does not say: the plainest of what its page already draws. */
+/** What the thing is. Where the api does not say, or says a word with no picture here yet: the plainest of what its page
+ * already draws. */
 export function thingOf(sheet: Pick<RecordSheet, 'what' | 'picture' | 'sections'>): AssetWhat {
-	if (sheet.what) return sheet.what;
+	if (sheet.what && isWhat(sheet.what)) return sheet.what;
 	const has = (...kinds: string[]): boolean => sheet.sections.some((s) => kinds.includes(s.kind));
 	if (has('grew', 'one_value', 'income')) return 'workplace_pension';
 	if (has('curve', 'ledger', 'inside', 'returns')) return 'investment_account';
@@ -89,6 +103,19 @@ export function thingOf(sheet: Pick<RecordSheet, 'what' | 'picture' | 'sections'
 
 /** The stop the picture is nearest to. */
 export const stopAt = (time: Timeline, place: number): number => clamp(Math.round(place), 0, time.stops.length - 1);
+
+/** Where the page stands on a record whose dates have changed: one was filled in or put right, or it is read in another
+ * currency. At today's figure it stays at today's, wherever that now is, and at another date on that date. A date that has
+ * gone leaves today's. */
+export function placeAgain(was: Timeline, place: number, is: Timeline): number {
+	const old = was.stops[stopAt(was, place)];
+	if (!old || old === was.stops[was.here]) return is.here;
+	const of = (same: (s: TimeStop) => boolean): number => is.stops.findIndex((s) => s.mark === old.mark && same(s));
+	// the api counts its dates, so an earlier one that comes gives the others another id
+	const onDay = old.day === undefined ? -1 : of((s) => s.day === old.day);
+	const at = onDay < 0 ? of((s) => s.id === old.id) : onDay;
+	return at < 0 ? is.here : at;
+}
 
 /** "Valued · Thu 30 Apr 2026", or the name alone where the day is in it. */
 export const titleOf = (stop: Pick<TimeStop, 'name' | 'label'>): string =>
@@ -117,7 +144,8 @@ export function marksOf(time: Timeline, one = false): RulerMark[] {
 	return time.stops.map((stop, at) => ({
 		at,
 		...saysOf(stop, one, few),
-		done: stop.done !== false,
+		// the api says so of a date that has been, and nothing of one to come
+		done: stop.done === true,
 		// the flag over it says today already
 		weight: stop.name === 'Today' ? 1 : at === time.here ? 4 : at === last || at === 0 ? 3 : 1
 	}));
@@ -134,9 +162,9 @@ export function hourOf(time: Timeline, place: number): number {
 	return 0.4 + (0.6 * (at - time.here)) / Math.max(1, last - time.here);
 }
 
-const SEASONS: readonly Season[] = ['winter', 'spring', 'summer', 'autumn'];
-export const seasonOf = (day: string | undefined): Season =>
-	SEASONS[Math.floor((Number(day?.slice(5, 7) ?? 6) % 12) / 3)] ?? 'summer';
+/** A day on record has its month's season; one without is a summer's. */
+export const seasonOn = (day: string | undefined): Season =>
+	day === undefined ? 'summer' : seasonOf(Number(day.slice(5, 7)) - 1);
 
 /** The season at a place, and how far it has turned into the next date's. */
 export function seasonsAt(
@@ -146,7 +174,7 @@ export function seasonsAt(
 ): { season: Season; next: Season; turned: number } {
 	const at = clamp(place, 0, time.stops.length - 1);
 	const i = Math.floor(at);
-	const of = (k: number): Season => seasonOf(time.stops[Math.min(k, time.stops.length - 1)]?.day ?? today);
+	const of = (k: number): Season => seasonOn(time.stops[Math.min(k, time.stops.length - 1)]?.day ?? today);
 	return { season: of(i), next: of(i + 1), turned: soft(clamp((at - i - 0.2) / 0.6, 0, 1)) };
 }
 
@@ -161,7 +189,6 @@ export interface Said {
 	change?: Change | undefined;
 	/** The figure is a number of shares, which goes with the amounts. */
 	counts?: boolean | undefined;
-	about?: boolean | undefined;
 	text: readonly Bit[];
 	pairs: readonly TimePair[];
 }
@@ -169,56 +196,136 @@ export interface Said {
 const shownPairs = (pairs: readonly TimePair[] | undefined, hidden: boolean): TimePair[] =>
 	(pairs ?? []).filter((p) => !hidden || p.apart !== true);
 
-/** At rest the record's own figure stands there, whatever its last date's is. */
-export function saidAt(o: { time: Timeline; i: number; value: Fig; hidden: boolean }): Said {
+/** What a date's large figure is called: what it is, and the day. A payout leaves what was put in as it was, and a worth
+ * worked out from the payments is about that much; neither is what was paid that day. */
+function calledAt(stop: TimeStop): string {
+	const pair = (key: string) => stop.pairs?.find((p) => p.key === key);
+	// a quarter whose interest is paid at the end has what was put in for its figure, so that is what the figure is called;
+	// in a viewer's copy every amount is 0, and no two of them are the same thing
+	const put = pair('put');
+	const waits = stop.mark === 'interest' && Number(stop.fig?.amount) > 0 && sameFig(put?.fig, stop.fig);
+	const kept = waits ? put?.label : undefined;
+	const still = stop.mark === 'payout' ? pair('back')?.label : kept;
+	return titleOf({ name: still ?? (stop.about ? 'Worth about' : stop.name), label: stop.label });
+}
+
+const sayOf = (picture: Picture, key: string): readonly Bit[] | undefined =>
+	picture.says?.find((s) => s.key === key)?.text;
+
+/** At rest the record's own figure stands there, which is the one on Assets. Where its last date has another (a deposit that
+ * is valued at what was put in until it matures, with its interest worked out quarter by quarter), the words are of the
+ * figure: what it is, and why the interest is not in it. */
+export function saidAt(o: { time: Timeline; picture: Picture; i: number; value: Fig; hidden: boolean }): Said {
 	const stop = o.time.stops[o.i];
 	if (!stop) return { kind: 'date', name: '', fig: o.value, text: [], pairs: [] };
 	const rest = o.i === o.time.here;
+	// what it pays a year and what it pays a month are one thing in two words
+	const other = (fig: Fig): boolean => fig.post === o.value.post && !sameFig(fig, o.value);
+	const kept = rest && stop.fig !== undefined && other(stop.fig);
 	return {
 		kind: 'date',
-		name: titleOf(stop),
+		name: kept ? 'On record' : calledAt(rest ? { ...stop, about: false } : stop),
 		fig: rest ? o.value : stop.fig,
 		words: rest || stop.fig ? undefined : stop.name,
-		about: stop.about === true && !rest,
-		text: o.hidden && stop.quiet ? stop.quiet : stop.text,
+		text: kept ? (sayOf(o.picture, 'sofar') ?? o.picture.rest) : quietAt(stop, o.hidden),
 		pairs: shownPairs(stop.pairs, o.hidden)
 	};
 }
+const quietAt = (stop: TimeStop, hidden: boolean): readonly Bit[] => (hidden && stop.quiet ? stop.quiet : stop.text);
 
 /** The figure a part of the picture is about, and the one it lights first where two do. */
 export const factOf = (picture: Picture, key: string): PicFact | undefined =>
 	picture.facts?.find((f) => f.lights?.[0] === key) ?? picture.facts?.find((f) => f.lights?.includes(key));
 
-/** What is said of a part gone near to; nothing where the record says nothing of it. */
+/** Where the record's sentence of a part has another name than the part: its interest so far is not its interest in all. */
+const SAID_AS: Partial<Record<string, readonly string[]>> = {
+	interest: ['sofar', 'interest'],
+	put: ['put', 'in'],
+	paid: ['paid', 'in'],
+	owed: ['owed', 'loan']
+};
+/** The record's own sentence of a date's figure: one that has the figure in it. */
+function sentenceOf(picture: Picture, { key, fig }: TimePair): readonly Bit[] {
+	const all = (SAID_AS[key] ?? [key]).map((k) => sayOf(picture, k));
+	return all.find((text) => text && (!fig || text.some((b) => sameFig(b.fig, fig)))) ?? [];
+}
+
+/** What is said of a part gone near to; nothing where the record says nothing of it. A figure of the band that was pressed
+ * (`fact`) is the record's today: its own name, amount and sentence, whichever part of the picture it is about. A part of
+ * the picture is the date's in front: today the record's sentence of it, on another date that date's. */
 export function saidNear(o: {
 	picture: Picture;
-	stop: TimeStop | undefined;
+	time: Timeline;
+	i: number;
 	key: string;
+	fact?: string | undefined;
 	hidden: boolean;
 }): Said | undefined {
-	const fact = factOf(o.picture, o.key);
-	const pair = o.stop?.pairs?.find((p) => p.key === o.key && !(o.hidden && p.apart));
-	const text = o.picture.says?.find((s) => s.key === o.key)?.text ?? fact?.sub;
-	if (!fact && !pair) return undefined;
-	// at another date the part has that day's own figure
-	const own = pair ?? fact;
+	const stop = o.time.stops[o.i];
+	const rest = o.i === o.time.here;
+	const pressed = o.picture.facts?.find((f) => f.id === o.fact);
+	const pair = pressed ? undefined : stop?.pairs?.find((p) => p.key === o.key && !(o.hidden && p.apart));
+	if (stop && pair)
+		return {
+			kind: 'part',
+			name: pair.label,
+			fig: pair.fig,
+			words: pair.text,
+			text: rest ? sentenceOf(o.picture, pair) : quietAt(stop, o.hidden),
+			pairs: []
+		};
+	// the figures of the band are today's, and say nothing of another date
+	const fact = pressed ?? (rest ? factOf(o.picture, o.key) : undefined);
+	if (!fact) return undefined;
 	return {
 		kind: 'part',
-		name: pair?.label ?? fact?.label ?? '',
-		fig: own?.fig,
-		words: own?.text,
-		change: pair ? undefined : fact?.change,
-		counts: pair ? undefined : fact?.counts,
-		text: text ?? [],
+		name: fact.label,
+		fig: fact.fig,
+		words: fact.text,
+		change: fact.change,
+		counts: fact.counts,
+		text: sayOf(o.picture, fact.lights?.[0] ?? o.key) ?? fact.sub ?? [],
 		pairs: []
 	};
+}
+
+/** What a date's money comes to in the household's own, where the record says so only of the part the date is about: "£5,605
+ * at today's rate". The record's own day has that under its figure already. */
+export function besideAt(o: { time: Timeline; picture: Picture; i: number }): readonly Bit[] {
+	const stop = o.time.stops[o.i];
+	if (!stop?.fig || o.i === o.time.here) return [];
+	const other = (b: Bit): boolean => b.fig !== undefined && b.fig.currency !== stop.fig?.currency;
+	if (stop.text.some(other)) return [];
+	for (const key of stop.lights ?? []) {
+		const text = sayOf(o.picture, key) ?? [];
+		const at = text.findLastIndex(other);
+		if (at >= 0) return text.slice(at);
+	}
+	return [];
+}
+
+/** What each year adds to a deposit, or pays out of one: the api's own sentences. */
+export const yearsOf = (picture: Picture): SaidYear[] =>
+	(picture.says ?? []).filter((s) => s.key.startsWith('year:')).map(({ key, text }) => ({ id: key, text }));
+export interface SaidYear {
+	id: string;
+	text: readonly Bit[];
 }
 
 /** What a share is of, as its bar says it: "Of the cash the household can use now". */
 export const ofWhat = (of: string): string => (/^of /i.test(of) ? capital(of) : `Of ${of}`);
 
-/** A part's name as its label on a phone says it: "Owed on it" as "Owed", "Put in by then" as "Put in". */
-export const shortOf = (label: string): string => label.replace(/ (?:on it|by then|that \w+|since(?: .+)?)$/, '');
+/** A part's name as its label says it where there is little room: "Owed on it" as "Owed", "Put in by then" as "Put in". */
+export const shortOf = (label: string): string => label.replace(/,? (?:on it|by then|net|that \w+|since(?: .+)?)$/, '');
+
+/** The swatch beside a figure, in the paint its part has on the island: what came of a term is gold coins, and what was put
+ * in lies under them as pale ones, but for where the interest is paid out and it stands in the thing itself. */
+export type Swatch = 'own' | 'owed' | 'in' | 'pale' | 'gold';
+export function swatchOf({ tone }: Pick<TimePair, 'tone'>, { shows, stops }: Timeline): Swatch | undefined {
+	if (tone === 'grew') return 'gold';
+	if (tone === 'in' && shows === 'coins' && !stops.some(({ mark }) => mark === 'payout')) return 'pale';
+	return tone === 'up' || tone === 'down' ? undefined : tone;
+}
 
 const plain = (bits: readonly Bit[]): string => bits.map((b) => b.text ?? '').join('');
 
@@ -299,6 +406,9 @@ export function isAhead(leaf: { month: string; day: string; year: string }, toda
 /** The year a day of a pension's list stands under. */
 export const yearOf = (label: string): string => label.slice(-4);
 
+/** The first rows of a list that goes on in the pop-up; all of them where the rest would be one or two. */
+export const fewOf = <T>(all: readonly T[], few = 3): readonly T[] => (all.length > few + 2 ? all.slice(0, few) : all);
+
 /** One value in the list of how it grew. */
 export interface GrownRow {
 	day: string;
@@ -335,10 +445,15 @@ const COLUMNS = {
 } as const;
 export type ColumnPart = (typeof COLUMNS)['record' | 'account'][number][number];
 
-/** The parts a record has, in their columns; one with little to say has two, its files under what happened. */
+/** The parts a record has, in their columns; one with little to say has two, its files under what happened. One led by how it
+ * grew, as a pension is, has its What if beside that, so neither side runs on while the other stands empty. */
 export function columnsOf(has: Record<ColumnPart | 'account', boolean>): ColumnPart[][] {
 	const all: readonly (readonly ColumnPart[])[] = has.account ? COLUMNS.account : COLUMNS.record;
 	const [first = [], middle = [], last = []] = all.map((column) => column.filter((part) => has[part]));
 	if (middle.length === 0 && first.length > 0 && last.length > 1) return [[...first, 'rows'], ['details']];
+	if (first.length === 0 && last.length > 0 && middle.includes('grown') && middle.includes('whatIf')) {
+		const under = last.filter((part) => part !== 'rows');
+		return [middle.filter((part) => part !== 'whatIf'), [...under, 'whatIf', ...(has.rows ? (['rows'] as const) : [])]];
+	}
 	return [first, middle, last].filter((column) => column.length > 0);
 }

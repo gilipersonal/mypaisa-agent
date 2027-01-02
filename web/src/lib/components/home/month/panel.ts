@@ -66,14 +66,19 @@ export function datesThatFit(xs: readonly ChartTick[], width: number): AxisDate[
 export const lengthOf = (fig: { amount: Decimal; currency: Currency }, hidden: boolean): number =>
 	maskedMoney(fig.amount, fig.currency, hidden, { whole: true }).length;
 
-/** An amount in short with two places where it is a million or a crore, as the board has it: "£1.18m", "₹13.02 Cr". It
- * is for looking at: the button says it in full. */
+/** An amount in short with two places where it is a million or a crore, as the board has it: "£1.18m", "₹13.02 Cr". Under
+ * that it is in the unit below, "₹95.2 L": the compact form picks its unit after it rounds, and would say ₹1 Cr. It is
+ * for looking at: the button says it in full. */
 export function brief(amount: Decimal, currency: Currency): string {
 	const value = Math.abs(Number(amount));
 	const [size, unit, most] = currency === 'INR' ? [1e7, ' Cr', 1e10] : [1e6, 'm', 1e9];
+	const [less, below] = currency === 'INR' ? [1e5, ' L'] : [1e3, 'k'];
+	const start = `${amount.startsWith('-') ? '-' : ''}${currencySymbol(currency)}`;
+	if (value < less) return formatMoney(amount, currency, { whole: true });
+	const tenths = Math.round((value / less) * 10);
+	if (value < size && tenths < (size / less) * 10) return `${start}${String(tenths / 10)}${below}`;
 	if (value < size || value >= most) return formatMoney(amount, currency, { compact: true });
-	const sign = amount.startsWith('-') ? '-' : '';
-	return `${sign}${currencySymbol(currency)}${(value / size).toFixed(2)}${unit}`;
+	return `${start}${(value / size).toFixed(2)}${unit}`;
 }
 
 /** What the line says of a month: "Jan 2030: owed £250,121, net worth £928,406", with no amount while they are hidden. */

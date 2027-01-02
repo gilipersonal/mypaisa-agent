@@ -110,8 +110,11 @@ LAKH = Decimal(100_000)
 SMALL_STEP = Decimal(5000)
 FIVE = Decimal(5)
 FOUR_STATS = 4
+ONE_BALANCE = "One balance on record"  # the note of a loan its terms give no line of
 PLANNED_PAYOFF = "the planned payoff"
 RAN = "a month, while it ran"  # the payment of a loan that is over
+OF_INTEREST = frozenset({"interest", "paid"})  # what a loan's sheet says of its interest, known only with a rate
+UNRATED = " No rate is on record, so no interest is counted."
 RATE_SAVES = (
     "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the "
     "{what} stays as recorded."
@@ -602,7 +605,7 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR
         sections.append(
             SingleSection(
                 kind="single",
-                title="One balance on record",
+                title=ONE_BALANCE,
                 text="A line needs two. The chart starts with the next statement.",
             )
         )
@@ -682,7 +685,7 @@ def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
         said=came_to,
         worked=HistoryFrom(
             title=f"Worked out from the loan{APOSTROPHE}s terms",
-            text=(Bit(fig=fig(d.principal or ZERO, d.ccy), strong=True), Bit(text=f" at {terms}")),
+            text=(Bit(fig=fig(d.principal or ZERO, d.ccy), strong=True), Bit(text=f" {terms}")),
         ),
     )
 
@@ -690,7 +693,8 @@ def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
 def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR0915 - the stub's own  # noqa: PLR0915 - the stub's own
     """A loan with its principal and first payment on record (`loanSections`): its balance against its plan, its
     terms, and for a rupee loan its years and its what-ifs; its events and files. A payment it shows is its own month's,
-    since a loan's payment may change (MA-482)."""
+    since a loan's payment may change (MA-482). With no rate on record it says none, and nothing of its interest: "0%"
+    is a rate somebody recorded (MA-505)."""
     if d.first_payment is None or d.principal is None:
         return undated_sections(c, d)
     loan = loan_of(c.today, d)
@@ -701,8 +705,9 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
     years = int(js_round(WIDE.divide(Decimal(term), Decimal(12))))
     first_day = end_day(d, loan.first)
     ends = end_day(d, loan.last_month)
-    rate = d.rate or ZERO
-    aside_words = "tap the rate to correct it" if c.admin else "as recorded"
+    rated = d.rate is not None
+    at_rate = "" if d.rate is None else f"at {rate_text(d.rate)} "
+    aside_words = "tap the rate to correct it" if c.admin and rated else "as recorded"
     over, taken = over_of(c.today, d), loan.by_payoff and d.planned_payoff != loan.last_month
     fixed = FIXED_UNTIL.get(d.id) if over is None else None
     near = ends <= f"{int(c.today[:4]) + NEAR_YEARS}{c.today[4:]}"
@@ -726,14 +731,17 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             if over
             else f"on the {ordinal(payment_day_of(d))}{beside_text(c, pay, d.ccy)} · {autopay_words(d)}",
         ),
-        Stat(
-            id="rate",
-            label="Rate",
-            text=rate_text(rate),
-            note=f"fixed until {day_label(fixed, with_year=True)}" if fixed else ("a year" if inr else "fixed"),
-            edit=rate_edit(d, "EMI") if c.admin else None,
-        ),
     ]
+    if d.rate is not None:
+        stats.append(
+            Stat(
+                id="rate",
+                label="Rate",
+                text=rate_text(d.rate),
+                note=f"fixed until {day_label(fixed, with_year=True)}" if fixed else ("a year" if inr else "fixed"),
+                edit=rate_edit(d, "EMI") if c.admin else None,
+            )
+        )
     ends_shown = () if end.stat is None else (end.stat,)
     if over is not None or loan.open:
         stats += ends_shown
@@ -751,7 +759,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 id="interest",
                 label="Interest left",
                 fig=fig(loan.interest_left, d.ccy),
-                note=f"at {rate_text(rate)} throughout",
+                note=f"{at_rate}throughout",
             ),
         ]
     elif inr:
@@ -761,7 +769,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 id="interest",
                 label="Interest left",
                 fig=fig(loan.interest_left, d.ccy),
-                note=f"at {rate_text(rate)}{beside_text(c, loan.interest_left, d.ccy)}",
+                note=f"{at_rate.rstrip()}{beside_text(c, loan.interest_left, d.ccy)}",
             ),
             Stat(
                 id="paid",
@@ -801,8 +809,11 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 note=f"a month, from {month_year(f'{add_months(loan.last_month, 1)}-01')}",
             ),
         ]
+    if not rated:
+        stats = [s for s in stats if s.id not in OF_INTEREST]
     overpaid = d.overpaid[0] if d.overpaid else None
-    borrowed = f"Of {money(d.principal, d.ccy)} borrowed at {rate_text(rate)} over {plural(years, 'year')}"
+    terms = f"{at_rate}over {plural(years, 'year')}"
+    borrowed = f"Of {money(d.principal, d.ccy)} borrowed {terms}"
     if inr:
         line = (
             f"{borrowed}, EMIs from {day_label(first_day, with_year=True)}. {made} EMIs paid, "
@@ -878,8 +889,8 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 id="overpaid",
                 icon="arrow-down-to-line",
                 title=f"Overpaid · {day_label(overpaid[0], with_year=True)}",
-                note=f"shortened the term by {plural(loan.ahead, 'month')}; saves "
-                f"{money(loan.saved, d.ccy)} in interest",
+                note=f"shortened the term by {plural(loan.ahead, 'month')}"
+                f"{f'; saves {money(loan.saved, d.ccy)} in interest' if rated else ''}",
                 fig=fig(overpaid[1], d.ccy),
             )
         )
@@ -899,19 +910,15 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
         DatedRow(
             id="first",
             icon="flag",
-            title=f"Borrowed · first EMI {day_label(first_day, with_year=True)}"
-            if inr
-            else f"First payment · {day_label(first_day, with_year=True)}",
-            note=f"at {rate_text(rate)} over {plural(years, 'year')}"
-            if inr
-            else f"{plural(years, 'year')} at {rate_text(rate)}",
+            title=f"Borrowed · first {'EMI' if inr else 'payment'} {day_label(first_day, with_year=True)}",
+            note=terms if inr or not rated else f"{plural(years, 'year')} {at_rate}".rstrip(),
             fig=fig(d.principal, d.ccy),
         )
     )
     fixed_note = (
-        f" Interest left counts {rate_text(rate)} after the fixed rate ends, since the lender{APOSTROPHE}s variable "
+        f" Interest left counts {rate_text(d.rate)} after the fixed rate ends, since the lender{APOSTROPHE}s variable "
         "rate is not known yet."
-        if fixed
+        if fixed and d.rate is not None
         else ""
     )
     stats_note: str | None
@@ -934,7 +941,12 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
     elif fixed:
         stats_note = (
             "The payment and the end date are worked out from the terms, so they are not edited themselves."
-            f"{fixed_note}"
+            f"{fixed_note if rated else UNRATED}"
+        )
+    elif not rated:
+        stats_note = (
+            f"The {'EMI' if inr else 'payment'} and the end date are worked out from the terms, so they are not edited "
+            f"themselves.{UNRATED}"
         )
     elif inr:
         stats_note = (
@@ -958,7 +970,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             note_icon="square-function" if stats_note else None,
         ),
     ]
-    if inr:
+    if inr and rated:  # both are about its interest
         sections.append(by_year(d, loan, c.today))
         ifs = what_ifs(c, d, loan) if over is None else None
         if ifs is not None:
@@ -969,7 +981,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             title="Events",
             aside=f"{made} EMIs paid" if inr else f"{plural(made, 'payment')} made",
             rows=tuple(events),
-            history=loan_history(d, loan, f"{rate_text(rate)} over {plural(years, 'year')}"),
+            history=loan_history(d, loan, terms),
         )
     )
     if inr:

@@ -70,7 +70,7 @@
 			"aside": "12 payments made",
 			"rows": [
 				{"id": "last", "icon": "calendar-check", "title": "Payment · Fri 2 Oct 2026", "note": "the last on record", "fig": {"amount": "100", "currency": "GBP"}},
-				{"id": "first", "icon": "flag", "title": "First payment · Sun 2 Nov 2025", "note": "1 year at 0%", "fig": {"amount": "1200", "currency": "GBP"}}
+				{"id": "first", "icon": "flag", "title": "Borrowed · first payment Sun 2 Nov 2025", "note": "1 year at 0%", "fig": {"amount": "1200", "currency": "GBP"}}
 			],
 			"history": {
 				"open": "Show all 12 payments",

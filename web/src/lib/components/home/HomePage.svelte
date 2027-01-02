@@ -8,6 +8,7 @@
 	// its own cards' shapes, then reveals in one cascade (MA-390 1c).
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { untrack } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { homeQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
@@ -59,6 +60,11 @@
 	// and should they not arrive, the page is drawn as it was before them.
 	const housed = $derived(hasHouse(home.data?.page));
 	const drawn = $derived(housed ? import('./house/HomeHouse.svelte') : undefined);
+	/** Home was gone back to, so its sheet on a phone stands as it was left. */
+	let back = $state(false);
+	afterNavigate((nav) => {
+		back = nav.type === 'popstate';
+	});
 	/** Its sky while it is read, fetched when it is first drawn: a page with no house never asks for it. */
 	let shape: Promise<typeof import('./house/HouseWait.svelte')> | undefined;
 	const waiting = () => (shape ??= import('./house/HouseWait.svelte'));
@@ -115,7 +121,7 @@
 		{#await drawn}
 			{@render reading()}
 		{:then { default: HomeHouse }}
-			<HomeHouse {choice} foot={home.data.foot} />
+			<HomeHouse {choice} foot={home.data.foot} {back} />
 		{:catch}
 			{@render months(choice, home.data.foot)}
 		{/await}

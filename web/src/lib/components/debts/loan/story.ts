@@ -94,9 +94,13 @@ export interface Dates {
 	/** Where a place lies on it, and the place that a point of it means. */
 	on: (place: number) => number;
 	back: (at: number) => number;
+	/** The place a key turns to, where a step along the ruler is none of the island's: a card has two sides and many days. */
+	key?: (key: string) => number | null;
 }
 
 export interface Story {
+	/** What the picture is, in the middle of a sentence: "the loan". */
+	noun: string;
 	now: number;
 	last: number;
 	/** It is turned over by hand and has no ends, so a place is known by its side alone: a card. */
@@ -105,6 +109,8 @@ export interface Story {
 	still: boolean;
 	at: (place: number) => Tale;
 	near: (part: HoldPart, place: number) => Tale | null;
+	/** The place a part is told of where that is not the one in hand: going near, the island turns to it. */
+	lies?: (part: HoldPart, place: number) => number | null;
 	plates: (place: number) => readonly PlateAsk[];
 	/** The next place that matters, on or back; null where there is none. */
 	step: (place: number, by: 1 | -1, near: HoldPart | null) => number | null;

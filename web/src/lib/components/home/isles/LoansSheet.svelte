@@ -16,11 +16,13 @@
 	import { leftAt, piecesOf, slid } from '../month/cards.ts';
 	import type { HomeChoice } from '../month/choice.svelte.ts';
 	import MonthPill from '../month/MonthPill.svelte';
+	import { bySoonest } from './sky.ts';
 
 	let { choice }: { choice: HomeChoice } = $props();
 	const privacy = usePrivacy();
 	const out = $derived(outOf(choice));
-	const loans = $derived(choice.page.loans);
+	const hidden = $derived(privacy.on || choice.page.house?.even === true);
+	const loans = $derived(hidden ? bySoonest(choice.page.loans) : choice.page.loans);
 	const pieces = $derived(piecesOf(loans, choice.at, privacy.on));
 	const lit = $derived(loans.some((l) => l.cleared !== undefined || l.left.some((x) => x.change !== undefined)));
 

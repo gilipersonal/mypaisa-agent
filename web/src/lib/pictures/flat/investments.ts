@@ -1,7 +1,7 @@
 /** Investments drawn flat (MA-503): the same tower, baskets, bars and briefcase as in 3D (`solid/investments.ts`). */
 import type { InvestmentWhat } from '#lib/wealth/what.ts';
 import type { Corner2 } from '../bench.ts';
-import { BARS, barsOf, levelOf } from '../gain.ts';
+import { BARS, levelOf } from '../gain.ts';
 import type { PicPen } from '../pen.ts';
 import type { Flat } from '../types.ts';
 import {
@@ -368,13 +368,13 @@ const bars: FlatInvestment = (f, o, wide) => {
 	if (c.down) cage(f, c, [-w / 2 + 6, foot + rows * h + 2, w - 10, rows * h * c.down]);
 };
 
-/* ---------- an account that holds others: a briefcase, and a bar standing in it for each ---------- */
+/* ---------- an account that holds others: a briefcase, and the bars standing in it ---------- */
 
 const briefcase: FlatInvestment = (f, o, wide) => {
 	const c = huesOf(f, o, wide);
 	const { small } = f;
 	const rim = small ? 52 : 50;
-	heldBars(f, c, rim, small ? [0.66, 1, 0.8] : BARS.slice(0, barsOf(o)));
+	heldBars(f, c, rim, small ? [0.66, 1, 0.8] : BARS);
 	if (small) {
 		f.rect(c.rust, -50, -rim, 100, rim, 9);
 		f.path(c.ochre, 'M-50 -53H50V-29.1L42 -20.8H-42L-50 -29.1Z');

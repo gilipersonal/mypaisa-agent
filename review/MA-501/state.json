@@ -1,0 +1,954 @@
+{
+ "story": "MA-501",
+ "rounds": 1,
+ "reviewed_sha": "48c70b356da50eb1af1544dff2c0c04056ba77a4",
+ "status": "round 1's fixes are in; round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "48c70b356da50eb1af1544dff2c0c04056ba77a4",
+   "range": "d3a5632b..48c70b35 (everything)",
+   "review_approval": "Yes (Arun, 2 Jan 2027, to: Sync, scan and raise the PR, then review first, or merge once the checks pass?)",
+   "gate_results": [
+    {
+     "command": "the plan-sync gate: selftest, check and pr-files on 48c70b35",
+     "result": "PASS (0 drift; 755 files, 0 unclaimed)"
+    },
+    {
+     "command": "scripts/web_gates.sh, with the audit, on a99a74d8",
+     "result": "PASS (6,831 tests)"
+    },
+    {
+     "command": "the backend's tests but for the integration and stack ones, ruff, pyright and lint-imports on a99a74d8 (his stack was up)",
+     "result": "PASS (8,807 tests); CI ran the whole gate on 48c70b35, PASS"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-194, MA-477 and MA-489",
+     "result": "PASS (13/13, 6/6, 8/8)"
+    },
+    {
+     "command": "CI, jira-key and CodeQL on PR 284",
+     "result": "PASS but for CodeQL's results check, which held five new alerts; fixed with this round"
+    },
+    {
+     "command": "QA by crew:qa-web, four lanes, both engines, on made-up data",
+     "result": "not clean: 8 blocking faults, in review/MA-501/qa.md; fixed with this round"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "QA on an iPhone",
+     "reason": "the iPhone app's own screens wait for Arun's word"
+    },
+    {
+     "gate": "axe and Argos (qa-web.yml)",
+     "reason": "run on GitHub only when Arun asks"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-f201",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:316",
+     "evidence": "With amounts hidden, the size of the large mask on an asset's page still shows how many digits the real figure has.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f202",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/through/Scene.svelte:37",
+     "evidence": "After a correction that adds an earlier date, an asset's page opens on the wrong date: the large figure becomes the price paid and the value's pencil goes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f203",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:586",
+     "evidence": "On an asset's page, Escape after going near a part drops the keyboard's focus on the body.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f204",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/through/Scene.svelte:19",
+     "evidence": "An asset's page never plays its arrival, because Scene's default is the opposite of what its contract says.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f205",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/loan/Stage.svelte:248",
+     "evidence": "On a credit card's page the ruler mostly ignores the arrow keys, and a quick drag to the statement springs back to today.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f206",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/through/finger.ts:58",
+     "evidence": "A mouse pressed near the picture's edge and let go outside it leaves the island turning with no button held.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f207",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/through/Ruler.svelte:69",
+     "evidence": "Arrow keys pressed in quick succession on the ruler are lost, because each counts from where the island is and not from where it is going.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f208",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/through/open.ts:41",
+     "evidence": "The test for whether a device gets 3D is now written in four places, and the copies already differ.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:21018",
+     "evidence": "The pension's graph and the account's curve, both Arun's own earlier picks, are gone, and no record puts that to him as a question; the rows of MA-471 and MA-459 still say the pages keep them.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:20500",
+     "evidence": "MA-501 is marked picked and In Review, but its boards draw 4 of the 15 kinds of record, and the row does not say the other eleven were built with no board.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json (MA-489 notes, last sentence)",
+     "evidence": "The sentence this change adds to MA-489 says the lit figures (MA-492) stay on an asset's page, but they are gone from it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:2576",
+     "evidence": "Three rows tell the stories that will add Home's missing cards to put them in components/home/month/, which Home now draws only when the house picture fails to load.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:21018",
+     "evidence": "Two pieces of left-over work are kept only as \"for later\" in the notes with no issue, and the first wrongly reads as if the browser no longer needs the old drawing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:21800",
+     "evidence": "MA-504's acceptance names the waiting, unreadable and paused states and the viewer's copy, but no board in its row draws them and the row does not say so.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:16508",
+     "evidence": "The rows of MA-473 and MA-465 still describe pages that are no longer drawn that way.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:22479",
+     "evidence": "MA-505's note says debts with no end were not drawn and that the round drew three ways; the round drew four debts, one of them with no end.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/design/artifacts.json:370",
+     "evidence": "The artifact list still says of this round \"nothing picked yet\", though all four picks were made the same day.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c1",
+     "severity": "P1",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2774",
+     "evidence": "Choosing a search result does not do what MA-502's acceptance 3 says, and no record says the line was changed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2233",
+     "evidence": "Section 8.3 still describes Home's old payout card and picks as live, right after a changed sentence that says section 8.4 keeps every fact there.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2254",
+     "evidence": "The records still tell the next stories to add their Home cards to a folder whose page is no longer shown.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:4312",
+     "evidence": "The seed's step lists still say a second run writes nothing, and never mention the new upgrade step.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2504",
+     "evidence": "A changed sentence puts Kind of home in the wrong place among the key details.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2671",
+     "evidence": "Section 8.4 still says an investment account's sheet draws a curve, which this pull request took away.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3714",
+     "evidence": "The closed list of words the browser writes itself leaves out the search and the debt page.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c8",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-month-design.md:122",
+     "evidence": "The contract page for GET /v1/home gives a field a meaning it no longer has, and lacks every field MA-503 and MA-504 added.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/debts-page-design.md:214",
+     "evidence": "Section 14 says nothing sent before has moved, and its own last paragraph says `top` has.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/isles-design.md:3",
+     "evidence": "A changed sentence says Assets draws what is owed as stones, and it does not.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/asset-page-design.md:15",
+     "evidence": "Four smaller sentences no longer match the code.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f101",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home_page.py:609",
+     "evidence": "Home says nothing is left to pay while money is still owed, when what is left is a loan with no payment on record.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f102",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/timeline.py:192",
+     "evidence": "A home's earlier days say what was owed on it then is not on record, although the loan's own page shows it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f103",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/timeline_terms.py:331",
+     "evidence": "A deposit closed early is said to have matured, at the amount it was closed with, once its old maturity day has passed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f104",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/timeline.py:273",
+     "evidence": "A record with only a total put in and an opening day is shown as bought for all of it on that day.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f105",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/timeline.py:217",
+     "evidence": "On a jointly owned home, each owner is told that all of what is left after the loan is theirs.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f106",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/timeline.py:335",
+     "evidence": "A fee on a share or a fund is called money taken out on the ruler, while the same page calls it a fee.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f107",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "ARCHITECTURE.md:2505",
+     "evidence": "ARCHITECTURE puts Kind of home just before Read from, but the page sends it between Scheme or type and In the names of.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f301",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:316",
+     "evidence": "With amounts hidden, the size of the large mask tells how many digits the real figure has.",
+     "status": "fixed",
+     "ledger": "r1-f201"
+    },
+    {
+     "id": "R1-f302",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:159",
+     "evidence": "After a saved correction that adds a date, the page leaves today's figure and stands on an old date.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f303",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/press.ts:35",
+     "evidence": "What a monthly income deposit still has to pay is no longer anywhere on its page.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f304",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/island/plan.ts:299",
+     "evidence": "A monthly income deposit's payouts are not drawn on its island, and the label 'Paid out by then' points at the money put in.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f305",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/press.ts:201",
+     "evidence": "Going near a part at another date shows that day's figure over today's sentence, and the two contradict each other.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f306",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:189",
+     "evidence": "A date chosen before the island's file has arrived leaves the words on one date and the picture on another.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f307",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:260",
+     "evidence": "On a phone, pressing 'All of it' on a record with one date throws the sheet to full height, over the picture.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f308",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:709",
+     "evidence": "On a phone, today's value in pounds stands unlabelled under another date's figures.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f309",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/press.ts:25",
+     "evidence": "A compounding deposit no longer says what it comes to in pounds at maturity, nor what each later year adds.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f310",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/press.ts:189",
+     "evidence": "Pressing one figure can bring up another figure's name and amount.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f311",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/Strip.svelte:71",
+     "evidence": "Figures nobody has pressed are told to a screen reader as pressed when the page opens.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f312",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:679",
+     "evidence": "Each step of the What if slider is read out twice.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f313",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:671",
+     "evidence": "On a laptop, a value's correction that waits or was refused goes out of sight while another date or part is in front.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f314",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/Sheet.svelte:20",
+     "evidence": "The sheet's opening comment still sends the reader to picture/Page.svelte, which this change deletes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/world/house/plan.test.ts:134",
+     "evidence": "With amounts hidden, two loans that end in the same month, or never, still stand in order of size on Home's house, and the test for this holds the wrong thing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/world/house/flat.test.ts:60",
+     "evidence": "No test checks that a loan's cloth is drawn as high as what is owed, in the flat house or the 3D one.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/pictures/solid/investments.test.ts:85",
+     "evidence": "The tests for what an investment gained or lost pass while the drawing shows twice or half the true amount.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/pictures/flat/homes.test.ts:62",
+     "evidence": "The test that a home being built has its walls 'as far as its loan is drawn' passes with the walls upside down in the flat drawing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/pictures/debts-shapes.ts:20",
+     "evidence": "A personal loan's lines and a shopping bag's tags are drawn to fill as the debt is repaid, but no page ever gives them that share, and their tests pass with it reversed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/components/through/page.test.ts:71",
+     "evidence": "Three things the turning island's engine does have no test that would notice them broken: money in against money out, where a payment stands, and no leaning under Reduce Motion.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "docs/trace.json:8928",
+     "evidence": "MA-456's row still says nothing calls upgrade_kind, which this pull request makes false.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "web/CLAUDE.md:186",
+     "evidence": "The rules tell a later story to add Home's missing cards to components/home/month/, where most households would no longer see them.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "web/CLAUDE.md:151",
+     "evidence": "The rules say three things are cleared when a session ends or a member signs out; there are now four.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f401",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/pictures/flat/investment-parts.ts:19",
+     "evidence": "On the islands drawn without 3D, an investment that fell covers much less ground than an equal one that rose, so its size is not true to its amount.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f402",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/pictures/flat/deposits-marks.ts:85",
+     "evidence": "On the islands drawn without 3D, a deposit that pays within the month is drawn at about 74% of the area its amount calls for.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f403",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/world/investments.ts:413",
+     "evidence": "The cut-down picture of a small or late thing is drawn at the full picture's scale, so its area jumps by up to about 30% in 3D and about 20% flat.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f404",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/pictures/homes-form.ts:33",
+     "evidence": "A home being built stands with half its walls up on the island, its card, search and Home, whatever its loan has drawn, while the full list on the same Assets page shows the true share.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f405",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/pictures/tone.ts:58",
+     "evidence": "There is no fallback for a type of record the browser does not know: the picture throws in 3D and flat, so an app still running an older build breaks when the api sends a new word.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f406",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/pictures/tone.ts:68",
+     "evidence": "Two things the pictures are said to tell never reach them: how many an investment account holds, and the age a pension opens.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f407",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/pictures/solid/market-hall.ts:151",
+     "evidence": "The market hall, which was not picked, is built in 3D and flat and used nowhere.",
+     "status": "open"
+    },
+    {
+     "id": "R1-f408",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/world/flat/layout.ts:211",
+     "evidence": "The flag that says a deposit pays within the month is worked out on the device's UTC day, not the household's day in London.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f601",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/EachMonth.svelte:54",
+     "evidence": "The Each month card says \"£0 nothing more to pay\" while loans with no payment on record are still owed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f602",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/ReadyCard.svelte:99",
+     "evidence": "The calendar leaves show a day and month with no year, so money due in 2029, 2031 and 2033 reads as due within months.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f603",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/MadeOf.svelte:64",
+     "evidence": "What each kind gained or lost, and how many records it has, are gone from Home.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f604",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/PayoutsSheet.svelte:100",
+     "evidence": "In a member's view, the payouts sheet lists the first five at that member's share and the rest as whole records, in one list with nothing to say so.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f605",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/LargestCrates.svelte:74",
+     "evidence": "The largest no longer say whose part the amount is or where the record is held, so two crates can read alike and half a home looks like all of it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f606",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/ReadyCard.svelte:104",
+     "evidence": "A payout that is only today's value or a policy's sum assured is shown as plain money paid on its day, and is added to Ready to spend without a word.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f607",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/MonthStrip.svelte:113",
+     "evidence": "Pressing the next-loan button for the last end removes the button under the keyboard, and the focus is lost.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f608",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/ReadyCard.svelte:77",
+     "evidence": "The live region holds the rolling digits, so a screen reader can be told amounts that no record holds.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f609",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/door.ts:40",
+     "evidence": "The door's 380 ms timer is never cancelled, so leaving Home another way during it still opens the pressed page.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f610",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/PayoutsSheet.svelte:73",
+     "evidence": "The payouts sheet leaves out an account's last digits and how soon a payout is, which Home used to show.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f501",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/level/clear.ts:109",
+     "evidence": "A loan closed with a balance still on its record is told as paid off, with wrong figures on the way.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f502",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/hold/places.ts:270",
+     "evidence": "An open loan whose rate is on record is told that its rate is not on record.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f503",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/card/story.ts:97",
+     "evidence": "A card says 'Paid in full', or 'Still owed £0', where its record says something else.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f504",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/level/clear.ts:45",
+     "evidence": "A paid-off loan known only by dated balances can be dragged to a dark, chained rock while the words still say 'Nothing owed today, £0'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f505",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/loan/repays.ts:61",
+     "evidence": "A payment that does not cover its interest is said to have no rate on record, when the rate is there.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f506",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/card/story.ts:72",
+     "evidence": "The card's ruler does not answer the arrow keys, and on a statement's own day its slider names the wrong side.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f507",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/debt_sheet.py:605",
+     "evidence": "A loan read on several days is still told that it has one balance on record and that a chart will start.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f508",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/level/clear.ts:269",
+     "evidence": "On a paid-off loan the last payment's row is ringed a month too early.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f509",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/card/story.ts:77",
+     "evidence": "A card paid on no recorded day is drawn on the horizon as owed in full until today, and falling today.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f510",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/loan/repays.ts:176",
+     "evidence": "'Borrowed, Mar 2025' names the month of the first payment as the month the loan was taken.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f511",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/loan/repays.ts:304",
+     "evidence": "A loan that is behind its first plan is shown 'Below the first plan' with a minus amount.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f512",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/loan/Stage.svelte:479",
+     "evidence": "A screen reader is told that a credit card's picture is 'the island that is the loan'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f701",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/debts.ts:32",
+     "evidence": "The search on Debts says a debt's end wrongly when the record's own end is not the one the sum reaches.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f702",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/letters.ts:83",
+     "evidence": "A word spelt right is taken for a different word, so the search gives wrong records instead of the nearest type or the other page.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f704",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/match.ts:62",
+     "evidence": "While amounts are hidden, an amount written in a record's name can still be found by typing it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f703",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/auth/session.ts:160",
+     "evidence": "\"Looked at lately\" stays on the device for the next member when a session ends without the app seeing it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f705",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/page/DebtsRange.svelte:463",
+     "evidence": "On Debts, choosing a type of loan goes to one loan only, not to that type with its records.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f713",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/styles/search.css:1188",
+     "evidence": "On the narrow layout, a keyboard moves through the answers with nothing on screen showing where it is.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f706",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/isles/AssetsIsles.svelte:223",
+     "evidence": "There is no search at all with five records or fewer, and no record of the plan says so.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f707",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/isles/AssetsIsles.svelte:246",
+     "evidence": "\"See it on the picture\" drops what a kind was narrowed by, so more records are shown than were found.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f710",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/OptionView.svelte:61",
+     "evidence": "A screen reader is not told when an answer ends, nor the facts on the best answer, though both are drawn.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f711",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/Answers.svelte:298",
+     "evidence": "The list of answers also holds text, buttons and a link, and the advice for \"nothing found\" is not announced.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f709",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/letters.ts:92",
+     "evidence": "After a misspelling the page shows a cut-down word that is not a word.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f708",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/match.ts:270",
+     "evidence": "Some answers give no reason for being there, and some words shown on a record find nothing.",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 2, on Arun's yes: the fixes of round 1 and their joins, git diff 48c70b35..HEAD; lanes a, b, c, d and f"
+  }
+ ]
+}

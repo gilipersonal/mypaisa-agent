@@ -7,7 +7,7 @@ import { seen, type Look } from '../../through/camera.ts';
 import type { Pose, Put, SolidBody } from '../../through/types.ts';
 import { dropped, faded } from './flat/thing.ts';
 import { islandOf, type Island } from './isle.ts';
-import { balances, deposit, single, term, TIMES } from './testing.ts';
+import { balances, deposit, payouts, single, TIMES } from './testing.ts';
 
 const WHATS = Object.keys(TIMES) as AssetWhat[];
 const at = (pos: number, more: Partial<Pose> = {}): Pose => ({
@@ -162,7 +162,7 @@ describe('MA-501: the parts of an island', () => {
 			['mutual_fund', balances('value', 60)],
 			['investment_account', balances('balance', 60, 90)],
 			['fixed_deposit', deposit(60, 30)],
-			['mis', term('payout', 40, 20)]
+			['mis', payouts(41, 20)]
 		] as const) {
 			const crowd = isle(what, { time });
 			const count = (shapes: readonly Shape[]) => shapes.filter((s) => s.at['data-place'] !== undefined).length;

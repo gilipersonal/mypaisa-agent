@@ -322,6 +322,21 @@ def test_ma503_a_home_with_none_on_record_says_the_word_in_use_and_what_it_is_fr
     assert form.edit.note.startswith("One word: house, flat, villa or plot.")
 
 
+def test_ma503_r1_f107_the_kind_of_home_comes_after_the_scheme_and_before_the_names() -> None:
+    _, a = read()
+    assert [r.label for r in details_of(asset(a, "home")).rows] == [
+        "Account number",
+        "Held with",
+        "Scheme or type",
+        "Kind of home",
+        "In the names of",
+        "Opened",
+        "Matures or ends",
+        "Nominee",
+        "Read from",
+    ]
+
+
 def test_ma503_a_home_told_what_it_is_says_it_with_no_note() -> None:
     _, a = read()
     form = row(details_of(asset(changed(a, "pune", attrs={"form": "villa"}), "pune")), "form")

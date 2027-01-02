@@ -74,7 +74,8 @@ export function umbrella(
 	});
 }
 
-/** When it pays within the month a flag flies at x from `foot`, and the thing makes room for it. */
+/** When it pays within the month a flag flies at x from `foot`, and the thing makes room for it in its box. On an island it
+ * has none: it keeps the size that says its amount, and the flag, as large against it, goes over it. */
 export const flying =
 	(x: number, foot: number, draw: Flat): Flat =>
 	(f, o) => {
@@ -82,9 +83,17 @@ export const flying =
 			draw(f, o);
 			return;
 		}
+		const flag = (): void => {
+			f.line('tone-dark', way`M${x} ${foot + 4}V-100`, f.small ? 4 : 2.4);
+			f.path('gold', way`M${x} -101L${x + (f.small ? 22 : 18)} -94L${x} -86Z`);
+		};
+		if (o.free) {
+			draw(f, o);
+			f.group('scale(1.19)', flag);
+			return;
+		}
 		f.group('scale(.84)', () => {
 			draw(f, o);
 		});
-		f.line('tone-dark', way`M${x} ${foot + 4}V-100`, f.small ? 4 : 2.4);
-		f.path('gold', way`M${x} -101L${x + (f.small ? 22 : 18)} -94L${x} -86Z`);
+		flag();
 	};

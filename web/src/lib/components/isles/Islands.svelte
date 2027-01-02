@@ -101,15 +101,6 @@
 		return world?.order(kind) ?? [];
 	}
 
-	/** Where a record's thing is on the screen now: a square with its feet on the thing's own; null while it is not drawn. */
-	export function place(id: string): { x: number; y: number; w: number } | null {
-		const box = world?.at(id)?.box;
-		const at = host?.getBoundingClientRect();
-		if (!box || !at) return null;
-		const w = Math.max(box.r - box.l, box.b - box.t);
-		return { x: at.left + (box.l + box.r - w) / 2, y: at.top + box.b - w, w };
-	}
-
 	function darkNow(node: HTMLElement): boolean {
 		const forced = node.closest('.t-dark, .t-light');
 		return forced ? forced.classList.contains('t-dark') : window.matchMedia('(prefers-color-scheme: dark)').matches;

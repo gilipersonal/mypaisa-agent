@@ -139,8 +139,7 @@ function open(over: Partial<Subject<Part>> = {}, o: Partial<ThroughOptions> = {}
 }
 const wearing = (name: string): number => page.host.all(name).length;
 const press = (x: number, y: number, more: object = {}): void => {
-	page.host.fire('pointerdown', { clientX: x, clientY: y, ...more });
-	page.host.fire('pointerup', { clientX: x, clientY: y, ...more });
+	for (const event of ['pointerdown', 'pointerup', 'click']) page.host.fire(event, { clientX: x, clientY: y, ...more });
 };
 
 describe('who draws', () => {
@@ -403,6 +402,28 @@ describe('the finger on it', () => {
 		expect(said.map(([event]) => event)).toEqual(['grab', 'stop']);
 		expect(said.some(([event]) => event === 'part')).toBe(false);
 	});
+	it('MA-504 QA-h1: a tap is one press, and only its click says it, for what opens under the finger would get that', () => {
+		const { said } = open();
+		const at = { clientX: 200, clientY: 150 };
+		const presses = () => said.filter(([event]) => event === 'part').length;
+		const lift = (): void => {
+			page.host.fire('pointerdown', at);
+			page.host.fire('pointerup', at);
+		};
+		lift();
+		expect(presses()).toBe(0);
+		page.host.fire('click', at);
+		page.host.fire('click', at);
+		expect(presses()).toBe(1);
+		// Safari gave the tap to the button beside it: that one acts, and the picture does not too
+		lift();
+		expect(page.host.fire('click', { ...at, target: new PageNode('button') }).preventDefault).not.toHaveBeenCalled();
+		// a tap with no click is none, and the next finger does not say it
+		lift();
+		page.host.fire('pointerdown', { target: new PageNode('input') });
+		page.host.fire('click', at);
+		expect(presses()).toBe(1);
+	});
 	it('MA-501: more down than sideways is the page being scrolled', () => {
 		const { through, said } = open();
 		drag(20, 120);
@@ -422,6 +443,24 @@ describe('the finger on it', () => {
 		page.host.fire('pointercancel');
 		page.run(1000);
 		expect(through.here).toBe(3);
+	});
+	it('MA-501 R1-f206: a mouse let go outside the picture turns nothing when it comes back', () => {
+		const { through, said } = open();
+		const mouse = { pointerType: 'mouse', button: 0 };
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 397, clientY: 150 });
+		for (const clientX of [380, 200]) {
+			page.host.fire('pointermove', { ...mouse, buttons: 0, clientX, clientY: 150 });
+			page.run(16);
+		}
+		expect([through.here, said, page.host.classList.has('is-held')]).toEqual([3, [], false]);
+		// one that was turning it already lets go of it, and it settles on a date
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 200, clientY: 150 });
+		page.host.fire('pointermove', { ...mouse, buttons: 1, clientX: 290, clientY: 150 });
+		page.host.fire('pointermove', { ...mouse, buttons: 0, clientX: 380, clientY: 150 });
+		page.run(1000);
+		expect(page.host.classList.has('is-held')).toBe(false);
+		expect(said.map(([event]) => event)).toEqual(['grab', 'stop']);
+		expect(Number.isInteger(through.here)).toBe(true);
 	});
 	it('MA-501: a slider over it keeps its own drags, and a button its own press', () => {
 		const { through, said } = open();

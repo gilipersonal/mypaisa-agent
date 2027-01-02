@@ -1,0 +1,233 @@
+{
+	"id": "under_interest",
+	"kind": "debt",
+	"over": "Personal loan · UK · Akash’s",
+	"title": "Personal loan · Harbour",
+	"sub": "Ends Jun 2027",
+	"value": {"amount": "12000", "currency": "GBP"},
+	"valueNote": "left to pay",
+	"line": "£12,000 left to pay at 6%, £40 a month.",
+	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Ends Jun 2027"}],
+	"admin": true,
+	"ask": "Ask about Personal loan · Harbour",
+	"update": "Update Personal loan · Harbour",
+	"sections": [
+		{"kind": "single", "title": "One balance on record", "text": "A line needs two. The chart starts with the next statement."},
+		{
+			"kind": "stats",
+			"title": "The loan",
+			"aside": "tap the rate to correct it",
+			"cols": 4,
+			"stats": [
+				{"id": "payment", "label": "Payment", "fig": {"amount": "40", "currency": "GBP"}, "note": "a month · not autopay"},
+				{
+					"id": "rate",
+					"label": "Rate",
+					"text": "6%",
+					"note": "interest only, until it is paid off",
+					"edit": {
+						"recordId": "under_interest",
+						"field": "rate",
+						"kind": "rate",
+						"label": "Rate, a year",
+						"current": "6",
+						"unit": "%",
+						"note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the payment stays as recorded."
+					}
+				},
+				{"id": "ends", "label": "Ends", "text": "Jun 2027", "note": "the planned payoff"},
+				{"id": "interest", "label": "Interest left", "fig": {"amount": "360", "currency": "GBP"}, "note": "at 6%"}
+			]
+		},
+		{
+			"kind": "events",
+			"title": "Events",
+			"aside": "2 events",
+			"rows": [
+				{
+					"id": "next",
+					"icon": "bell",
+					"title": "Next: Fri 8 Jan",
+					"note": "MyPaisa asks: was January’s payment paid?",
+					"fig": {"amount": "40", "currency": "GBP"},
+					"chip": {"tone": "info", "text": "Due"}
+				},
+				{
+					"id": "payoff",
+					"icon": "calendar-range",
+					"title": "Planned payoff · Jun 2027",
+					"note": "what is left is cleared then; on the Projection as a milestone",
+					"text": "to come"
+				}
+			]
+		},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "under_interest",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "under_interest",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "under_interest",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "under_interest",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{
+					"id": "matures",
+					"label": "Matures or ends",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "under_interest",
+						"field": "ends",
+						"kind": "date",
+						"label": "Matures or ends",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Anything worked out from the date follows it."
+					}
+				},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
+		"title": "Personal loan",
+		"by": "Harbour",
+		"tone": "c3",
+		"who": "Akash’s",
+		"end": {
+			"how": "payoff",
+			"say": [{"text": "Its payment does not cover the interest. What is left is cleared in Jun 2027, the planned payoff."}],
+			"month": "2027-06",
+			"label": "Jun 2027",
+			"lump": {"amount": "12000", "currency": "GBP"},
+			"frees": {"amount": "40", "currency": "GBP"}
+		},
+		"draw": {
+			"kind": "loan",
+			"way": "level",
+			"top": {"amount": "12000", "currency": "GBP"},
+			"topIs": "today",
+			"leftY": 1.0,
+			"toCome": 6,
+			"toGo": 6,
+			"since": "today",
+			"months": [
+				{
+					"month": "2027-01",
+					"label": "Jan 2027",
+					"left": {"amount": "12000", "currency": "GBP"},
+					"leftY": 1.0,
+					"n": 1,
+					"paid": {"amount": "40", "currency": "GBP"},
+					"pay": {"fig": {"amount": "40", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-02",
+					"label": "Feb 2027",
+					"left": {"amount": "12000", "currency": "GBP"},
+					"leftY": 1.0,
+					"n": 2,
+					"paid": {"amount": "80", "currency": "GBP"},
+					"pay": {"fig": {"amount": "40", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-03",
+					"label": "Mar 2027",
+					"left": {"amount": "12000", "currency": "GBP"},
+					"leftY": 1.0,
+					"n": 3,
+					"paid": {"amount": "120", "currency": "GBP"},
+					"pay": {"fig": {"amount": "40", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-04",
+					"label": "Apr 2027",
+					"left": {"amount": "12000", "currency": "GBP"},
+					"leftY": 1.0,
+					"n": 4,
+					"paid": {"amount": "160", "currency": "GBP"},
+					"pay": {"fig": {"amount": "40", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-05",
+					"label": "May 2027",
+					"left": {"amount": "12000", "currency": "GBP"},
+					"leftY": 1.0,
+					"n": 5,
+					"paid": {"amount": "200", "currency": "GBP"},
+					"pay": {"fig": {"amount": "40", "currency": "GBP"}}
+				},
+				{
+					"month": "2027-06",
+					"label": "Jun 2027",
+					"left": {"amount": "0", "currency": "GBP"},
+					"leftY": 0.0,
+					"n": 6,
+					"paid": {"amount": "240", "currency": "GBP"},
+					"pay": {"fig": {"amount": "40", "currency": "GBP"}}
+				}
+			],
+			"marks": [{"id": "next", "day": "2027-01-08"}, {"id": "payoff", "day": "2027-06"}],
+			"course": 0.8333,
+			"read": "2026-12-24"
+		}
+	}
+}

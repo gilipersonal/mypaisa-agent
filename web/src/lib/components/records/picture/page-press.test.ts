@@ -151,7 +151,7 @@ describe('MA-489 1a: what a press hands back', () => {
 		expect(page(sheet, queueOf(), { hidden: true })).not.toContain(TestIDs.pictureTry);
 	});
 
-	it('MA-501: a date that an event happened on takes the picture there, and the date in front is pressed', () => {
+	it('MA-501 R1-f311: a date that an event happened on takes the picture there, and the one in front is the current one', () => {
 		const fd = golden('assets/asset.akash.sbi_fd.GBP');
 		const events = fd.sections.find((s) => s.kind === 'events')?.rows ?? [];
 		const day =
@@ -170,8 +170,9 @@ describe('MA-489 1a: what a press hands back', () => {
 		const time = { shows: 'plain' as const, here: 1, today: 1, stops: [stop(day, 0), stop('Mon 1 Jun 2026', 1)] };
 		const html = page({ ...fd, picture: { ...fd.picture, time } });
 		expect(day).not.toBe('');
-		expect(html).toMatch(
-			new RegExp(`<button[^>]*class="ap-ev"[^>]*aria-pressed="false"[^>]*data-testid="${IDS.event}"`)
-		);
+		const rows = (now: string) => [...now.matchAll(new RegExp(`<button[^>]*data-testid="${IDS.event}"[^>]*>`, 'g'))];
+		expect(rows(html).map(([row]) => /aria-(pressed|current)/.test(row))).toEqual([false]);
+		const there = page({ ...fd, picture: { ...fd.picture, time: { ...time, here: 0 } } });
+		expect(rows(there)[0]?.[0]).toContain('aria-current="date"');
 	});
 });

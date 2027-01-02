@@ -294,7 +294,7 @@ function fundSections(
 			icon: 'calendar-check',
 			title: `SIP · ${dayLabel(newest, true)}`,
 			note: `went through, ${adminName(h)} said so`,
-			fig: fig(amount, a.ccy, '−')
+			fig: fig(amount, a.ccy, '+')
 		});
 	}
 	if (before) {
@@ -303,7 +303,7 @@ function fundSections(
 			icon: 'calendar-check',
 			title: `SIP · ${dayLabel(before, true)}`,
 			note: 'went through',
-			fig: fig(amount, a.ccy, '−')
+			fig: fig(amount, a.ccy, '+')
 		});
 	}
 	if (n > 0) {
@@ -312,7 +312,7 @@ function fundSections(
 			icon: 'flag',
 			title: `First SIP · ${dayLabel(first, true)}`,
 			note: `${String(n)} in all, ${money(amount, a.ccy)} each`,
-			fig: fig(amount, a.ccy, '−')
+			fig: fig(amount, a.ccy, '+')
 		});
 	}
 	sections.push(

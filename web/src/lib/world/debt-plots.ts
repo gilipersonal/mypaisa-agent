@@ -36,7 +36,7 @@ const LAID: Record<DebtPicWhat, readonly [Plot, Plot?]> = {
 };
 
 /** What of a debt's look says where it stands. */
-export type Placed = Pick<DebtLook, 'what'> & Partial<Pick<DebtLook, 'nth' | 'where' | 'form'>>;
+export type Placed = Pick<DebtLook, 'what'> & Partial<Pick<DebtLook, 'nth' | 'where' | 'form' | 'repaid'>>;
 
 export function plotOf({ what, nth = 0 }: Placed): Plot {
 	const [first, second = first] = LAID[what];
@@ -46,11 +46,12 @@ export function plotOf({ what, nth = 0 }: Placed): Plot {
 /** What its picture is told: where no country is known, each picture stands in its own. The second car is a van. */
 export function pictured(look: Placed): Look {
 	const plot = plotOf(look);
-	const { where, form } = look;
+	const { where, form, repaid } = look;
 	return {
 		id: plot,
 		country: where === undefined ? undefined : countryFor(where),
-		form: plot === 'van' ? 'van' : form
+		form: plot === 'van' ? 'van' : form,
+		...(repaid !== undefined && { full: repaid })
 	};
 }
 

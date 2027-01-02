@@ -8,9 +8,9 @@ from typing import Final, Literal, NamedTuple
 
 from mypaisa_agent.domain.assets import LiquidityId, NatureId, Tags
 from mypaisa_agent.domain.home import Holding
-from mypaisa_agent.domain.kinds import Liquidity
+from mypaisa_agent.domain.kinds import EventType, Liquidity
 from mypaisa_agent.domain.numbers import decimal_text
-from mypaisa_agent.domain.records import RecordStatus
+from mypaisa_agent.domain.records import Event, RecordStatus
 from mypaisa_agent.wealth.valuation import PENSIONS
 from mypaisa_agent.wealth.words import day_label, day_parts
 
@@ -44,6 +44,29 @@ SIDE_OF: Final[Mapping[LiquidityId, CardTotal]] = {
 def ended_of(holding: Holding) -> str | None:
     """How a record that is over is said, "closed" or "sold"; None for one that is open or has matured."""
     return ENDED[holding.state.status][0] if holding.state.status in ENDED else None
+
+
+def ended_on(holding: Holding, events: Sequence[Event]) -> str | None:
+    """The day a record was closed or sold: its closure's own, or with none on record the last day it had a figure."""
+    if ended_of(holding) is None:
+        return None
+    closed = [e.effective_date for e in events if e.type is EventType.CLOSURE]
+    return (closed[-1] if closed else holding.state.as_of).isoformat()
+
+
+def ran_until(holding: Holding, events: Sequence[Event], today: str) -> str:
+    """The last day a record ran: today, or the day it was closed or sold. Nothing is paid out and no interest is added
+    after it."""
+    return min(today, ended_on(holding, events) or today)
+
+
+def ended_early(holding: Holding, events: Sequence[Event]) -> bool:
+    """Whether a record was closed or sold before the day it was to mature, so that it never did, whatever day it is
+    read on. One that somebody said had matured did."""
+    ended, matures = ended_on(holding, events), holding.state.attrs.get("maturity_date")
+    if ended is None or not isinstance(matures, str) or any(e.type is EventType.MATURITY for e in events):
+        return False
+    return ended < matures
 
 
 def was_due(holding: Holding, today: str) -> bool:

@@ -50,17 +50,21 @@ export function half(corners: readonly Corner2[], level: number, over: boolean):
 	});
 }
 
+/** The bars in a briefcase, of uneven height so that they claim no climb. There are always five: they stand for what it
+ * holds, and never for how many that is. */
+export const BARS = [0.66, 0.9, 0.74, 1, 0.8] as const;
+
 /* ---------- what stands for what it holds ---------- */
 
-/** The bars in a briefcase, of uneven height so that they claim no climb. */
-export const BARS = [0.66, 0.9, 0.74, 1, 0.8, 0.94, 0.7] as const;
-
-/** How many of them stand in it: five when nobody says. */
-export const barsOf = (o: InvestmentLook): number => (!o.hidden && o.n ? clamp(Math.round(o.n), 1, BARS.length) : 5);
+/** What a market hall is told besides. */
+export interface HallLook extends InvestmentLook {
+	/** How many things it holds. */
+	n?: number | undefined;
+}
 
 /** The stalls of a market hall: how many arches it has, and how many of them are open. One with nothing behind it has its
  * shutter down; when nobody says, all are open, with nothing set out. */
-export function stallsOf(o: InvestmentLook): { arches: number; open: number; stocked: boolean } {
+export function stallsOf(o: HallLook): { arches: number; open: number; stocked: boolean } {
 	const holds = !o.hidden && o.n ? Math.max(1, Math.round(o.n)) : 0;
 	const arches = clamp(holds, 5, 7);
 	return { arches, open: holds || arches, stocked: holds > 0 };

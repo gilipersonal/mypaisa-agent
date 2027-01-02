@@ -126,7 +126,7 @@
 		if (node) {
 			// with more owed than owned none of the front is finished, and the board stands at the house itself
 			const own = finished?.seen ? finished.box : whole;
-			put('ours', oursBoard(own, sizeOf(node), ground, low ? 8 : 18, tight ? 18 : 22));
+			put('ours', oursBoard(own, sizeOf(node), ground, low ? 8 : 18, tight ? 18 : 22, over));
 		}
 		const placed = rightBoards(rightOnes(high), ground, {
 			under: over,
@@ -243,7 +243,7 @@
 			}}
 		>
 			<span>{loan.short}</span>
-			{#if left}<b><Short fig={left} /></b>{/if}
+			{#if left}<b style:--n={size(left)}><Short fig={left} /></b>{/if}
 		</button>
 	{/each}
 	{#if sign}

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// What is ready to spend, and what pays in next (MA-504, h1): three leaves of a calendar. Turned over, a leaf's money
 	// goes up to the figure, which the api has worked out for that day, and a month ahead turns the leaves of the days
-	// before it. Under them are what is still to come, lit for the total will rise by it (MA-492), and what it all comes to
+	// before it. A leaf names its year when that is another one, and says when its day has gone by or its sum is not the
+	// plain one of a deposit. Under them are what is still to come, lit for the total will rise by it (MA-492), and what it all comes to
 	// at maturity. The ready sum is the household's whoever's part is picked, and the card says so.
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -14,7 +15,7 @@
 	import { daysOf, isDayPaid, type PayDay } from '../month/leaves.ts';
 	import { rolled } from '../month/rolled.svelte.ts';
 	import { flyTo } from './fly.ts';
-	import { dayName, payoutsIn, paysOn, readyAfter, whoseOn } from './house.ts';
+	import { dayName, guessedIn, payoutsIn, paysOn, readyAfter, saysOf, whoseOn } from './house.ts';
 	import Short from './Short.svelte';
 
 	let {
@@ -37,10 +38,12 @@
 	const rest = $derived([stat('to_come'), stat('maturity')].flatMap((s) => s ?? []));
 	const days = $derived(daysOf(page.payouts?.items ?? []).slice(0, LEAVES));
 	const count = $derived(payoutsIn(page));
+	const dated = $derived(days.some((day) => day.leaf.year !== undefined));
 
 	/** How many leaves are turned, from the first. */
 	let turned = $derived(choice.ahead ? days.filter((day) => isDayPaid(day, choice.at)).length : 0);
 	const day = $derived(turned > 0 ? days[turned - 1] : undefined);
+	const guessed = $derived(guessedIn(days.slice(0, turned)));
 	const sum = $derived(readyAfter(day) ?? ready?.fig);
 	const figure = rolled(
 		() => ({ currency: sum?.currency ?? 'GBP', figures: [sum?.amount ?? '0'] }),
@@ -75,14 +78,17 @@
 			{/if}
 		</div>
 		<p class="hh-lead" data-testid={TestIDs.homeStat} data-stat="ready" aria-live="polite">
-			<b bind:this={lead}><Amount fig={shown} /></b>
+			<!-- the digits roll on their way; a screen reader is told the one they come to -->
+			<b aria-hidden="true" bind:this={lead}><Amount fig={shown} /></b>
+			<span class="sr-only"><Amount fig={sum ?? shown} /></span>
 			<span>
 				{#if day && !readyAfter(day)}and <Amount fig={day.rows[day.rows.length - 1]?.soFar ?? ready.fig} /> more by
-					{dayName(day)}{:else if day}after {dayName(day)}{:else if part}the whole household{:else}{ready.note}{/if}
+					{dayName(day)}{:else if day}after {dayName(day)}{:else if part}the whole household{:else}{ready.note}{/if}{#if guessed},
+					with {guessed} at today’s value{/if}
 			</span>
 		</p>
 		{#if days.length > 0}
-			<div class="hh-leaves">
+			<div class="hh-leaves" class:dated>
 				{#each days as of, i (of.on)}
 					{@const fig = gets(of)}
 					<button
@@ -96,14 +102,22 @@
 						}}
 					>
 						<span class="hh-leaf" aria-hidden="true">
-							<span class="hh-front"><i>{of.leaf.month}</i><b>{of.leaf.day}</b></span>
+							<span class="hh-front">
+								<i>{of.leaf.month}</i><b>{of.leaf.day}</b>{#if of.leaf.year}<small>{of.leaf.year}</small>{/if}
+							</span>
 							<span class="hh-back-of"><Check class="lc" /></span>
 						</span>
 						<span class="sr-only">{of.words},</span>
 						<b>
 							{#if fig}<Short {fig} most={8} />{:else}{of.rows.length} payouts{/if}
 						</b>
-						<span class="hh-who">{whoseOn(of)}</span>
+						<span class="hh-by">
+							<span class="hh-who">{whoseOn(of)}</span>
+							{#each saysOf(of) as says (says)}
+								<!-- the day's own words have said that it was due -->
+								<span aria-hidden={says === 'was due' || undefined}>{says}</span>
+							{/each}
+						</span>
 					</button>
 				{/each}
 			</div>

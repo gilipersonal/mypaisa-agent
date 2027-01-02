@@ -5,6 +5,7 @@
 	// (`children`) say everything in it. They live in the same box, so that a finger that starts on a label still turns it.
 	import './through.css';
 	import { untrack } from 'svelte';
+	import { Openings } from './again.ts';
 	import { openThrough } from './open.ts';
 	import type { ScenePropsOf, SubjectOf, ThroughOf } from './types.ts';
 
@@ -16,14 +17,14 @@
 		lit = null,
 		near = $bindable(null),
 		onleave,
-		arrive = false,
+		arrive,
 		onready,
 		children
 	}: ScenePropsOf<P> = $props();
 
 	let host = $state<HTMLElement>();
 	let through = $state.raw<ThroughOf<P> | null>(null);
-	let arrived = false;
+	const openings = new Openings();
 	/** One place alone: there is nothing to take hold of but the sun. */
 	const one = $derived(subject.dial.last === 0 && !subject.dial.whole);
 
@@ -33,8 +34,7 @@
 	}
 	function open(node: HTMLElement, what: SubjectOf<P>): () => void {
 		const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-		// another subject in the same place (a record was changed) opens where the last one stood
-		const place = through?.to;
+		const { place, arrives } = openings.next(what, arrive);
 		const made = openThrough(what, {
 			host: node,
 			night: darkNow(node),
@@ -54,11 +54,11 @@
 		const classes = new MutationObserver(theme);
 		classes.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 		through = made;
+		openings.opened(what, made);
 		onready(made);
 		if (near !== null) void made.near(near, 0);
 		made.light(lit);
-		if (arrive && !arrived) void made.arrive();
-		arrived = true;
+		if (arrives) void made.arrive();
 		return () => {
 			scheme.removeEventListener('change', theme);
 			classes.disconnect();

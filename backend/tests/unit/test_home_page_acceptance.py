@@ -502,7 +502,7 @@ def ends_agree(page: HomeMonths, loan: HomeLoan, s: Sums) -> Faults:
     if str(attrs.get("planned_payoff") or clears)[:7] < clears:
         want = "Taken as cleared"
     else:
-        want = "Paid off" if on_record > clears else "Ends"
+        want = "Clears" if on_record > clears else "Ends"
     if loan.ends != f"{want} {label}":
         yield f"{loan.id} says {loan.ends!r} beside {label!r}, with {on_record!r} on record"
     if at < len(page.months) and at > 1 and label != page.months[at].label:
@@ -579,7 +579,8 @@ def axis_agrees(xs: Sequence[ChartTick], ys: Sequence[ChartTick], page: HomeMont
 
 
 def payouts_agree(page: HomeMonths, s: Sums) -> Faults:
-    """§3.8: what pays out, the soonest first, and what each adds."""
+    """§3.8: what pays out, the soonest first, and what each adds: the first five and the rest of the fifth's day, then
+    every later one, which adds on to them (MA-504)."""
     due = sorted(
         ((str(day), x) for x in s.side(Side.ASSET) if (day := x.state.attrs.get("maturity_date")) is not None),
         key=lambda pair: pair[0],
@@ -588,14 +589,15 @@ def payouts_agree(page: HomeMonths, s: Sums) -> Faults:
         if due:
             yield f"{len(due)} deposits have a day to pay out, and the page lists none"
         return
-    items = page.payouts.items
-    if (len(items), page.payouts.more) != (min(5, len(due)), max(0, len(due) - 5)):
-        yield f"{len(items)} payouts and {page.payouts.more} more, of {len(due)}"
-    if [day_read(p.day).isoformat() for p in items] != [day for day, _ in due[:5]]:
-        yield f"the payouts are on {[p.day for p in items]}"
+    items, later = page.payouts.items, page.payouts.rest
+    soonest = len([day for day, _ in due if day <= due[:5][-1][0]])
+    if (len(items), len(later), page.payouts.more) != (soonest, len(due) - soonest, len(later)):
+        yield f"{len(items)} payouts and {len(later)} later, called {page.payouts.more}, of {len(due)}"
+    if [day_read(p.day).isoformat() for p in (*items, *later)] != [day for day, _ in due]:
+        yield f"the payouts are on {[p.day for p in (*items, *later)]}"
     by_id = {x.record.record_id: x for _, x in due}
     so_far = ZERO
-    for p in items:
+    for p in (*items, *later):
         x = by_id[p.id]
         so_far += p.gets.amount
         if p.so_far.amount != so_far:
@@ -606,17 +608,17 @@ def payouts_agree(page: HomeMonths, s: Sums) -> Faults:
         if (p.note is None) != (s.later(x, "at_maturity") is not None):
             yield f"{p.id} gets a figure noted {p.note!r}"
         yield from payout_day_agrees(p.id, p.day, p.at_month, s.h.today, len(page.months) - 1)
-        yield from payout_shown_agrees(p, page.payouts.total.amount, s.h.today)
-    if page.payouts.total.amount != so_far:
-        yield f"the payouts add up to {so_far}, and the page says {page.payouts.total.amount}"
+        yield from payout_shown_agrees(p, page.payouts.total.amount if p in items else None, s.h.today)
+    if (listed := sum_of([p.gets.amount for p in items])) != page.payouts.total.amount:
+        yield f"the soonest add up to {listed}, and the page says {page.payouts.total.amount}"
 
 
-def payout_shown_agrees(p: Payout, total: Decimal, today: date) -> Faults:
-    """MA-481: the leaf's own day, how far it is, and how large the payout is beside the others."""
+def payout_shown_agrees(p: Payout, total: Decimal | None, today: date) -> Faults:
+    """MA-481: the leaf's own day, how far it is, and how large one of the soonest is beside the others, `total`."""
     day = day_read(p.day)
     if (p.on, p.days) != (day.isoformat(), (day - today).days):
         yield f"{p.id} is on {p.on}, {p.days} days ahead, and says {p.day!r}"
-    if p.share is None or (total and round(p.share * total) != p.gets.amount):
+    if (p.share is None) != (total is None) or (total and p.share and round(p.share * total) != p.gets.amount):
         yield f"{p.id} is {p.share} of {total}, and gets {p.gets.amount}"
 
 
@@ -723,7 +725,7 @@ def largest_agrees(p: Pick, s: Sums) -> Faults:
 
 def house_agrees(page: HomeMonths, s: Sums) -> Faults:
     """MA-504: the cloth covers as much of the house as is owed of what is owned, and never more than all of it; what is
-    paid each month changes only at a step, and the last one that says nobody pays is right."""
+    paid each month changes only at a step, and a step says there is nothing to pay only once nothing is owed."""
     own, owed = own_of(page, s), page.months[0].owed.amount
     if (page.house is None) != (own <= 0):
         yield f"{own} is owned, and the house is {page.house}"
@@ -746,8 +748,8 @@ def house_agrees(page: HomeMonths, s: Sums) -> Faults:
         due = [x for x in s.side(Side.DEBT) if (i := ends_in(page, x.record.record_id)) is not None and m < i]
         paid = sum_of([s.part(x, payment_then(attrs[x.record.record_id], month)) for x in due])
         step = [x for x in page.outgoing.steps if x.at_month <= m][-1]
-        if abs(step.fig.amount - paid) > s.loose or step.none != (paid == 0):
-            yield f"month {m} pays {step.fig.amount} (none: {step.none}), and the records say {paid}"
+        if abs(step.fig.amount - paid) > s.loose or step.none != (not due):
+            yield f"month {m} pays {step.fig.amount} (none: {step.none}), and the records say {paid}, on {len(due)}"
 
 
 def ends_in(page: HomeMonths, record_id: str) -> int | None:

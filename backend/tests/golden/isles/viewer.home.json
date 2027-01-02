@@ -1,6 +1,7 @@
 {
 	"isles": {
 		"even": true,
+		"today": "2026-12-02",
 		"kinds": [
 			{
 				"id": "property",
@@ -313,7 +314,7 @@
 				"id": "deposits",
 				"tone": "c5",
 				"label": "Deposits",
-				"count": "30 fixed terms",
+				"count": "30 deposits",
 				"fig": {"amount": "0", "currency": "GBP"},
 				"alt": {"amount": "0", "currency": "INR"},
 				"brief": "",

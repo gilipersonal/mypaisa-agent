@@ -6,7 +6,7 @@ import { dice } from '#lib/world/stuff.ts';
 import type { Builder, Stuff, Vec3 } from '#lib/world/types.ts';
 import { benchOf } from '../bench.ts';
 import { paintsOf } from '../paints.ts';
-import { toneFor } from '../tone.ts';
+import { shownOf, toneFor } from '../tone.ts';
 import type { Look, PicTone, SolidPicture } from '../types.ts';
 import { CASH } from './cash.ts';
 import { DEBTS } from './debts.ts';
@@ -24,9 +24,11 @@ export const SOLIDS: Record<What, SolidPicture> = {
 	...DEBTS
 };
 
-/** A thing's look and how it is built: `low` for a crowd, `tone` where it is not its kind's own. */
+/** A thing's look and how it is built: `low` for a crowd, `tiny` where it is one of hundreds, `tone` where it is not its
+ * kind's own. */
 export interface ThingLook extends Look {
 	low?: boolean | undefined;
+	tiny?: boolean | undefined;
 	tone?: PicTone | undefined;
 }
 
@@ -81,7 +83,7 @@ export interface Size {
 }
 const sizes = new Map<string, Size>();
 /** How finely a front is measured. */
-const GRID = 96;
+const GRID = 192;
 
 /** How much of its own box a front covers, its triangles laid on a grid. */
 function covered(xy: readonly number[], x0: number, y0: number, w: number, h: number): number {
@@ -117,16 +119,10 @@ function covered(xy: readonly number[], x0: number, y0: number, w: number, h: nu
 	return n / (GRID * GRID);
 }
 
-/** Measured once for each type, country and form, from its own triangles: never typed in, and never from what one record
- * happens to show, so a padlock, a gain or hidden amounts change no size. */
-export function sizeOf(s: Stuff, what: What, o: ThingLook = {}): Size {
-	const key = [what, o.country ?? '', o.form ?? '', o.low ? 'low' : ''].join('|');
-	const there = sizes.get(key);
-	if (there) return there;
+/** How large a thing is as `draw` pours it, from its own triangles: never typed in. */
+export function measured(s: Stuff, draw: (heaps: Heaps) => void): Size {
 	const heaps = heapsOf(s);
-	const { country, form, low } = o;
-	const still: ThingLook = { country, form, low, up: 0.3, full: 0.5 };
-	make(s, heaps, what, still, new s.T.Matrix4());
+	draw(heaps);
 	const box = new s.T.Box3();
 	const corner = new s.T.Vector3();
 	const xy: number[] = [];
@@ -143,7 +139,7 @@ export function sizeOf(s: Stuff, what: What, o: ThingLook = {}): Size {
 			mesh.geometry.dispose();
 		});
 	const [w, h] = [box.max.x - box.min.x || 1, box.max.y - box.min.y || 1];
-	const size: Size = {
+	return {
 		w,
 		h: box.max.y,
 		d: box.max.z - box.min.z,
@@ -155,8 +151,29 @@ export function sizeOf(s: Stuff, what: What, o: ThingLook = {}): Size {
 		face: covered(xy, box.min.x, box.min.y, w, h) * w * h,
 		triangles: xy.length / 6
 	};
-	sizes.set(key, size);
-	return size;
+}
+
+/** A size that is measured the first time it is asked for. */
+export function sizedOnce(key: string, size: () => Size): Size {
+	const there = sizes.get(key);
+	if (there) return there;
+	const made = size();
+	sizes.set(key, made);
+	return made;
+}
+
+/** Measured once for each picture that has an outline of its own: by type, country and form, whole or cut down, and by what
+ * is part of the thing itself: how far its walls are up, a medal for its term, a padlock. A gain or hidden amounts change
+ * no size, and the frame of what it fell by and the flag of a day that is near are not counted: they go over a thing that
+ * keeps its own. Where `full` is not named the thing is seen halfway; one named and not known has nothing to show. */
+export function sizeOf(s: Stuff, what: What, o: ThingLook = {}): Size {
+	const { country, form, low = false, plain = false, tiny = false, lock } = o;
+	const full = shownOf(what, { full: 0.5, ...o });
+	return sizedOnce(JSON.stringify([what, country, form, low, plain, tiny, lock, full]), () =>
+		measured(s, (heaps) => {
+			make(s, heaps, what, { country, form, low, plain, tiny, lock, up: 0.3, full }, new s.T.Matrix4());
+		})
+	);
 }
 
 /** The scale at which its front covers `area`: how a thing is true to its amount. */

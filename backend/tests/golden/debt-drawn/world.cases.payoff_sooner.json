@@ -129,7 +129,13 @@
 					"note": "what is left is cleared then; on the Projection as a milestone",
 					"text": "to come"
 				},
-				{"id": "first", "icon": "flag", "title": "First payment · Fri 10 Jan 2025", "note": "5 years at 7.2%", "fig": {"amount": "15000", "currency": "GBP"}}
+				{
+					"id": "first",
+					"icon": "flag",
+					"title": "Borrowed · first payment Fri 10 Jan 2025",
+					"note": "5 years at 7.2%",
+					"fig": {"amount": "15000", "currency": "GBP"}
+				}
 			],
 			"history": {
 				"open": "Show all 24 payments",

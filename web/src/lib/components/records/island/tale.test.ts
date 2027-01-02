@@ -5,7 +5,7 @@ import { Lamps, nameOf, roleOf } from './keys.ts';
 import { pavingOf } from './path.ts';
 import { grownBy, signsOf, TALL } from './signs.ts';
 import { between, Lengths, shows, taleOf } from './tale.ts';
-import { balances, deposit, pension, single, term, TIMES } from './testing.ts';
+import { balances, deposit, payouts, pension, single, TIMES } from './testing.ts';
 
 const poseAt = (pos: number, more: Partial<Pose> = {}): Pose => ({
 	pos,
@@ -166,7 +166,7 @@ describe('MA-501: a length at a place', () => {
 		expect(lengths.step(poseAt(1), 9)).toBe(0);
 	});
 	test('MA-501: a term says how much of it is gone, a home how old it is, and a gate opens on its day', () => {
-		const tale = taleOf({ what: 'mis', id: 'a', time: term('payout', 12, 5) });
+		const tale = taleOf({ what: 'mis', id: 'a', time: payouts(13, 5) });
 		const lengths = new Lengths(tale);
 		expect(lengths.gone(poseAt(5))).toBeCloseTo(5 / 13, 9);
 		expect(lengths.open(poseAt(12))).toBe(0);
@@ -175,36 +175,53 @@ describe('MA-501: a length at a place', () => {
 		expect(old.gone(poseAt(1))).toBeUndefined();
 		expect([0, 1, 2].map((pos) => old.age(poseAt(pos)))).toEqual([0, 0.5, 1]);
 		expect(old.open(poseAt(2))).toBe(0);
-		const over = { ...single('end'), stops: single('end').stops.map((stop) => ({ ...stop, done: true })) };
-		const ended = new Lengths(taleOf({ what: 'mis', id: 'a', time: over }));
+		const ended = new Lengths(taleOf({ what: 'mis', id: 'a', time: single('end') }));
 		expect([ended.open(poseAt(0)), ended.age(poseAt(0))]).toEqual([1, 1]);
-		expect(new Lengths(taleOf({ what: 'mis', id: 'a', time: single('end') })).open(poseAt(0))).toBe(0);
+		const ahead = { ...single('end'), stops: single('end').stops.map(({ done: _, ...stop }) => stop) };
+		expect(new Lengths(taleOf({ what: 'mis', id: 'a', time: ahead })).open(poseAt(0))).toBe(0);
 	});
 });
 
 describe('MA-501: the parts and their names', () => {
 	test('MA-501: a key of the api’s is one part, whatever that drawing calls it', () => {
-		expect(['owed', 'drawn', 'loan'].map(roleOf)).toEqual(['owed', 'owed', 'owed']);
-		expect(roleOf('owner:someone')).toBe('own');
-		expect(roleOf('unheard')).toBeNull();
+		const of = (key: string) => roleOf(key, house());
+		expect(['owed', 'drawn', 'loan'].map(of)).toEqual(['owed', 'owed', 'owed']);
+		expect(of('owner:someone')).toBe('own');
+		expect(of('unheard')).toBeNull();
+	});
+	test('MA-501 R1-f304: what is paid out is what came of it, and never what was put in', () => {
+		const mis = taleOf({ what: 'mis', id: 'a', time: payouts(12, 5) });
+		const of = (key: string) => roleOf(key, mis);
+		expect(['put', 'in', 'paid', 'month', 'next', 'come', 'back'].map(of)).toEqual([
+			'in',
+			'in',
+			'grew',
+			'grew',
+			'due',
+			'due',
+			'gate'
+		]);
+		// what was paid for a share is still what was put in
+		expect(roleOf('paid', taleOf({ what: 'share', id: 'a', time: balances('payment', 3) }))).toBe('in');
+		expect([nameOf('grew', mis), nameOf('gate', mis), nameOf('due', mis)]).toEqual(['paid', 'back', 'next']);
 	});
 	test('MA-501: a part answers in the name the record itself uses', () => {
 		expect(nameOf('in', taleOf({ what: 'sipp', id: 'a', time: pension(3) }))).toBe('put');
 		expect(nameOf('owed', house())).toBe('owed');
 		expect(nameOf('due', house())).toBe('due');
 		// what keeps money for a term is its last day, or what was put in where the record says no more
-		expect(nameOf('gate', taleOf({ what: 'mis', id: 'a', time: term('payout', 3, 1) }))).toBe('end');
+		expect(nameOf('gate', taleOf({ what: 'ppf', id: 'a', time: TIMES.ppf() }))).toBe('end');
 		expect(nameOf('gate', taleOf({ what: 'fixed_deposit', id: 'a', time: deposit(4, 2) }))).toBe('in');
 	});
-	test('MA-501: a calendar with no coins put in is lit by what was put in, a safe beside its heap is not', () => {
-		const pose = poseAt(1, { lit: (key) => (key === 'in' ? 1 : -1) });
-		const dims = (time: Timeline, what: 'mis' | 'fixed_deposit'): number => {
+	test('MA-501 R1-f304: a calendar is lit by what was put in and its payouts are not, a safe beside its heap is not', () => {
+		const dims = (time: Timeline, what: 'mis' | 'fixed_deposit', key: string): number[] => {
 			const lamps = new Lamps(taleOf({ what, id: 'a', time }));
-			lamps.set(pose);
-			return lamps.dim('gate');
+			lamps.set(poseAt(1, { lit: (one) => (one === key ? 1 : -1) }));
+			return [lamps.dim('gate'), lamps.dim('grew')];
 		};
-		expect(dims(term('payout', 3, 1), 'mis')).toBe(0);
-		expect(dims(deposit(4, 2), 'fixed_deposit')).toBe(1);
+		expect(dims(payouts(4, 1), 'mis', 'in')).toEqual([0, 1]);
+		expect(dims(payouts(4, 1), 'mis', 'paid')).toEqual([1, 0]);
+		expect(dims(deposit(4, 2), 'fixed_deposit', 'in')).toEqual([1, 1]);
 		const lamps = new Lamps(taleOf({ what: 'sipp', id: 'a', time: pension(3) }));
 		lamps.set(poseAt(1, { lit: (key) => (key === 'access' ? 1 : -1) }));
 		expect(lamps.dim('grew')).toBe(0);

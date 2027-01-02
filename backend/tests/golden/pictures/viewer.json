@@ -770,9 +770,6 @@
 						},
 						{
 							"text": "."
-						},
-						{
-							"text": " What was owed on it then is not on record."
 						}
 					],
 					"at": 0.0,
@@ -2565,6 +2562,717 @@
 						"land",
 						"step:11",
 						"year:2"
+					]
+				}
+			]
+		}
+	},
+	"steps.at_maturity": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Interest is added each quarter. One of the four is in."
+			}
+		],
+		"says": [
+			{
+				"key": "in",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was put in on Mon 24 Aug 2026, for 1 year."
+					}
+				]
+			},
+			{
+				"key": "interest",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest in all, at 6.75% a year, compounded quarterly."
+					}
+				]
+			},
+			{
+				"key": "land",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " lands on 24 Aug 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " at today’s rate."
+					}
+				]
+			},
+			{
+				"key": "sofar",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was added on 24 Nov. It is paid at maturity; until then the value on record stays "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "days",
+				"text": [
+					{
+						"text": "100 of its 365 days are gone. 265 to go."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Mani’s."
+					}
+				]
+			},
+			{
+				"key": "step:0",
+				"text": [
+					{
+						"text": "24 Nov 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " added makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:1",
+				"text": [
+					{
+						"text": "24 Feb 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:2",
+				"text": [
+					{
+						"text": "24 May 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:3",
+				"text": [
+					{
+						"text": "24 Aug 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "rate",
+				"label": "Rate",
+				"text": "6.75%",
+				"sub": [
+					{
+						"text": "a year, compounded quarterly"
+					}
+				],
+				"lights": [
+					"interest"
+				],
+				"rate": true
+			},
+			{
+				"id": "sofar",
+				"label": "Interest so far",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "paid at maturity"
+					}
+				],
+				"lights": [
+					"sofar",
+					"step:0"
+				]
+			},
+			{
+				"id": "next",
+				"label": "Next interest",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "Wed 24 Feb 2027"
+					}
+				],
+				"lights": [
+					"step:1"
+				],
+				"drawn": true
+			},
+			{
+				"id": "left",
+				"label": "Left to run",
+				"text": "265 days",
+				"sub": [
+					{
+						"text": "to Tue 24 Aug 2027"
+					}
+				],
+				"lights": [
+					"days"
+				],
+				"drawn": true
+			},
+			{
+				"id": "principal",
+				"label": "Put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the principal"
+					}
+				],
+				"lights": [
+					"in"
+				],
+				"drawn": true
+			},
+			{
+				"id": "opened",
+				"label": "Opened",
+				"text": "Mon 24 Aug 2026",
+				"lights": [
+					"in"
+				]
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mani’s, all of it",
+				"sub": [
+					{
+						"text": "for 1 year"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"sums": [
+			{
+				"key": "in",
+				"label": "put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sign": "+"
+			},
+			{
+				"key": "interest",
+				"label": "interest in all",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sign": "="
+			},
+			{
+				"key": "land",
+				"label": "at maturity",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				}
+			}
+		],
+		"event": "step:0",
+		"draw": {
+			"kind": "steps",
+			"steps": [
+				{
+					"day": "2026-11-24",
+					"label": "Tue 24 Nov 2026",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0,
+					"done": true
+				},
+				{
+					"day": "2027-02-24",
+					"label": "Wed 24 Feb 2027",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2027-05-24",
+					"label": "Mon 24 May 2027",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2027-08-24",
+					"label": "Tue 24 Aug 2027",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				}
+			],
+			"gone": 100,
+			"days": 365
+		},
+		"time": {
+			"shows": "coins",
+			"here": 1,
+			"today": 0.274,
+			"stops": [
+				{
+					"id": "opened",
+					"mark": "opened",
+					"name": "Put in",
+					"label": "Mon 24 Aug 2026",
+					"short": "Aug 2026",
+					"day": "2026-08-24",
+					"done": true,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was put in for 1 year, at 6.75% a year."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest",
+							"text": "none yet",
+							"tone": "grew"
+						}
+					],
+					"at": 0.0,
+					"gone": 0.0,
+					"lights": [
+						"in"
+					]
+				},
+				{
+					"id": "step:0",
+					"mark": "interest",
+					"name": "Interest added",
+					"label": "Tue 24 Nov 2026",
+					"short": "Nov 2026",
+					"day": "2026-11-24",
+					"done": true,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " of interest was added"
+						},
+						{
+							"text": ". It is paid at maturity, on top of "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.252,
+					"gone": 0.252,
+					"lights": [
+						"step:0"
+					]
+				},
+				{
+					"id": "step:1",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Wed 24 Feb 2027",
+					"short": "Feb 2027",
+					"day": "2027-02-24",
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added"
+						},
+						{
+							"text": ", "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " in all by then"
+						},
+						{
+							"text": ". It is paid at maturity, on top of "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.504,
+					"gone": 0.504,
+					"lights": [
+						"step:1"
+					]
+				},
+				{
+					"id": "step:2",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Mon 24 May 2027",
+					"short": "May 2027",
+					"day": "2027-05-24",
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added"
+						},
+						{
+							"text": ", "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " in all by then"
+						},
+						{
+							"text": ". It is paid at maturity, on top of "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.748,
+					"gone": 0.748,
+					"lights": [
+						"step:2"
+					]
+				},
+				{
+					"id": "end",
+					"mark": "end",
+					"name": "It matures",
+					"label": "Tue 24 Aug 2027",
+					"short": "Aug 2027",
+					"day": "2027-08-24",
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 1.0,
+					"gone": 1.0,
+					"lights": [
+						"land",
+						"step:3"
 					]
 				}
 			]

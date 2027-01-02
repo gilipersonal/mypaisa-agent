@@ -5,7 +5,7 @@
 	// wide page, on a phone the sheet that stands at its foot. Under the picture, or behind the sheet's rows, is the rest
 	// of the page: How it got here, Needs a look, Maturing next and how each XIRR is worked out. Every figure is the
 	// document's. A record's own page (MA-489) takes the whole page; this stays, hidden, and turns to that record, so
-	// coming back finds its island and it.
+	// coming back finds its island and it; a record the search opened leaves it as it was, the question still asked.
 	import { onDestroy, tick, untrack } from 'svelte';
 	import ArrowLeft from '@lucide/svelte/icons/chevron-left';
 	import ArrowRight from '@lucide/svelte/icons/chevron-right';
@@ -24,13 +24,13 @@
 	import Over from '#lib/components/sheets/Over.svelte';
 	import Stand from '#lib/components/sheets/Stand.svelte';
 	import { CARD_FROM, type Height } from '#lib/components/sheets/drag.ts';
-	import { assetsSource } from '#lib/components/search/assets.ts';
+	import { assetsSource, thisYear } from '#lib/components/search/assets.ts';
+	import { Finder as Question } from '#lib/components/search/finder.svelte.ts';
 	import Finder from '#lib/components/search/Finder.svelte';
 	import type { FindType } from '#lib/components/search/types.ts';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
-	import { londonWall } from '#lib/stub/clock.ts';
 	import '#lib/styles/isles.css';
 	import '#lib/styles/isles-assets.css';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -47,7 +47,7 @@
 	import TagKey from '../tags/TagKey.svelte';
 	import type { TagView } from '../tags/view.svelte.ts';
 	import Words from '../Words.svelte';
-	import { fits, inPage, type Asked } from './find.ts';
+	import { inPage, type Asked } from './find.ts';
 	import { Front, type IslesPage } from './front.svelte.ts';
 	import Head from './Head.svelte';
 	import KindBody from './KindBody.svelte';
@@ -125,7 +125,7 @@
 	whenever(
 		() => id,
 		() => {
-			if (id !== undefined) front.near(id);
+			if (question.follows(id)) front.near(id);
 		}
 	);
 	// a word kept to from the key, a tag or the three parts; another view of the household
@@ -143,10 +143,7 @@
 	/** How often the picture has come to rest: a label's place on its record is asked for again each time. */
 	let rested = $state(0);
 	const nowhere = () => null;
-	let islands = $state<
-		| { order: (kind: KindId) => readonly string[]; place: (id: string) => { x: number; y: number; w: number } | null }
-		| undefined
-	>();
+	let islands = $state<{ order: (kind: KindId) => readonly string[] } | undefined>();
 	/** The records in front as a swipe meets them, so the arrows go the same way. They stand in no other order until the
 	 * picture is built again, and it comes to rest after that. */
 	const along = () => (rested && isle ? (islands?.order(isle.id) ?? []) : []);
@@ -219,16 +216,14 @@
 	}
 	/* ---------- one place to look (MA-502) ---------- */
 
-	/** With five or fewer there is nothing to look for. */
-	const searched = $derived(page.isles.kinds.reduce((n, k) => n + k.things.length, 0) > 5);
-	const source = $derived(
-		assetsSource(page, { hidden: privacy.on, year: Number(londonWall(new Date()).date.slice(0, 4)) })
+	const source = $derived(assetsSource(page, { hidden: privacy.on, year: thisYear(page.isles) }));
+	const question = new Question(
+		() => source,
+		() => privacy.on
 	);
-	function sought(to: string): boolean {
-		const rec = front.records.get(to);
-		if (rec && !fits(rec, front.asked)) front.clear();
-		near(to);
-		return true;
+	/** The page behind it is left as it is: coming back finds what was in front, and the words still in the field. */
+	function sought(to: string) {
+		void goto(resolve('/assets/[id]', { id: to }));
 	}
 	const focusOn = (to: string) =>
 		line?.closest('.asl-sheet')?.querySelector<HTMLElement>(to)?.focus({ preventScroll: true });
@@ -240,23 +235,17 @@
 			void tick().then(() => focusOn('.asl-nm'));
 		}
 	}
-	/** A kind is its island; a finer type is its records on theirs, the others pale. */
+	/** A whole kind is its island; some of it, or a finer type, is those records on theirs, the others pale. */
 	function soughtType(type: FindType, ids: readonly string[]) {
 		const to = isleOf(type.of ?? type.id);
-		if (type.of === undefined) front.clear();
-		else front.keep({ only: new Set(ids) });
+		front.found(ids, type.of === undefined && ids.length === type.count);
 		if (to) go(to);
 		goneOnTo();
 	}
 	function soughtAll(ids: readonly string[]) {
 		front.back();
-		front.keep({ only: new Set(ids) });
+		front.found(ids);
 		goneOnTo();
-	}
-	/** The keyboard goes on from the record that was found: from the way into it, or on a phone from its name, which is in
-	 * sight while the sheet stands at half. */
-	function landed() {
-		focusOn(phone ? '.asl-nm' : '.asl-open');
 	}
 
 	/** Escape steps back once: from a record to its island, then lets go of what the records are kept to. */
@@ -378,16 +367,8 @@
 {/if}
 
 {#snippet finder()}
-	{#if searched}
-		<Finder
-			{source}
-			{phone}
-			onrecord={sought}
-			ontype={soughtType}
-			onshow={soughtAll}
-			onland={landed}
-			spot={(to: string) => islands?.place(to) ?? null}
-		/>
+	{#if source.records.length > 0}
+		<Finder finder={question} {source} {phone} onrecord={sought} ontype={soughtType} onshow={soughtAll} />
 	{/if}
 {/snippet}
 {#if !phone}{@render finder()}{/if}

@@ -126,13 +126,13 @@ function endOf(loan: HouseLoan): number {
 	return gone < 0 ? Infinity : gone;
 }
 
-/** The last to end at the foot and the first to end on top; those that end together stay in the order they were sent, so
- * that with amounts hidden the order says nothing of which is larger. */
+/** The last to end at the foot and the first to end on top; those that end together go by their ids. The api sends the
+ * largest first, so the order they were sent in would say which is larger while amounts are hidden. */
 export function inOrder(loans: readonly HouseLoan[]): { loan: HouseLoan; end: number }[] {
 	return loans
 		.map((loan) => ({ loan, end: endOf(loan) }))
 		.filter(({ end }) => end > 0)
-		.sort((a, b) => (a.end === b.end ? 0 : b.end - a.end));
+		.sort((a, b) => (a.end === b.end ? a.loan.id.localeCompare(b.loan.id, 'en-GB') : b.end - a.end));
 }
 
 function clothsOf(data: HouseData, even: boolean): Cloth[] {

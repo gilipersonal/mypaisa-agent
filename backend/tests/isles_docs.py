@@ -17,6 +17,8 @@ from mypaisa_agent.domain.isles import (
 )
 from mypaisa_agent.domain.overview import Fig
 
+TODAY = "2026-12-02"
+
 
 def gbp(amount: str) -> Fig:
     return Fig(amount=Decimal(amount), currency="GBP")
@@ -59,6 +61,7 @@ HALF_BUILT = IsleThing(
     note="Bela · being built",
     part=Decimal("0.25"),
     built=False,
+    drawn=Decimal("0.3"),
     who=("mashu",),
     where="IN",
     what="building",
@@ -118,7 +121,7 @@ def part_of(member: str = "mashu", label: str = "Mashu") -> IslesOf:
 
 def full_isles() -> Isles:
     """Home's: with the stones."""
-    return Isles(kinds=(isle(),), stones=(STONE,), members=(part_of(),), places=(part_of("GB", "UK"),))
+    return Isles(today=TODAY, kinds=(isle(),), stones=(STONE,), members=(part_of(),), places=(part_of("GB", "UK"),))
 
 
 def asset_isles() -> Isles:

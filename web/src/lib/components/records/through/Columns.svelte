@@ -8,8 +8,6 @@
 	import Lock from '@lucide/svelte/icons/lock';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
-	import type { CurveSection } from '#lib/wealth/curve.ts';
-	import type { GrewSection } from '#lib/wealth/pension.ts';
 	import type { Picture, Timeline } from '#lib/wealth/picture.ts';
 	import type { KeyDetail, RecordEdit, RecordSheet } from '#lib/wealth/records.ts';
 	import type { LedgerTab } from '../accounts.ts';
@@ -21,13 +19,15 @@
 	import OneValue from '../OneValue.svelte';
 	import PaysIncome from '../PaysIncome.svelte';
 	import Details from '../picture/Details.svelte';
+	import Graph from '../picture/Graph.svelte';
 	import type { FootTile, Lead, Over, Parts } from '../picture/page.ts';
 	import Returns from '../Returns.svelte';
 	import WentIn from '../WentIn.svelte';
 	import Events from './Events.svelte';
 	import Grown from './Grown.svelte';
-	import { balancesOf, bareOf, columnsOf, grownOf } from './press.ts';
+	import { balancesOf, bareOf, columnsOf, grownOf, yearsOf } from './press.ts';
 	import WhatIf from './WhatIf.svelte';
+	import Years from './Years.svelte';
 
 	let {
 		sheet,
@@ -37,6 +37,7 @@
 		time,
 		here,
 		tried,
+		near,
 		uid,
 		editing,
 		claimed,
@@ -59,6 +60,8 @@
 		/** The date in front; none while something else is. */
 		here: number | undefined;
 		tried: number | undefined;
+		/** The part the picture has gone near to, which a graph lights too. */
+		near: string | null;
 		uid: string;
 		editing: string | undefined;
 		claimed: readonly string[];
@@ -78,11 +81,10 @@
 	const whatIf = $derived(privacy.on ? undefined : sheet.trail?.whatIf);
 	const notes = $derived(tiles.filter((t) => t.over.kind === 'note'));
 	const rows = $derived(tiles.filter((t) => t.over.kind !== 'note'));
-	const graph = $derived(picture.draw?.kind === 'graph' ? picture.draw : undefined);
-	/** What the record's graph said, where the api sent one: what each stretch of time came to. */
-	const periodsOf = ({ ranges, start }: GrewSection | CurveSection) =>
-		graph ? { periods: { ranges, start, reads: graph.reads } } : {};
-	const curve = $derived(parts.ledger && !graph ? undefined : parts.curve?.section);
+	/** A pension's or an account's, where the api sends one: no other record has a graph. */
+	const draw = $derived(picture.draw?.kind === 'graph' ? picture.draw : undefined);
+	const curve = $derived(parts.ledger && !draw ? undefined : parts.curve?.section);
+	const years = $derived(yearsOf(picture));
 	const columns = $derived(
 		columnsOf({
 			account: parts.inside !== undefined || parts.returns !== undefined,
@@ -90,7 +92,7 @@
 			inside: parts.inside !== undefined,
 			returns: parts.returns !== undefined,
 			ledger: parts.ledger !== undefined,
-			grown: parts.grew !== undefined || curve !== undefined,
+			grown: parts.grew !== undefined || curve !== undefined || years.length > 0,
 			lead: parts.lead !== undefined,
 			whatIf: whatIf !== undefined,
 			notes: notes.length > 0,
@@ -104,6 +106,10 @@
 		files: TestIDs.pictureFiles
 	};
 </script>
+
+{#snippet graph()}
+	{#if draw}<Graph {draw} {picture} sections={sheet.sections} {near} masked={privacy.on} />{/if}
+{/snippet}
 
 {#snippet led({ section, index }: Lead)}
 	{@const id = `${uid}-s${String(index)}`}
@@ -145,16 +151,22 @@
 						<Grown
 							title="How it grew"
 							values={grownOf(section)}
-							years={graph?.years ?? []}
-							{...periodsOf(section)}
+							years={draw?.years ?? []}
+							graph={draw ? graph : undefined}
 							id="{uid}-gr"
 						/>
 					{:else if curve}
 						<Grown
 							title="How it grew"
 							values={parts.ledger ? [] : balancesOf(curve)}
-							years={graph?.years ?? []}
-							{...periodsOf(curve)}
+							years={draw?.years ?? []}
+							graph={draw ? graph : undefined}
+							id="{uid}-gr"
+						/>
+					{:else}
+						<Years
+							title={picture.draw?.kind === 'payouts' ? 'What each year pays' : 'What each year adds'}
+							{years}
 							id="{uid}-gr"
 						/>
 					{/if}

@@ -4,6 +4,7 @@ import type { InvestmentWhat } from '#lib/wealth/what.ts';
 import { makeStuff } from '#lib/world/stuff.ts';
 import type { Stuff } from '#lib/world/types.ts';
 import { benchOf } from '../bench.ts';
+import type { HallLook } from '../gain.ts';
 import { paintsOf } from '../paints.ts';
 import type { SolidInvestmentLook } from './investment-parts.ts';
 import { INVESTMENTS, MARKET_HALL } from './investments.ts';
@@ -154,11 +155,12 @@ describe('MA-503: metal', () => {
 	});
 });
 
-describe('MA-503: an account that holds others', () => {
-	test.each(['investment_account', 'hall'] as const)('shows one more in a %s for one more thing', (name) => {
-		const count = (n: number): number => corners(name, { n }).length;
+describe('MA-503: a market hall', () => {
+	test('opens one more stall for one more thing it holds', () => {
+		const hall = (o: HallLook): Corner[] => corners('hall', o);
+		const count = (n: number): number => hall({ n }).length;
 		expect(count(3) - count(2)).toBeGreaterThan(0);
 		expect(count(4) - count(3)).toBe(count(3) - count(2));
-		expect(corners(name, { n: 4, hidden: true })).toEqual(corners(name, { hidden: true }));
+		expect(hall({ n: 4, hidden: true })).toEqual(hall({ hidden: true }));
 	});
 });

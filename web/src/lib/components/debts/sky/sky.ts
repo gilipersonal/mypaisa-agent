@@ -202,8 +202,8 @@ export function openSky(o: SkyOptions): OpenSky {
 	}
 	function make(one: One): LiveIsle {
 		if (one.live) return one.live;
-		const { what, tone, nth, where, form } = one.isle;
-		one.live = o.live({ what, tone, nth, where, form }, { size: square, night });
+		const { what, tone, nth, where, form, repaid } = one.isle;
+		one.live = o.live({ what, tone, nth, where, form, repaid }, { size: square, night });
 		one.live.node.setAttribute('aria-hidden', 'true');
 		one.node.append(one.live.node);
 		box.insertBefore(one.node, reach);

@@ -78,6 +78,14 @@ export class Front {
 		this.level = 1;
 	}
 
+	/** What the search found (MA-502): a `whole` kind is its island as it is, and some of it, or a finer type, are those
+	 * records on theirs, the others pale. */
+	found(ids: readonly string[], whole = false): void {
+		if (whole) this.clear();
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- made whole and put in place of the last, never changed
+		else this.keep({ only: new Set(ids) });
+	}
+
 	/** Near to a record, on whichever island it stands. */
 	near(id: string): void {
 		const rec = this.records.get(id);

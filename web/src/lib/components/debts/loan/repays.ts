@@ -3,9 +3,11 @@
  * out every figure; here they are looked up by month. Pure. */
 import type { Bit } from '#lib/wealth/curve.ts';
 import type { LoanDraw, LoanMonth } from '#lib/wealth/debt-drawn.ts';
+import type { Fig } from '#lib/wealth/overview.ts';
 import type { RulerMark } from '../../through/types.ts';
 import { goneBy } from '../bits/ends.ts';
 import { eventOf } from '../facts.ts';
+import { knownOf } from '../known.ts';
 import type { HoldPart } from '../hold/subject.ts';
 import { monthsOf, type Months } from '../hold/places.ts';
 import { openStory } from '../level/open.ts';
@@ -30,7 +32,7 @@ import {
 	type Sum,
 	type Tale
 } from './story.ts';
-import { sayingsOf, wayOf, type Said } from './walk.ts';
+import { besidePlan, sayingsOf, wayOf, type Said } from './walk.ts';
 
 export interface LoanAsk extends StoryAsk {
 	drawn: LoanDrawn;
@@ -40,10 +42,23 @@ export interface LoanAsk extends StoryAsk {
 const count = (n: number, one: string): string => `${String(n)} ${one}${n === 1 ? '' : 's'}`;
 
 /** "Mar 2024", of a place. */
-export const monthOf = (m: Months, place: number): string =>
-	m.row(place)?.label ?? monthWords(m.first + (place === 0 && m.past ? 1 : place));
+export const monthOf = (m: Months, place: number): string => m.row(place)?.label ?? monthWords(m.first + place);
+/** The day it was borrowed is on no record: only that it was by the month of its first payment. */
+const byFirst = (m: Months): string => `by ${m.row(1)?.label ?? monthWords(m.first + 1)}`;
+export const borrowedName = (m: Months): string => `Borrowed ${byFirst(m)}`;
+export const firstMark = (m: Months): RulerMark => ({
+	at: 0,
+	short: 'Borrowed',
+	sub: byFirst(m),
+	done: true,
+	weight: 3
+});
+/** "Still owed · Mar 2024". */
+export const namedAt = (what: string, m: Months, place: number): string =>
+	place === 0 && m.past ? `${what} at the start` : `${what} · ${monthOf(m, place)}`;
 
-/* ---------- what both a loan that is paid on and one that is cleared say ---------- */
+/** A payment with a rate on record that is still one sum is less than the interest. */
+const UNDER = 'It does not cover the interest, so nothing comes off the loan.';
 
 /** What the payment of a month was made of. */
 export function payTale(o: LoanAsk, place: number, sums: readonly Sum[], all: readonly Act[]): Tale | null {
@@ -58,7 +73,15 @@ export function payTale(o: LoanAsk, place: number, sums: readonly Sum[], all: re
 	const line: Bit[] = over
 		? [words('The payment, and '), { fig: over }, words(' on top that all came off the loan.')]
 		: !parts
-			? [words('What of it is interest is not on record: its rate is not.')]
+			? [
+					words(
+						!knownOf(o.sheet).rate
+							? 'What of it is interest is not on record: its rate is not.'
+							: drawn.draw.way === 'level'
+								? UNDER
+								: 'What of it is interest is not on record.'
+					)
+				]
 			: ahead
 				? [words('The green comes off the loan. The gold is interest.')]
 				: [words('The green came off the loan. The gold was interest.')];
@@ -92,7 +115,7 @@ export function payNear(m: Months, place: number): number | null {
 /** What it bought, and whose. */
 export function thingTale(o: LoanAsk, place: number): Tale {
 	const { drawn, hidden, months: m } = o;
-	const { name, say } = thingOf(drawn, walkOf(drawn, hidden), m.first + place);
+	const { name, say } = thingOf(drawn, walkOf(drawn, hidden), m.first + place, knownOf(o.sheet));
 	const bought = name !== drawn.title;
 	return {
 		name: bought ? 'What it bought' : 'The loan',
@@ -151,6 +174,8 @@ const HOW = 'Dark stone is what is still owed, green ground what is paid off.';
 const HOW_HIDDEN = `${HOW} With amounts hidden, the line between them is not drawn.`;
 const SHORT_HIDDEN = 'With amounts hidden, the line between what is owed and what is yours is not drawn.';
 const LEVEL = 'Dark stone is what is still owed. Nothing comes off it before the last month.';
+/** Nobody has said how it comes down, which is not that it does not. */
+const DRAWN_LEVEL = 'What comes off each month is not on record, so it is drawn level.';
 
 export function loanStory(o: LoanAsk): Story {
 	const { sheet, drawn, hidden, months: m } = o;
@@ -173,7 +198,7 @@ export function loanStory(o: LoanAsk): Story {
 		// today is its own month, whether or not that month's payment has gone out
 		if (place === m.now) return `Left to pay today · ${monthWords(monthNo(drawn.today))}`;
 		const month = monthOf(m, place);
-		if (place === 0) return `Borrowed · ${month}`;
+		if (place === 0) return borrowedName(m);
 		if (place === m.last && m.rise !== null) return `Nothing left · ${month}`;
 		return `${place < m.now ? 'Left then' : 'Left by then'} · ${month}`;
 	};
@@ -194,7 +219,17 @@ export function loanStory(o: LoanAsk): Story {
 		if (place === m.now)
 			return end.recorded !== undefined
 				? end.say
-				: [words(level ? LEVEL : hidden ? SHORT_HIDDEN : 'Dark stone is still owed, green ground is yours.')];
+				: [
+						words(
+							level
+								? draw.toCome > 0
+									? LEVEL
+									: DRAWN_LEVEL
+								: hidden
+									? SHORT_HIDDEN
+									: 'Dark stone is still owed, green ground is yours.'
+						)
+					];
 		if (place === 0) return [words('The whole rock was the lender’s that day.')];
 		return undefined;
 	}
@@ -221,6 +256,13 @@ export function loanStory(o: LoanAsk): Story {
 		return out;
 	}
 
+	/** Hidden, neither its side nor that there is one is told. */
+	function planPair(below: Fig | undefined): Pair[] {
+		if (hidden) return below ? [{ label: 'From the first plan', fig: below }] : [];
+		const plan = besidePlan(below);
+		return plan ? [{ label: `${capital(plan.side)} the first plan`, fig: plan.fig }] : [];
+	}
+
 	const sumsAt = (place: number): Sum[] => {
 		const { paid, still } = said(place);
 		return [paid, place >= m.now ? still : undefined].filter((sum) => sum !== undefined);
@@ -242,7 +284,7 @@ export function loanStory(o: LoanAsk): Story {
 
 	const plan = way.plan?.t.map((t, i): [number, number] => [t - m.first, way.plan?.v[i] ?? 0]);
 	const marks: RulerMark[] = [
-		...(m.past ? [{ at: 0, short: monthOf(m, 0), sub: 'borrowed', done: true, weight: 3 }] : []),
+		...(m.past ? [firstMark(m)] : []),
 		...way.stops
 			.filter((stop) => stop.event && stop.id !== 'start')
 			.map((stop) => {
@@ -256,6 +298,7 @@ export function loanStory(o: LoanAsk): Story {
 	];
 
 	return {
+		noun: 'the loan',
 		now: m.now,
 		last: m.last,
 		still: false,
@@ -283,7 +326,7 @@ export function loanStory(o: LoanAsk): Story {
 					return place === m.last && m.rise !== null
 						? null
 						: {
-								name: `Still owed · ${monthOf(m, place)}`,
+								name: namedAt('Still owed', m, place),
 								fig,
 								line: [words('The dark stone is the lender’s'), ...of],
 								pairs: [
@@ -301,9 +344,7 @@ export function loanStory(o: LoanAsk): Story {
 								line: [words(bought ? 'The green ground is yours' : 'The green ground is paid off'), ...of],
 								pairs: [
 									...(chip && place === m.now ? [{ label: 'By its first plan', text: capital(chip) }] : []),
-									...(row.below && (hidden || some(row.below))
-										? [{ label: 'Below the first plan', fig: row.below }]
-										: []),
+									...planPair(row.below),
 									...(draw.planEnd ? [{ label: 'The first plan ended', text: draw.planEnd.label }] : [])
 								]
 							}
@@ -326,6 +367,7 @@ export function loanStory(o: LoanAsk): Story {
 					return null;
 			}
 		},
+		lies: (part, place) => (part === 'pay' ? payNear(m, place) : null),
 		plates(place) {
 			const row = m.row(place);
 			if (place === m.last && m.rise !== null)

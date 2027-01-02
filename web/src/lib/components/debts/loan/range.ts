@@ -66,6 +66,19 @@ const shut = (points: readonly Point[]): string => `${path(points)}Z`;
 export const heightAt = (fall: Fall, { tall, shore }: Pick<RangeBox, 'tall' | 'shore'>, place: number): number =>
 	shore - tall * clamp(fall.left(place), 0, 1);
 
+/** The most that is left, or was first planned to be, from `px` along the page to its end: how high it still stands there. */
+export function mostFrom(fall: Fall, x: RangeBox['x'], px: number): number {
+	const places = [
+		...Array.from({ length: 61 }, (_, i) => fall.from + ((fall.to - fall.from) * i) / 60),
+		...(fall.steps ?? [])
+	];
+	const left = places.filter((place) => x(place) >= px).map((place) => fall.left(place));
+	const plan = fall.plan ?? [];
+	// the dots' own line goes on from the point before
+	const planned = plan.filter(([place], i) => x(plan[i + 1]?.[0] ?? place) >= px).map(([, share]) => share);
+	return clamp(Math.max(0, ...left, ...planned), 0, 1);
+}
+
 function edgeOf(fall: Fall, box: RangeBox, a: number, b: number): Point[] {
 	const many = clamp(Math.round(b - a), 2, MOST);
 	const places = fall.steps

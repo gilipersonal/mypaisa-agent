@@ -835,7 +835,7 @@
                 "amount": "7071000",
                 "currency": "INR"
               },
-              "head": "18 fixed terms · of what Mani owns",
+              "head": "18 deposits · of what Mani owns",
               "id": "deposits",
               "label": "Deposits",
               "lists": [
@@ -895,7 +895,7 @@
               "open": "Open Deposits",
               "share": 0.6036554383394608,
               "shareText": "60.4%",
-              "sub": "18 fixed terms",
+              "sub": "18 deposits",
               "to": {
                 "kind": "deposits"
               },

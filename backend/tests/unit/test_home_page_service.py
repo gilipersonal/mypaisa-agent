@@ -111,9 +111,31 @@ PICK = Pick(
                 where="GB",
                 form="silver",
                 side=Decimal(1),
+                drawn=Decimal("0.4"),
             ),
         ),
     ),
+)
+
+BOND = Payout(
+    id="bond",
+    name="Bond",
+    href="/assets/bond",
+    gets=gbp(700),
+    whose="Akash",
+    day="12 Jan 2027",
+    at_month=1,
+    so_far=gbp(700),
+    ready=gbp(9700),
+    on="2027-01-12",
+    days=41,
+    wait="in 6 weeks",
+    place="Bond",
+    what="fixed_deposit",
+    where="GB",
+    form="silver",
+    share=Decimal(1),
+    story=PayoutStory(rate="5%", put=gbp(600), earned=gbp(100), opened="12 Jan 2026", gone=Decimal("0.8")),
 )
 
 
@@ -160,32 +182,10 @@ def full_home() -> Home:
             ),
         ),
         payouts=Payouts(
-            items=(
-                Payout(
-                    id="bond",
-                    name="Bond",
-                    href="/assets/bond",
-                    gets=gbp(700),
-                    whose="Akash",
-                    day="12 Jan 2027",
-                    at_month=1,
-                    so_far=gbp(700),
-                    ready=gbp(9700),
-                    on="2027-01-12",
-                    days=41,
-                    wait="in 6 weeks",
-                    place="Bond",
-                    what="fixed_deposit",
-                    where="GB",
-                    form="silver",
-                    share=Decimal(1),
-                    story=PayoutStory(
-                        rate="5%", put=gbp(600), earned=gbp(100), opened="12 Jan 2026", gone=Decimal("0.8")
-                    ),
-                ),
-            ),
+            items=(BOND,),
+            rest=(BOND.model_copy(update={"id": "later", "href": "/assets/later", "so_far": gbp(1400)}),),
             total=gbp(700),
-            more=0,
+            more=1,
         ),
         picks=(PICK,),
         house=House(wide=Decimal("0.24"), loans=(HouseLoan(id="car", tall=Decimal("0.8333")),)),
@@ -299,20 +299,23 @@ def test_ma477_ac5_a_viewers_document_has_no_amount_and_keeps_every_share(store:
     for month_read in page["months"]:
         # Debts tells a viewer what is owed, so its share of what is owned would tell them that too.
         month_read |= {"owed_share": None, "owed_pct": None, "ours_pct": None}
-    # The five that pay out add up to a total: nothing of a payout may hint at how much it pays (MA-481).
+    # The soonest to pay out add up to a total: nothing of a payout may hint at how much it pays (MA-481).
     payouts = cast("dict[str, dict[str, list[dict[str, object]]]]", expected["page"])["payouts"]
     for payout in payouts["items"]:
         payout |= {"share": None}
+    # A later one is a record the viewer could open, and nobody shares theirs here: it is counted and not named.
+    payouts["rest"] = []
     # Nor is a loan's part of what is owed: with no amounts there is no bar of the loans (MA-484).
     for loan in cast("dict[str, dict[str, list[dict[str, object]]]]", expected)["page"]["loans"]:
         loan |= {"part": None, "part_pct": None, "pays": None}
-    # The house is drawn to what is owed of what is owned, and the largest to the first of them (MA-504).
+    # The house is drawn to what is owed of what is owned, the largest to the first of them, and a home being built to
+    # its loan's limit (MA-504, MA-503).
     drawn = cast("dict[str, list[dict[str, dict[str, list[dict[str, object]]]]]]", expected["page"])
     for picked in drawn["picks"]:
         for kind in picked["own"]["kinds"]:
             kind |= {"of": None}
         for row in picked["largest"]["rows"]:
-            row |= {"side": None}
+            row |= {"side": None, "drawn": None}
     cast("dict[str, object]", expected["page"])["house"] = {"wide": Decimal(1), "loans": (), "even": True}
     # The islands' lengths and words are `test_masking_isles.py`'s to hold.
     cast("dict[str, object]", expected["page"])["isles"] = mask_isles(full_isles()).model_dump()
@@ -327,6 +330,15 @@ def test_ma504_a_viewer_has_a_house_only_where_there_is_one_to_draw() -> None:
     seen = home_page.masked_home(bare).page
     assert seen is not None
     assert (seen.house, seen.outgoing) == (None, None)
+
+
+def test_ma504_r1_f604_a_later_payout_a_viewer_may_open_has_no_amount_and_no_share() -> None:
+    page = home_page.masked_home(full_home()).page
+    assert page is not None
+    assert page.payouts is not None
+    [later] = page.payouts.rest
+    assert (later.id, later.share) == ("later", None)
+    assert {later.gets.amount, later.so_far.amount, later.ready.amount} == {0}
 
 
 @pytest.mark.usefixtures("asked")

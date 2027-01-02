@@ -94,6 +94,11 @@
 		(onward ?? track)?.focus({ preventScroll: true });
 		onjump(0);
 	}
+	function on(to: number) {
+		// with no loan left to end after that month the pill goes too
+		if (!nextEnd(ends, to)) track?.focus({ preventScroll: true });
+		onjump(to);
+	}
 </script>
 
 <div class="hh-strip" style:--gold={css(GOLD)}>
@@ -118,7 +123,7 @@
 				data-testid={TestIDs.homeNextEnd}
 				bind:this={onward}
 				onclick={() => {
-					onjump(next.at);
+					on(next.at);
 				}}
 			>
 				<span class="hh-tell">

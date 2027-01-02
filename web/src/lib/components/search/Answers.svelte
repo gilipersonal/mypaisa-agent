@@ -2,7 +2,7 @@
 	// The answers (MA-502): the wall of types; one type large over its records; the best record large and the rest under
 	// their kinds; or what to try instead. The answer is there in the same frame, and what was on the screen already goes to
 	// its new place. The keyboard stays in the field, so a press and the mouse are heard here, on the list.
-	import { onDestroy, tick, untrack } from 'svelte';
+	import { onDestroy, tick, untrack, type Snippet } from 'svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Eye from '@lucide/svelte/icons/eye';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
@@ -12,6 +12,7 @@
 	import { FindIDs } from './ids.ts';
 	import { countOf, kindOf, type Group, type Option } from './lay.ts';
 	import OptionView from './OptionView.svelte';
+	import { tooWide } from './room.ts';
 	import type { Place } from './steps.ts';
 	import type { FindSource } from './types.ts';
 
@@ -50,7 +51,17 @@
 	const idOf = (o: Option) => `${list}-${String(at.get(o.key) ?? 0)}`;
 	const listed = $derived(layout.groups.reduce((n, g) => n + g.options.length, 0));
 	const beside = $derived(!phone && roomy && layout.lead.length === 1 && listed > 5);
-	const lead = $derived(layout.lead.length > 1 ? 'two' : listed === 0 ? 'solo' : beside ? 'beside' : 'over');
+	const lead = $derived(
+		layout.lead.length > 2
+			? 'two three'
+			: layout.lead.length > 1
+				? 'two'
+				: listed === 0
+					? 'lone'
+					: beside
+						? 'beside'
+						: 'over'
+	);
 	const late = $derived(answer.mode === 'wall' ? layout.groups[0] : undefined);
 	const found = $derived.by(() => {
 		const { mode, whole, rows, took } = answer;
@@ -58,6 +69,8 @@
 		return took === undefined ? many : `${many} for “${took}”`;
 	});
 	const fewer = $derived(answer.mode === 'found' && answer.rows.length < source.records.length);
+	/** How many were found, over the list of them: beside one type alone it is said on that. */
+	const counted = $derived(listed > 0 && (answer.mode === 'found' || answer.took !== undefined));
 
 	let box = $state<HTMLElement>();
 	let scroll = $state<HTMLElement>();
@@ -78,11 +91,6 @@
 			return { key: n.dataset.key ?? '', l: r.left, t: r.top, r: r.right, b: r.bottom };
 		});
 	}
-	/** The picture of an option. */
-	export const picture = (key: string): Element | null | undefined =>
-		nodes()
-			.find((n) => n.dataset.key === key)
-			?.querySelector('.fnd-pic .pic, .fnd-pic .debt-isle');
 	/** Brings the option the keys are at into sight. */
 	export function reveal(): void {
 		const p = pane();
@@ -253,15 +261,42 @@
 		if (tall > 0 && width > 0 && across > 0) void tick().then(fit);
 	});
 
+	/** The amounts that stand on the fields side by side: all of them in short, when one has no room to be whole. */
+	let short = $state(false);
+	function room() {
+		// whole again first, for it is measured as it is drawn; both are done before the next frame
+		short = false;
+		void tick().then(() => {
+			short = tooWide(
+				[...(box?.querySelectorAll<HTMLElement>('.fnd-t') ?? [])].flatMap((card) => {
+					const fig = card.querySelector('.fnd-fg');
+					if (!fig) return [];
+					const words = document.createRange();
+					words.selectNodeContents(fig);
+					// its own column may end before the card does
+					const pad = parseFloat(getComputedStyle(card).paddingRight);
+					const end = Math.min(card.getBoundingClientRect().right - pad, fig.getBoundingClientRect().right);
+					return [{ fig: words.getBoundingClientRect().right, card: end }];
+				})
+			);
+		});
+	}
+	$effect(() => {
+		anew();
+		if (width > 0) untrack(room);
+	});
+	$effect(() => {
+		// the app's own font may land after the first are measured
+		void document.fonts.ready.then(room);
+	});
+
 	/* ---------- said once the typing rests ---------- */
 
 	let said = $state('');
 	$effect(() => {
-		const { count, aimed } = finder;
-		const first = layout.all.find((o) => o.key === aimed);
-		const name = first && ('record' in first ? first.record.name : 'type' in first ? first.type.name : '');
+		const next = finder.said;
 		const timer = setTimeout(() => {
-			said = count && name ? `${count}. ${name}` : count;
+			said = next;
 		}, 500);
 		return () => {
 			clearTimeout(timer);
@@ -275,6 +310,7 @@
 		id={idOf(o)}
 		on={o.key === finder.aimed}
 		{phone}
+		{short}
 		shows={onshow !== undefined}
 		words={answer.words}
 		each={'record' in o ? (kindOf(finder.index, o.record)?.each ?? '') : ''}
@@ -294,94 +330,118 @@
 	</div>
 {/snippet}
 
-<div class="fnd-scroll" class:is-wall={answer.mode === 'wall'} class:is-side={beside} bind:this={scroll}>
+{#snippet wall()}
+	<div class="fnd-tiles n{layout.tiles.length}" role="group" aria-label="Types">
+		{#each layout.tiles as o (o.key)}{@render one(o)}{/each}
+	</div>
+	{#if layout.cells.length > 0}
+		<div class="fnd-cells" role="group" aria-label="What it is" style:--n={across}>
+			{#each layout.cells as o (o.key)}{@render one(o)}{/each}
+		</div>
+	{/if}
+	{#if layout.ways.length > 0 || late}
+		<div class="fnd-low" class:two={late !== undefined} role="presentation">
+			<div class="fnd-ways" role="presentation">
+				{#each layout.ways as g (g.id)}{@render titled(g, `fnd-ask w-${g.id}`)}{/each}
+			</div>
+			{#if late}{@render titled(late, 'fnd-late')}{/if}
+		</div>
+	{/if}
+{/snippet}
+{#snippet instead()}
+	{#if answer.nothing?.close}
+		{#each layout.instead as o (o.key)}{@render one(o)}{/each}
+	{:else if finder.marks.length === 0}
+		<div class="fnd-start" role="group" aria-label="Or start from a type">
+			{#each layout.instead as o (o.key)}{@render one(o)}{/each}
+		</div>
+	{/if}
+{/snippet}
+{#snippet several()}
+	<div class="fnd-lead {lead}" role="presentation" style:--pane={tall > 0 ? `${String(tall - 84)}px` : undefined}>
+		{#each layout.lead as o (o.key)}{@render one(o)}{/each}
+	</div>
+	{#if listed > 0}
+		<div class="fnd-list" role="presentation">
+			{#each layout.groups as g (g.id)}{@render titled(g, g.title ? 'fnd-of' : '')}{/each}
+		</div>
+	{/if}
+{/snippet}
+<!-- it holds what can be chosen and nothing else: what is said of it, and every other button, stands beside it -->
+{#snippet listbox(all: Snippet)}
 	<div
 		class="fnd-lb"
+		class:keyed={finder.keyed}
 		id={list}
 		role="listbox"
 		aria-label="Answers"
 		tabindex="-1"
 		bind:this={box}
-		bind:clientWidth={width}
 		{@attach listen}
 	>
-		{#if answer.mode === 'wall'}
-			<div class="fnd-tiles n{layout.tiles.length}" role="group" aria-label="Types">
-				{#each layout.tiles as o (o.key)}{@render one(o)}{/each}
-			</div>
-			{#if layout.cells.length > 0}
-				<div class="fnd-cells" role="group" aria-label="What it is" style:--n={across}>
-					{#each layout.cells as o (o.key)}{@render one(o)}{/each}
-				</div>
-			{/if}
-			{#if layout.ways.length > 0 || late}
-				<div class="fnd-low" class:two={late !== undefined} role="presentation">
-					<div class="fnd-ways" role="presentation">
-						{#each layout.ways as g (g.id)}{@render titled(g, `fnd-ask w-${g.id}`)}{/each}
-					</div>
-					{#if late}{@render titled(late, 'fnd-late')}{/if}
-				</div>
-			{/if}
-		{:else if answer.mode === 'none'}
-			<div class="fnd-none" role="presentation">
-				<p class="fnd-n1">
-					{finder.text.trim() === '' ? 'Nothing here is all of that.' : `Nothing here matches “${finder.text.trim()}”.`}
-				</p>
-				<p class="fnd-n2">{answer.nothing?.say}</p>
-				{#if answer.nothing?.close}
-					{#each layout.instead as o (o.key)}{@render one(o)}{/each}
-				{:else if finder.marks.length === 0}
-					<div class="fnd-start" role="group" aria-label="Or start from a type">
-						{#each layout.instead as o (o.key)}{@render one(o)}{/each}
-					</div>
+		{@render all()}
+	</div>
+{/snippet}
+
+<div
+	class="fnd-scroll"
+	class:is-wall={answer.mode === 'wall'}
+	class:is-side={beside}
+	class:is-tight={!phone && !roomy}
+	bind:this={scroll}
+>
+	<!-- as wide as they are and of no height: an answer that is higher or lower does not have it measured again -->
+	<div bind:clientWidth={width}></div>
+	{#if answer.mode === 'wall'}
+		{@render listbox(wall)}
+	{:else if answer.mode === 'none'}
+		<div class="fnd-none">
+			<p class="fnd-n1">
+				{finder.text.trim() === '' ? 'Nothing here is all of that.' : `Nothing here matches “${finder.text.trim()}”.`}
+			</p>
+			<p class="fnd-n2">{answer.nothing?.say}</p>
+			{@render listbox(instead)}
+			<div class="fnd-acts">
+				{#if answer.nothing?.other}
+					<a class="fnd-b main" href={resolve(answer.nothing.other.to)} data-testid={FindIDs.other}>
+						{answer.nothing.other.go}<ArrowRight class="lc" aria-hidden="true" />
+					</a>
 				{/if}
-				<div class="fnd-acts">
-					{#if answer.nothing?.other}
-						<a class="fnd-b main" href={resolve(answer.nothing.other.to)} data-testid={FindIDs.other}>
-							{answer.nothing.other.go}<ArrowRight class="lc" aria-hidden="true" />
-						</a>
-					{/if}
-					<button type="button" class="fnd-b" data-testid={FindIDs.none} onclick={onclear}>Clear</button>
-					{#if onask}
+				<button type="button" class="fnd-b" data-testid={FindIDs.none} onclick={onclear}>Clear</button>
+				{#if onask}
+					<button
+						type="button"
+						class="fnd-b"
+						class:main={!answer.nothing?.other}
+						data-testid={FindIDs.ask}
+						onclick={onask}
+					>
+						<MessageCircle class="lc" aria-hidden="true" />Ask MyPaisa
+					</button>
+				{/if}
+			</div>
+		</div>
+	{:else}
+		<div class="fnd-res">
+			{#if counted}
+				<div class="fnd-found">
+					<span>{found}</span>
+					{#if onshow && fewer}
 						<button
 							type="button"
-							class="fnd-b"
-							class:main={!answer.nothing?.other}
-							data-testid={FindIDs.ask}
-							onclick={onask}
+							class="fnd-see"
+							data-testid={FindIDs.show}
+							onclick={() => {
+								onshow(answer.rows.map((f) => f.record.id));
+							}}
 						>
-							<MessageCircle class="lc" aria-hidden="true" />Ask MyPaisa
+							<Eye class="lc" aria-hidden="true" />{phone ? 'On the picture' : 'See them on the picture'}
 						</button>
 					{/if}
 				</div>
-			</div>
-		{:else}
-			<div class="fnd-lead {lead}" role="presentation" style:--pane={tall > 0 ? `${String(tall - 84)}px` : undefined}>
-				{#each layout.lead as o (o.key)}{@render one(o)}{/each}
-			</div>
-			{#if listed > 0}
-				<div class="fnd-list" role="presentation">
-					{#if answer.mode === 'found' || answer.took !== undefined}
-						<div class="fnd-found" role="presentation">
-							<span>{found}</span>
-							{#if onshow && fewer}
-								<button
-									type="button"
-									class="fnd-see"
-									data-testid={FindIDs.show}
-									onclick={() => {
-										onshow(answer.rows.map((f) => f.record.id));
-									}}
-								>
-									<Eye class="lc" aria-hidden="true" />{phone ? 'On the picture' : 'See them on the picture'}
-								</button>
-							{/if}
-						</div>
-					{/if}
-					{#each layout.groups as g (g.id)}{@render titled(g, g.title ? 'fnd-of' : '')}{/each}
-				</div>
 			{/if}
-		{/if}
-	</div>
+			{@render listbox(several)}
+		</div>
+	{/if}
 	<p class="sr-only" role="status">{said}</p>
 </div>

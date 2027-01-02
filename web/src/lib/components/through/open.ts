@@ -3,6 +3,7 @@
  * one stands there meanwhile and the 3D one comes up over it, in the same place even in the middle of a turn, since both
  * are drawn from one dial. A device with no WebGL or only a slow one, and a reader who saves data, keep the drawn one, as
  * does everyone when anything in 3D fails or the graphics are lost. Whoever holds it never notices. */
+import { able, idle, later } from '#lib/world/able.ts';
 import type { Three } from '#lib/world/types.ts';
 import { ARRIVE_MS, Dial, NEAR_MS } from './dial.ts';
 import { Ears } from './ears.ts';
@@ -35,19 +36,6 @@ const UNDER_MS = FADE_MS + 60;
 
 /** Kept once it is here: the next page opens in 3D at once. */
 let kept: Kit | null = null;
-/** Asked once: a browser allows only so many at a time. */
-let graphics: boolean | null = null;
-
-function hasGraphics(): boolean {
-	const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-	gl?.getExtension('WEBGL_lose_context')?.loseContext();
-	return gl !== null;
-}
-function able(): boolean {
-	const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-	if (saves || window.matchMedia('(prefers-reduced-data: reduce)').matches) return false;
-	return (graphics ??= hasGraphics());
-}
 async function load(): Promise<Kit> {
 	const [three, { openSolid: open }, { makeStuff: stuff }] = await Promise.all([
 		import('three'),
@@ -55,20 +43,6 @@ async function load(): Promise<Kit> {
 		import('#lib/world/stuff.ts')
 	]);
 	return { three, open, stuff };
-}
-function later(f: () => void, ms: number): () => void {
-	const timer = setTimeout(f, ms);
-	return () => {
-		clearTimeout(timer);
-	};
-}
-function idle(f: () => void): () => void {
-	// Safari has no idle callback, whatever the DOM types say
-	if (typeof window.requestIdleCallback !== 'function') return later(f, 50);
-	const wait = window.requestIdleCallback(f, { timeout: 300 });
-	return () => {
-		window.cancelIdleCallback(wait);
-	};
 }
 const BROWSER: Means = { able, load, idle, later };
 

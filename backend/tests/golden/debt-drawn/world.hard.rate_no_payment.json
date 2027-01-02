@@ -1,0 +1,134 @@
+{
+	"id": "rate_no_payment",
+	"kind": "debt",
+	"over": "Personal loan · UK · Akash’s",
+	"title": "Personal loan · Willow",
+	"sub": "",
+	"value": {"amount": "5000", "currency": "GBP"},
+	"valueNote": "left to pay",
+	"line": "£5,000 left to pay at 6%.",
+	"chips": [{"tone": "neutral", "icon": "calendar", "text": "No end on record"}],
+	"admin": true,
+	"ask": "Ask about Personal loan · Willow",
+	"update": "Update Personal loan · Willow",
+	"sections": [
+		{"kind": "single", "title": "One balance on record", "text": "A line needs two. The chart starts with the next statement."},
+		{
+			"kind": "stats",
+			"title": "The loan",
+			"aside": "tap the rate to correct it",
+			"cols": 3,
+			"stats": [
+				{
+					"id": "rate",
+					"label": "Rate",
+					"text": "6%",
+					"note": "a year",
+					"edit": {
+						"recordId": "rate_no_payment",
+						"field": "rate",
+						"kind": "rate",
+						"label": "Rate, a year",
+						"current": "6",
+						"unit": "%",
+						"note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the payment stays as recorded."
+					}
+				},
+				{"id": "ends", "label": "Ends", "text": "Not on record", "note": "no payment or payoff on record"}
+			]
+		},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "rate_no_payment",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "rate_no_payment",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "rate_no_payment",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "rate_no_payment",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{
+					"id": "matures",
+					"label": "Matures or ends",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "rate_no_payment",
+						"field": "ends",
+						"kind": "date",
+						"label": "Matures or ends",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Anything worked out from the date follows it."
+					}
+				},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
+		"title": "Personal loan",
+		"by": "Willow",
+		"tone": "c3",
+		"who": "Akash’s",
+		"end": {"how": "none", "say": [{"text": "No payment and no end on record."}]},
+		"draw": {"kind": "loan", "way": "open", "top": {"amount": "5000", "currency": "GBP"}, "topIs": "today", "leftY": 1.0, "toCome": 0, "read": "2026-12-24"}
+	}
+}

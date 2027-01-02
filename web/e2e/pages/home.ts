@@ -15,8 +15,8 @@ export function shown(fig: Fig): string {
 /** Any amount in words drawn or spoken; the day's rate ("£1 = ₹110.18") is public, and is taken out first. */
 const RATE = /£1 = [£₹$€][\d.,]+/g;
 const AMOUNT = /[£₹$€]\s?\d/;
-/** An amount as a pattern finds it: a rupee's or a dollar's sign and the points between its digits are its own. */
-const plain = (words: string): string => words.replace(/[$.]/g, '\\$&');
+/** Words as a pattern finds them and nothing else: every mark a pattern gives a meaning to is its own, a backslash too. */
+export const plain = (words: string): string => words.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 
 export class HomePage {
 	/** The whole of Home: the house with its boards, and on a wide page the cards beside it. */
@@ -86,6 +86,16 @@ export class HomePage {
 		if ((await this.stand.count()) === 0) return;
 		await this.stand.getByRole('radio', { name: to }).press('Enter');
 		await expect(this.stand).toHaveAttribute('data-at', to.toLowerCase());
+		// it says where it goes before it is there, and on its way it covers what is above it
+		await this.stand.evaluate(async (box) => {
+			let [was, still] = [NaN, 0];
+			while (still < 4) {
+				const { top } = box.getBoundingClientRect();
+				still = top === was ? still + 1 : 0;
+				was = top;
+				await new Promise(requestAnimationFrame);
+			}
+		});
 	}
 
 	/** Opens what is over the page from one of the cards. */
@@ -108,7 +118,7 @@ export class HomePage {
 		await expect(this.over).toHaveCount(0);
 	}
 
-	/** Every loan's row, and every payout's that the page itself has, in the sheet over the page. */
+	/** Every loan's row, and every payout's, in the sheet over the page. */
 	get loans(): Locator {
 		return this.over.getByTestId(TestIDs.homeLoan);
 	}
@@ -219,6 +229,95 @@ export class HomePage {
 				owed: document.querySelector(`[data-testid="${owed}"]`)?.textContent ?? ''
 			};
 		}, TestIDs.homeOwedHalf);
+	}
+
+	/** A point of the cloth in the picture, a little inside the end of the rod that the board of what is owed hangs on. */
+	async cloth(): Promise<{ x: number; y: number }> {
+		const box = await this.page.locator('[data-board="owed-rod"]').boundingBox();
+		if (!box) throw new Error('nothing is owed, so there is no cloth');
+		return { x: box.x - 6, y: box.y + 26 };
+	}
+
+	/** How high the phone's sheet stands, and how far down it is scrolled. */
+	async stoodAt(): Promise<{ height: string | null; top: number }> {
+		const top = await this.stand.locator('.sht-body').evaluate((body) => body.scrollTop);
+		return { height: await this.stand.getAttribute('data-at'), top };
+	}
+
+	/** Which of the total, what is ours, what is owed, the months and the tab bar lie over each other on a phone. */
+	async overlaps(): Promise<string[]> {
+		return this.page.evaluate(() => {
+			const parts = ['.hh-sum', '[data-board="ours"]', '[data-board="owed"]', '.hh-strip', '.mp-tabbar'].map((part) => {
+				const box = document.querySelector(part)?.getBoundingClientRect();
+				if (!box?.width) throw new Error(`${part} is not on the page`);
+				return { part, box };
+			});
+			return parts.flatMap(({ part, box: a }, i) =>
+				parts
+					.slice(i + 1)
+					.filter(
+						({ box: b }) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+					)
+					.map((other) => `${part} and ${other.part}`)
+			);
+		});
+	}
+
+	/** Every word of the cards that has not its own room: it runs out of its card, is cut off, or lies under another; and
+	 * every leaf of the calendar whose day, month or year is not whole. A long name that ends in dots has its room. */
+	async crowded(): Promise<string[]> {
+		return this.page.evaluate(
+			([hero, stand]) => {
+				const found: string[] = [];
+				const said = (e: Element) => e.textContent.replace(/\s+/g, ' ').trim();
+				const within = (test: string) => [
+					...document.querySelectorAll<HTMLElement>(
+						`[data-testid="${test}"] :is(.hh-card, .hh-floors, .hh-board, .hh-plate)`
+					)
+				];
+				for (const card of [...within(hero), ...within(stand)]) {
+					const edge = card.getBoundingClientRect();
+					const before: { e: Element; l: number; t: number; r: number; b: number }[] = [];
+					for (const e of card.querySelectorAll<HTMLElement>('*')) {
+						const own = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+						if (!own || e.closest('.sr-only, .hh-back-of, .off')) continue;
+						if (!e.checkVisibility({ visibilityProperty: true })) continue;
+						const words = document.createRange();
+						words.selectNodeContents(e);
+						const lines = [...words.getClientRects()].filter((r) => r.width > 1);
+						if (lines.length === 0) continue;
+						const style = getComputedStyle(e);
+						const dots = style.webkitLineClamp !== 'none';
+						const box = {
+							e,
+							l: Math.min(...lines.map((r) => r.left)),
+							t: Math.min(...lines.map((r) => r.top)),
+							r: Math.max(...lines.map((r) => r.right)),
+							b: Math.min(
+								...[Math.max(...lines.map((r) => r.bottom)), dots ? e.getBoundingClientRect().bottom : Infinity]
+							)
+						};
+						if (box.l < edge.left - 1 || box.r > edge.right + 1 || box.b > edge.bottom + 2)
+							found.push(`${said(e)}: out of its card`);
+						if (style.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) found.push(`${said(e)}: cut off`);
+						for (const o of before) {
+							if (o.e.contains(e) || e.contains(o.e)) continue;
+							const wide = Math.min(box.r, o.r) - Math.max(box.l, o.l);
+							const high = Math.min(box.b, o.b) - Math.max(box.t, o.t);
+							if (wide > 1 && high > 5) found.push(`${said(o.e)}: under ${said(e)}`);
+						}
+						before.push(box);
+					}
+				}
+				for (const leaf of document.querySelectorAll<HTMLElement>('.hh-front')) {
+					const least = Math.min(...[...leaf.children].map((c) => parseFloat(getComputedStyle(c).fontSize)));
+					if (least < 13 || leaf.scrollHeight > leaf.clientHeight || leaf.scrollWidth > leaf.clientWidth)
+						found.push(`${said(leaf)}: not whole on its leaf`);
+				}
+				return found;
+			},
+			[TestIDs.homeHero, TestIDs.sheetStand] as const
+		);
 	}
 
 	/** Where on the screen a share of the way along the line is, at half its height. */

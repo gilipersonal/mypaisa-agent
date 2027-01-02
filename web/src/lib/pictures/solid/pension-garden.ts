@@ -1,5 +1,5 @@
 /** What the three pensions share in 3D (MA-503): their warm wood and clear blues, cloth sewn from loose corners, and the
- * garden's front, with the gate that stays shut until its age. */
+ * garden's front, with the gate that stays shut until it can be reached. */
 import type * as THREE from 'three';
 import { PI, solidOf } from '#lib/world/shapes.ts';
 import type { Corner, Triangle } from '#lib/world/shapes.ts';
@@ -7,7 +7,7 @@ import type { Stuff, Three } from '#lib/world/types.ts';
 import { arc, strip } from '../bench.ts';
 import type { Bench, Corner2 } from '../bench.ts';
 import type { Paints } from '../paints.ts';
-import { AGE_UNIT, ageLines, GATE, GATE_TOP, lawn, rayEnd, RAYS, steps } from '../pension-shapes.ts';
+import { GATE, GATE_TOP, lawn, rayEnd, RAYS, steps } from '../pension-shapes.ts';
 import type { Gated } from '../pension-shapes.ts';
 import type { SolidLook } from '../types.ts';
 
@@ -62,37 +62,6 @@ export const floor = (x0: number, x1: number, z0: number, z1: number, y: number)
 
 /* ---------- the gate ---------- */
 
-/** A pen's line as a flat ribbon that faces us, its corners mitred. */
-function ribbon(line: readonly Corner2[], wide: number, z: number): Triangle[] {
-	const sides = line.map(([x, y], i): [Corner, Corner] => {
-		const across = (from: Corner2 | undefined, to: Corner2 | undefined): Corner2 | null => {
-			if (!from || !to) return null;
-			const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-			const long = Math.hypot(dx, dy) || 1;
-			return [-dy / long, dx / long];
-		};
-		const [before, after] = [across(line[i - 1], line[i]), across(line[i], line[i + 1])];
-		const a = before ?? after ?? [0, 1];
-		const b = after ?? a;
-		const [mx, my] = [a[0] + b[0], a[1] + b[1]];
-		const k = (Math.min(1.9, 2 / Math.max(0.3, mx * mx + my * my)) * wide) / 2;
-		return [
-			[x + mx * k, y + my * k, z],
-			[x - mx * k, y - my * k, z]
-		];
-	});
-	return steps(sides).flatMap(([[l0, r0], [l1, r1]]) => quad(r0, r1, l1, l0));
-}
-/** The age on the sun. From afar the rounder figures have every other corner; a 2 and a 5 would lose their shape. */
-function number(s: Stuff, leaf: Bench, h: Hues, age: number | undefined, plain: boolean): void {
-	const ribbons = ageLines(age).flatMap(({ figure, line }) => {
-		const whole = !plain || line.length < 7 || figure === '5' || figure === '2';
-		const kept = whole ? line : line.filter((_, i) => i % 2 === 0 || i === line.length - 1);
-		return ribbon(kept, 0.24 * AGE_UNIT, 0.052);
-	});
-	if (ribbons.length) leaf.add(skin(s.T, ribbons), { col: h.line });
-}
-
 /** Two posts and an arched leaf whose bars are the rays of its sun. It is shut unless the pension can be reached now. */
 function gate(p: Bench, h: Hues, o: PensionLook, x: number, z: number): void {
 	const { s, plain = false } = o;
@@ -114,7 +83,6 @@ function gate(p: Bench, h: Hues, o: PensionLook, x: number, z: number): void {
 			.sub([0, y, 0], [0, 0, ray - PI / 2])
 			.box(0.055, rayEnd(ray) - 0.2, 0.035, { at: [0, 0.2, 0], col: h.ray, glow: true });
 	leaf.cut(arc(0, y, r, 0, PI, plain ? 6 : 9), 0.1, { col: h.sun, glow: true });
-	number(s, leaf, h, o.age, plain);
 }
 function pickets(p: Bench, h: Hues, from: number, to: number, z: number, count: number): void {
 	const high = 0.28;

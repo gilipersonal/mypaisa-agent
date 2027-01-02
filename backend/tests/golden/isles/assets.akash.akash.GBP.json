@@ -1,5 +1,6 @@
 {
 	"isles": {
+		"today": "2026-12-02",
 		"kinds": [
 			{
 				"id": "property",
@@ -129,6 +130,7 @@
 						"note": "Being built · handover 2029",
 						"part": 0.0498,
 						"built": false,
+						"drawn": 0.3238,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash", "mashu", "mani"],
 						"where": "IN",
@@ -262,7 +264,7 @@
 				"id": "deposits",
 				"tone": "c5",
 				"label": "Deposits",
-				"count": "10 fixed terms",
+				"count": "10 deposits",
 				"fig": {"amount": "45623", "currency": "GBP"},
 				"alt": {"amount": "5026777", "currency": "INR"},
 				"brief": "£46k",

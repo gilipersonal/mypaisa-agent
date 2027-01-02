@@ -278,6 +278,7 @@ def things_of(r: Ring, group: ListGroup) -> tuple[IsleThing, ...]:
             up=up,
             down=down,
             built=False if x.record.kind in BEING_BUILT else None,
+            drawn=row.pic.share if row.pic is not None and row.pic.kind == "floors" else None,
             pays=matures(x) or None,
             gone=gone_of(x, r.c.today),
             locked=row.tags is not None and row.tags.liquidity == "locked_in",
@@ -488,6 +489,7 @@ def isles_of(
         debts = {x.record.record_id: x for x in debts_of(c.h)}
         stones = stones_of(loans, debts, r.most, homes=any(k.id == "property" for k in kinds))
     return Isles(
+        today=c.today,
         kinds=tuple(kinds),
         stones=stones,
         members=() if whole is None else tuple(shares_of(r, kinds, whole.whose.members, lambda t, i: i in t.who)),

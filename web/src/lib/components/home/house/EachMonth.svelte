@@ -10,7 +10,7 @@
 	import { leftAt } from '../month/cards.ts';
 	import type { HomeChoice } from '../month/choice.svelte.ts';
 	import { doorway } from './door.ts';
-	import { outgoingAt } from './house.ts';
+	import { outgoingAt, owing } from './house.ts';
 
 	let {
 		choice,
@@ -30,6 +30,8 @@
 	const uid = $props.id();
 	const page = $derived(choice.page);
 	const step = $derived(outgoingAt(page, choice.at));
+	/** Nothing goes out a month when nothing is owed, and also when no loan that is left has a payment on record. */
+	const left = $derived(owing(page.loans, choice.at));
 	/** In the order they hang on the house: the one that stays longest first. */
 	const hung = $derived.by(() => {
 		const order = [...cloths.keys()];
@@ -51,7 +53,8 @@
 		<b><Amount fig={step?.fig ?? choice.month.owed} /></b>
 		<span>
 			{#if !step}{choice.last > 0 ? restOf(page) : ''}
-			{:else if step.none}nothing more to pay
+			{:else if left.length === 0}nothing more to pay
+			{:else if left.every((loan) => loan.payment === undefined)}no monthly payment is on record for what is left
 			{:else if choice.ahead}{#if step.says}<Bits bits={step.says} />{:else}the same as today{/if}
 			{:else if part}the whole household
 			{:else if page.outgoing?.interest}<Amount fig={page.outgoing.interest} /> interest still to pay

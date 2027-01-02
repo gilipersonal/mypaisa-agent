@@ -205,7 +205,7 @@
 
 	/* ================= the flat twin: the same solids in cut paper, svg ================= */
 	window.SumFlat = function (host, A) {
-		var svg = A.svg, s = svg('svg', { 'aria-hidden': 'true', width: '100%', height: '100%' }), defs = svg('defs', {}, s), uid = 's' + Math.random().toString(36).slice(2, 7), pool = {}, was = null; s.style.cssText = 'position:absolute;inset:0;display:block'; host.insertBefore(s, host.firstChild);
+		var svg = A.svg, s = svg('svg', { 'aria-hidden': 'true', width: '100%', height: '100%' }), defs = svg('defs', {}, s), uid = 's' + (window.SumFlat.made = (window.SumFlat.made || 0) + 1) + '-', pool = {}, was = null; s.style.cssText = 'position:absolute;inset:0;display:block'; host.insertBefore(s, host.firstChild);
 		function node(id, tag, up) { if (!pool[id]) pool[id] = svg(tag, {}, up); return pool[id]; }
 		function grad(id, x2, y2) { var g = node('g:' + id, 'linearGradient', defs); if (!g.id) { g.id = uid + id; [['x1', 0], ['y1', 0], ['x2', x2], ['y2', y2]].forEach(function (k) { g.setAttribute(k[0], k[1]); }); g.stops = [0, 1, 2].map(function (i) { return svg('stop', { offset: i / 2 }, g); }); } return { set: function (a, b, c) { [a, b, c].forEach(function (x, i) { g.stops[i].setAttribute('stop-color', x); }); }, url: 'url(#' + uid + id + ')' }; }
 		function poly(pts) { return 'M' + pts.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z'; }

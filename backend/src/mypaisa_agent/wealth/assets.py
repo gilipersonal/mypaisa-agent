@@ -257,7 +257,7 @@ CHART_NOUN: Mapping[KindId, KindNoun] = {
     "property": KindNoun(one="home", many="homes"),
     "pensions": KindNoun(one="pension", many="pensions"),
     "investments": KindNoun(one="fund or share", many="funds and shares"),
-    "deposits": KindNoun(one="fixed term", many="fixed terms"),
+    "deposits": KindNoun(one="deposit", many="deposits"),
     "cash": KindNoun(one="account or pot", many="accounts and pots"),
 }
 # MA-459: once an account is held the Investments are neither all funds nor all shares.

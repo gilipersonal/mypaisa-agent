@@ -225,8 +225,50 @@
 	.fnd-open.has > .lc {
 		color: var(--mp-surface);
 	}
-	.fnd-wipe {
+	/* round, it has no room for the way to clear it: the field in the sheet has that */
+	.fnd.low > .fnd-wipe {
 		display: none;
+	}
+	/* beside it a name and its amount share a line only where both fit whole: else the amount has the next one */
+	:has(> .fnd.low) > :is(.asl-hd, .dr-hd) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1px 10px;
+		min-width: 0;
+	}
+	:has(> .fnd.low) > :is(.asl-hd, .dr-hd) > :is(.asl-nm, .nm) {
+		flex: 0 1 auto;
+		font-size: 18px;
+		line-height: 23px;
+	}
+	:has(> .fnd.low) > :is(.asl-hd, .dr-hd) > :is(.asl-fg, .fg) {
+		flex: none;
+		font-size: 22px;
+		line-height: 26px;
+		text-align: left;
+	}
+	:has(> .fnd.low) > .asl-hd:not(.one) > :is(.asl-no, .asl-lits) {
+		flex: 1 0 100%;
+		justify-content: flex-start;
+		margin: 0;
+		white-space: normal;
+	}
+	:has(> .fnd.low) > .dr-hd > .no {
+		flex: 0 1 auto;
+	}
+	/* a thing's own head has the way back before its name, and its lines under it */
+	:has(> .fnd.low) > .asl-hd.one {
+		display: grid;
+		grid-template-columns: 20px minmax(0, 1fr);
+	}
+	:has(> .fnd.low) > .asl-hd.one > :not(.asl-back) {
+		grid-column: 2;
+		text-align: left;
+	}
+	:has(> .fnd.low) > .asl-hd.one > .asl-back {
+		grid-row: 1 / span 2;
 	}
 }
 
@@ -605,6 +647,13 @@
 .wide .fnd-tiles:is(.n7, .n8) {
 	grid-template-columns: repeat(7, minmax(0, 1fr));
 }
+/* on a tablet, and beside the sidebar of a small laptop, more than five stand in two lines: an amount needs the room */
+.wide > .is-tight .fnd-tiles.n6 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wide > .is-tight .fnd-tiles:is(.n7, .n8) {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .wide .fnd-tile {
 	grid-template-rows: minmax(0, 1fr) auto auto;
 	height: auto;
@@ -841,7 +890,7 @@
 .fnd-o.is-on .fnd-do .lc {
 	transform: translateX(3px);
 }
-:is(.fnd-lead, .fnd-none) > .fnd-o {
+:is(.fnd-lead > .fnd-o, .fnd-none .fnd-card) {
 	display: grid;
 }
 
@@ -851,13 +900,13 @@
 	gap: 10px;
 	margin-top: 16px;
 }
-.sht :is(.fnd-lead, .fnd-none) > .fnd-o {
+.sht :is(.fnd-lead > .fnd-o, .fnd-none .fnd-card) {
 	grid-template-columns: 116px minmax(0, 1fr);
 	align-items: center;
 	column-gap: 12px;
 	padding: 12px 16px 14px 8px;
 }
-.sht :is(.fnd-lead, .fnd-none) > .fnd-o > .fnd-pic {
+.sht :is(.fnd-lead > .fnd-o, .fnd-none .fnd-card) > .fnd-pic {
 	grid-row: 1 / 4;
 	align-self: start;
 	width: 124px;
@@ -932,6 +981,17 @@
 	font-size: 19px;
 	line-height: 23px;
 }
+@media (max-width: 379px) {
+	.sht .fnd-lead.three > .fnd-o {
+		padding: 0 8px 10px;
+	}
+	.sht .fnd-lead.three .fnd-nm {
+		font-size: 15px;
+	}
+	.sht .fnd-lead.three .fnd-fg {
+		font-size: 17px;
+	}
+}
 
 /* on a wide page */
 .wide .fnd-lead .fnd-nm {
@@ -951,10 +1011,19 @@
 	letter-spacing: -0.02em;
 }
 /* beside a long list the answer stands as tall as the panel */
-.wide > .is-side > .fnd-lb {
-	display: grid;
+.wide > .is-side .fnd-res {
+	grid-template-rows: auto 1fr;
 	grid-template-columns: 344px minmax(0, 1fr);
-	gap: 28px;
+	column-gap: 28px;
+}
+.wide > .is-side .fnd-lead {
+	grid-area: 1 / 1 / -1 / 2;
+}
+.wide > .is-side .fnd-found {
+	grid-area: 1 / 2;
+}
+.wide > .is-side .fnd-list {
+	grid-area: 2 / 2;
 }
 .wide .fnd-lead.beside {
 	position: sticky;
@@ -977,10 +1046,10 @@
 	aspect-ratio: 1;
 }
 /* over a short list, or alone, it lies across the panel, no higher than it need be */
-.wide .fnd-lead:is(.over, .solo) {
+.wide .fnd-lead:is(.over, .lone) {
 	margin: 4px 0 8px;
 }
-.wide .fnd-lead:is(.over, .solo) > .fnd-o {
+.wide .fnd-lead:is(.over, .lone) > .fnd-o {
 	flex: 1;
 	grid-template-rows: 1fr auto auto 1fr;
 	grid-template-columns: 212px minmax(0, 1fr) auto;
@@ -989,50 +1058,50 @@
 	min-height: 212px;
 	padding: 10px 26px 10px 18px;
 }
-.wide .fnd-lead:is(.over, .solo) > .fnd-o > .fnd-pic {
+.wide .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-pic {
 	grid-area: 1 / 1 / 5 / 2;
 	width: 212px;
 	height: 212px;
 }
-.wide .fnd-lead:is(.over, .solo) > .fnd-o > .fnd-tx {
+.wide .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-tx {
 	grid-area: 2 / 2;
 }
-.wide .fnd-lead:is(.over, .solo) > .fnd-o > .fnd-fg {
+.wide .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-fg {
 	grid-area: 3 / 2;
 	font-size: 42px;
 	line-height: 48px;
 }
-.wide .fnd-lead:is(.over, .solo) > .fnd-o > .fnd-fs {
+.wide .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-fs {
 	grid-area: 2 / 3;
 	align-self: end;
 	margin: 0;
 }
-.wide .fnd-lead:is(.over, .solo) > .fnd-o > .fnd-do {
+.wide .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-do {
 	grid-area: 3 / 3;
 	align-self: end;
 	height: 42px;
 	margin: 0;
 }
-.wide .fnd-lead.solo {
+.wide .fnd-lead.lone {
 	margin-bottom: 0;
 }
-.wide .fnd-lead.solo > .fnd-o {
+.wide .fnd-lead.lone > .fnd-o {
 	grid-template-columns: 264px minmax(0, 1fr) auto;
 	min-height: 276px;
 }
-.wide .fnd-lead.solo > .fnd-o > .fnd-pic {
+.wide .fnd-lead.lone > .fnd-o > .fnd-pic {
 	width: 264px;
 	height: 264px;
 }
-.wide .fnd-lead.solo .fnd-nm {
+.wide .fnd-lead.lone .fnd-nm {
 	font-size: 30px;
 	line-height: 36px;
 }
-.wide .fnd-lead.solo .fnd-l2 {
+.wide .fnd-lead.lone .fnd-l2 {
 	font-size: 16px;
 	line-height: 22px;
 }
-.wide .fnd-lead.solo > .fnd-o > .fnd-fg {
+.wide .fnd-lead.lone > .fnd-o > .fnd-fg {
 	font-size: 46px;
 	line-height: 54px;
 }
@@ -1074,10 +1143,73 @@
 	line-height: 24px;
 }
 
+/* where the panel is narrower the facts go under the amount, and three types have their pictures over their words */
+.wide > .is-tight .fnd-lead:is(.over, .lone) > .fnd-o {
+	grid-template-rows: 1fr repeat(4, auto) 1fr;
+	grid-template-columns: 190px minmax(0, 1fr);
+}
+.wide > .is-tight .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-pic {
+	grid-area: 1 / 1 / -1 / 2;
+	width: 190px;
+	height: 190px;
+}
+.wide > .is-tight .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-fs {
+	grid-area: 4 / 2;
+	margin-top: 8px;
+}
+.wide > .is-tight .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-do {
+	grid-area: 5 / 2;
+	height: auto;
+	margin-top: 12px;
+}
+.wide > .is-tight .fnd-lead.three > .fnd-o {
+	grid-template-rows: auto 1fr auto auto;
+	grid-template-columns: minmax(0, 1fr);
+	padding: 4px 14px 14px;
+}
+.wide > .is-tight .fnd-lead.three > .fnd-o > .fnd-pic {
+	grid-area: 1 / 1;
+	justify-self: center;
+}
+.wide > .is-tight .fnd-lead.three > .fnd-o > .fnd-tx {
+	grid-area: 2 / 1;
+	align-self: end;
+}
+.wide > .is-tight .fnd-lead.three > .fnd-o > .fnd-fg {
+	grid-area: 3 / 1;
+}
+.wide > .is-tight .fnd-lead.three > .fnd-o > .fnd-do {
+	grid-area: 4 / 1;
+}
+
 /* ---------- what was found ---------- */
+/* how many they are stands between the answer and the list, and is neither: the list of options lies on the same lines
+   without it */
+.fnd-res {
+	display: grid;
+	grid-template-rows: repeat(3, auto);
+	grid-template-columns: minmax(0, 1fr);
+}
+.fnd-res > .fnd-lb {
+	display: grid;
+	grid-row: 1 / -1;
+	grid-column: 1 / -1;
+	grid-template-rows: subgrid;
+	grid-template-columns: subgrid;
+}
+.fnd-lead {
+	grid-row: 1;
+	min-width: 0;
+}
+.fnd-list {
+	grid-row: 3;
+	min-width: 0;
+}
 .fnd-found {
+	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
+	grid-area: 2 / 1;
 	align-items: center;
 	gap: 0 10px;
 	min-height: 44px;
@@ -1134,7 +1266,7 @@
 	padding-right: 6px;
 }
 .wide .fnd-row {
-	grid-template-columns: 48px minmax(0, 1fr) auto 96px;
+	grid-template-columns: 48px minmax(0, 1fr) auto minmax(96px, auto);
 }
 .wide .fnd-row > .fnd-fg {
 	text-align: right;
@@ -1163,6 +1295,29 @@
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 2;
 }
+/* on a phone it is read whole, on two lines where it must be: a line begins and ends with a word, its dot cut off */
+.sht :is(.fnd-row, .fnd-mini) .fnd-l2 {
+	display: flex;
+	flex-wrap: wrap;
+	overflow: visible;
+	margin-left: -12px;
+	white-space: normal;
+	clip-path: inset(0 0 0 12px);
+}
+.sht :is(.fnd-row, .fnd-mini) .fnd-l2 > span {
+	position: relative;
+	min-width: 0;
+	padding-left: 12px;
+	overflow-wrap: anywhere;
+}
+.sht :is(.fnd-row, .fnd-mini) .fnd-l2 > span::before {
+	content: '·';
+	position: absolute;
+	left: 0;
+	width: 12px;
+	font-weight: 400;
+	text-align: center;
+}
 .fnd-wn {
 	color: var(--mp-ink-2);
 	font-size: 13px;
@@ -1184,15 +1339,24 @@
 .fnd-lead mark {
 	font-weight: inherit;
 }
-/* where the keys stand: a ring as well as a ground, so it does not rest on colour */
-.wide :is(.fnd-row, .fnd-mini, .fnd-cell).is-on {
+/* where the keys stand: a ring as well as a ground, so it does not rest on colour; in a phone's sheet once an arrow has
+   been pressed, for a finger has no place on the list */
+:is(.wide, .keyed) :is(.fnd-row, .fnd-mini, .fnd-cell).is-on {
 	background: var(--f-soft);
 	box-shadow: inset 0 0 0 2px var(--mp-ink);
 }
-.wide .fnd-way.is-on {
+/* a row of the sheet goes from edge to edge of its words, so its ring stands off them */
+.sht .keyed .fnd-row.is-on {
+	position: relative;
+	z-index: 1;
+	box-shadow:
+		0 0 0 5px var(--f-soft),
+		0 0 0 7px var(--mp-ink);
+}
+:is(.wide, .keyed) .fnd-way.is-on {
 	box-shadow: 0 0 0 2px var(--mp-ink);
 }
-.wide .fnd-t.is-on {
+:is(.wide, .keyed) .fnd-t.is-on {
 	box-shadow:
 		0 0 0 2px var(--f-paper),
 		0 0 0 4.5px var(--mp-ink);
@@ -1229,17 +1393,17 @@
 	color: var(--mp-ink-2);
 	line-height: 21px;
 }
-.fnd-none > .fnd-o {
+.fnd-none .fnd-card {
 	margin-top: 32px;
 	text-align: left;
 }
-.wide .fnd-none > .fnd-o {
+.wide .fnd-none .fnd-card {
 	grid-template-columns: 130px minmax(0, 1fr);
 	align-items: center;
 	column-gap: 16px;
 	padding: 8px 20px 10px 12px;
 }
-.wide .fnd-none > .fnd-o > .fnd-pic {
+.wide .fnd-none .fnd-card > .fnd-pic {
 	grid-row: 1 / 4;
 	width: 130px;
 	height: 130px;
@@ -1281,19 +1445,6 @@
 .fnd-acts > .fnd-b.main {
 	background: var(--mp-ink);
 	color: var(--mp-surface);
-}
-
-/* ---------- what is in the air ---------- */
-.fnd-fly {
-	position: fixed;
-	z-index: 60;
-	top: 0;
-	left: 0;
-	width: 420px;
-	height: 420px;
-	transform-origin: 0 0;
-	will-change: transform;
-	pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

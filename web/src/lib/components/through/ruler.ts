@@ -8,6 +8,8 @@ import type { RulerMark, RulerProps } from './types.ts';
 export const LINE = 34;
 /** A finger this near a mark means the mark. */
 const SNAP = 13;
+/** Marks nearer than this to each other run together into one bar. */
+const TIGHT = 8;
 /** Today's flag and its word need this much of the line beside it. */
 const FLAG = 52;
 /** What is kept clear on a phone for the two buttons at the ends. */
@@ -37,6 +39,10 @@ export interface RulerLay {
 	ahead: string;
 	done: string;
 	next: string;
+	/** The marks that stand too near each other to be told apart, as a tape measure has its small ones. Those to come stand
+	 * over the line and not across it: a mark this small cannot be hollow. */
+	fine: string;
+	later: string;
 	paid: string;
 	out: string;
 	flag: { d: string; x: number; y: number; end: boolean };
@@ -98,7 +104,13 @@ export function layRuler(o: RulerAsk): RulerLay {
 	const y = (px: number): number => LINE + edge.at(px);
 	const mark = (px: number, a: number, b: number): string =>
 		`M${px.toFixed(1)} ${(y(px) + a).toFixed(1)}v${String(b - a)}`;
-	const marks = (list: readonly RulerMark[]): string => list.map((m) => mark(x(m.at), -8, 8)).join('');
+	const words = wordsOf(o, x, y);
+	// where the marks crowd, those with a word stand whole, and the first and the last; the others are small
+	const places = o.marks.map((m) => x(m.at)).sort((a, b) => a - b);
+	const crowds = (at: number): boolean => places.some((p) => p !== at && Math.abs(p - at) < TIGHT);
+	const whole = new Set([0, o.max, ...words.map((w) => w.at)]);
+	const small = (m: RulerMark): boolean => !whole.has(m.at) && crowds(x(m.at));
+	const marks = (list: readonly RulerMark[], a = -8, b = 8): string => list.map((m) => mark(x(m.at), a, b)).join('');
 	const flows = (out: boolean, a: number, b: number): string =>
 		(o.flows ?? []).flatMap((f) => (Boolean(f.out) === out ? [mark(on(f.at), a, b)] : [])).join('');
 
@@ -112,8 +124,18 @@ export function layRuler(o: RulerAsk): RulerLay {
 		y,
 		gone: along(edge, LINE, on(start), today),
 		ahead: on(end) > today + 1 ? along(edge, LINE, today, on(end)) : '',
-		done: marks(o.marks.filter((m) => m.done)),
-		next: marks(o.marks.filter((m) => !m.done)),
+		done: marks(o.marks.filter((m) => m.done && !small(m))),
+		next: marks(o.marks.filter((m) => !m.done && !small(m))),
+		fine: marks(
+			o.marks.filter((m) => m.done && small(m)),
+			-4,
+			4
+		),
+		later: marks(
+			o.marks.filter((m) => !m.done && small(m)),
+			-10,
+			-4
+		),
 		paid: o.roomy ? flows(false, 5, 11) : '',
 		out: flows(true, -13, -2),
 		flag: {
@@ -122,7 +144,7 @@ export function layRuler(o: RulerAsk): RulerLay {
 			y: Math.min(y(today), beside) - 19,
 			end: last
 		},
-		words: wordsOf(o, x, y),
+		words,
 		snap(at) {
 			let [best, far] = [Math.round(at), SNAP];
 			for (const m of o.marks) {
@@ -148,4 +170,55 @@ export function keyTo(key: string, at: number, max: number, jump: number): numbe
 		['End', max]
 	]).get(key);
 	return to === undefined ? null : clamp(to, 0, max);
+}
+
+/** What keys ask of it. While it is still on its way to where the last one sent it, for `way` ms, the next one counts from
+ * there and not from wherever it has got to, so a key that is held or pressed fast loses nothing. */
+export function keysOf(way: number): {
+	to: (key: string, now: number, o: { at: number; max: number; jump: number }) => number | null;
+	/** Something else has hold of it. */
+	forget: () => void;
+} {
+	let last = { to: 0, until: Number.NEGATIVE_INFINITY };
+	return {
+		to(key, now, { at, max, jump }) {
+			const to = keyTo(key, now < last.until ? last.to : at, max, jump);
+			if (to !== null) last = { to, until: now + way };
+			return to;
+		},
+		forget() {
+			last = { to: 0, until: Number.NEGATIVE_INFINITY };
+		}
+	};
+}
+
+/** What a finger asks of it. A press goes where it lands. A drag is followed place by place, and comes to rest at the last
+ * one it was over: what it turns may be slower than the finger, and would say another. */
+export function fingerOf(slop: number): {
+	/** False while another finger has it. */
+	down: (id: number, x: number) => boolean;
+	/** The place to follow it to; null while it may still be a press, or is not the finger that has it. */
+	move: (id: number, x: number, place: number) => number | null;
+	/** The last place of a drag, null of a press; undefined for another finger. */
+	up: (id: number) => number | null | undefined;
+} {
+	let held: { id: number; x: number; place: number | null } | null = null;
+	return {
+		down(id, x) {
+			if (held) return false;
+			held = { id, x, place: null };
+			return true;
+		},
+		move(id, x, place) {
+			if (held?.id !== id || (held.place === null && Math.abs(x - held.x) < slop)) return null;
+			held.place = place;
+			return place;
+		},
+		up(id) {
+			if (held?.id !== id) return undefined;
+			const { place } = held;
+			held = null;
+			return place;
+		}
+	};
 }

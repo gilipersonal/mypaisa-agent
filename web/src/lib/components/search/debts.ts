@@ -3,9 +3,10 @@
 import type { DebtOnPage } from '#lib/wealth/debt-drawn.ts';
 import type { DebtPicWhat } from '#lib/wealth/what.ts';
 import { pictured } from '#lib/world/debt-plots.ts';
+import { goneBy, recordSays } from '../debts/bits/ends.ts';
 import { tint } from '../debts/bits/tint.ts';
 import { looksOf } from '../debts/isle/look.ts';
-import { monthOf, sayMonth, shortName, yearOf } from '../debts/page/months.ts';
+import { endWord, monthOf, monthSaid, sayMonth, shortName, yearOf } from '../debts/page/months.ts';
 import type { RangePage } from '../debts/page/walk.svelte.ts';
 import type { DebtLook } from '../debts/parts.ts';
 import type { FindFacet, FindPic, FindRecord, FindSource, FindTag, FindType } from './types.ts';
@@ -29,23 +30,36 @@ function namesOf({ summary, drawn }: RangePage): (id: string) => string {
 const isClear = ({ end, now }: DebtOnPage, hidden: boolean): boolean =>
 	end.how === 'clear' || (end.how === 'revolving' && !hidden && !/[1-9]/.test(now.amount));
 
+const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
+/** Its end in the page's own words (`endWord`): the month its payments make, or, with none to lead to it, the record's own. */
 function endOf({ end }: DebtOnPage): FindRecord['end'] {
-	if (end.month === undefined) return undefined;
-	const month = monthOf(end.month);
-	const verb = end.how === 'payoff' ? 'To be paid off' : 'Ends';
+	const month = end.month === undefined ? monthSaid(end.recorded) : monthOf(end.month);
+	if (month === undefined) return undefined;
 	return {
 		year: String(yearOf(month)),
 		month: month % 12,
-		on: end.month,
-		say: `${verb} ${end.label ?? sayMonth(month)}`
+		on: end.month ?? `${String(yearOf(month))}-${String((month % 12) + 1).padStart(2, '0')}`,
+		say: endWord(end, end.month === undefined ? undefined : (end.label ?? sayMonth(month)))
+	};
+}
+/** The record's own end beside that one, where it says another month. */
+function plannedOf({ end }: DebtOnPage): FindRecord['planned'] {
+	if (end.month === undefined || end.recorded === undefined) return undefined;
+	return {
+		words: end.recorded,
+		say: goneBy(end) ? `Planned for ${end.recorded}` : capital(recordSays(end) ?? '')
 	};
 }
 
 function tagsOf(debt: DebtOnPage, hidden: boolean): FindTag[] {
+	const undated = debt.end.how === 'none' && debt.end.recorded === undefined;
 	const said: Record<string, FindTag | undefined> = {
 		pay: debt.pay && { id: 'pay', words: 'monthly payment', say: 'A payment each month' },
-		clear: isClear(debt, hidden) ? { id: 'clear', words: 'paid full clear', say: 'Paid in full' } : undefined,
-		open: debt.end.how === 'none' ? { id: 'open', words: 'open', say: 'No end date on record' } : undefined
+		clear: isClear(debt, hidden)
+			? { id: 'clear', words: 'paid off full clear cleared', say: 'Paid in full' }
+			: undefined,
+		open: undated ? { id: 'open', words: 'open', say: 'No end date on record' } : undefined
 	};
 	return ASKS.flatMap(({ id }) => said[id] ?? []);
 }
@@ -55,6 +69,16 @@ function stateOf(debt: DebtOnPage, tags: readonly FindTag[]): string {
 	return said ?? (debt.end.how === 'revolving' ? 'A card has no end date' : '');
 }
 
+/** When it ends, as the card of the one in front has it (`FrontBody`). */
+function endFact({ end }: DebtOnPage, state: string): FindRecord['facts'][number] {
+	const label = end.how === 'payoff' && !goneBy(end) ? 'Planned payoff' : 'Ends';
+	if (end.month === undefined)
+		return { label, text: end.recorded ? `${end.recorded}, its end date on record` : state || 'Not on record' };
+	const on = end.label ?? sayMonth(monthOf(end.month));
+	const too = goneBy(end) ? `taken as cleared; planned for ${end.recorded ?? ''}` : recordSays(end);
+	return { label, text: too ? `${on}, ${too}` : on };
+}
+
 function recordOf(debt: DebtOnPage, look: DebtLook, names: (id: string) => string, hidden: boolean): FindRecord {
 	const end = endOf(debt);
 	const tags = tagsOf(debt, hidden);
@@ -62,9 +86,7 @@ function recordOf(debt: DebtOnPage, look: DebtLook, names: (id: string) => strin
 	const state = stateOf(debt, tags);
 	const facts: FindRecord['facts'] = [
 		{ label: 'Whose', text: [debt.who, place.name].filter(Boolean).join(', ') },
-		end
-			? { label: debt.end.how === 'payoff' ? 'Planned payoff' : 'Ends', text: end.say.split(' ').slice(-2).join(' ') }
-			: { label: 'Ends', text: state || 'Not on record' },
+		endFact(debt, state),
 		...(debt.pay ? [{ label: 'Each month', fig: debt.pay.fig }] : [])
 	];
 	return {
@@ -76,6 +98,7 @@ function recordOf(debt: DebtOnPage, look: DebtLook, names: (id: string) => strin
 		whose: debt.who,
 		where: place.name,
 		end,
+		planned: plannedOf(debt),
 		tags,
 		state: end ? '' : state,
 		also: [debt.title, debt.by, place.words, debt.beingBuilt ? 'building' : ''].filter(Boolean).join(' '),
@@ -117,10 +140,12 @@ const FACETS: readonly FindFacet[] = [
 /** `page` as it is drawn: in its hidden form while amounts are hidden. */
 export function debtsSource(page: RangePage, { hidden }: { hidden: boolean }): FindSource {
 	const { debts, today } = page.drawn;
-	const looks = looksOf(debts);
+	// how much of a loan is repaid is in the page's rows, in their hidden form too
+	const looks = looksOf(debts, hidden ? undefined : page.groups.flatMap((g) => g.rows));
 	const names = namesOf(page);
 	return {
 		page: 'debts',
+		hidden,
 		one: 'debt',
 		many: 'debts',
 		hints: {
@@ -136,7 +161,6 @@ export function debtsSource(page: RangePage, { hidden }: { hidden: boolean }): F
 			return look ? [recordOf(d, look, names, hidden)] : [];
 		}),
 		facets: FACETS,
-		other: ON_ASSETS,
-		shows: false
+		other: ON_ASSETS
 	};
 }

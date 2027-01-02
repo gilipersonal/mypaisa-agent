@@ -97,6 +97,11 @@ def test_the_hdfc_loan_is_worked_out_from_its_schedule(v5: AssetFigures) -> None
     ]
 
 
+def test_ma505_the_row_of_what_was_borrowed_says_so_in_pounds_as_in_rupees(v5: AssetFigures) -> None:
+    last = events_of(sheet(v5, "mortgage")).rows[-1]
+    assert (last.title, last.fig and last.fig.amount) == ("Borrowed · first payment Thu 1 Jul 2021", 265000)
+
+
 def test_the_hdfc_years_and_what_ifs(v5: AssetFigures) -> None:
     s = sheet(v5, "hdfc", currency="INR")
     (bars,) = [x for x in s.sections if isinstance(x, BarsSection)]

@@ -1,0 +1,222 @@
+[
+ {
+  "id": "r1-f201",
+  "round": 1,
+  "finding": "With amounts hidden, the size of the large mask on an asset's page still shows how many digits the real figure has.",
+  "fix": "The large figure's size was worked out from the real amounts even while they were hidden. With amounts hidden there is now one size, worked out from the mask alone, and always with room for a pencil, so neither the number of digits nor whether the value may be corrected shows. Seen hidden at 1440, 390 and 320 px on several kinds of record. Same cause and same test as R1-f301 and QA-a2.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f201"
+  }
+ },
+ {
+  "id": "r1-f202",
+  "round": 1,
+  "finding": "After a correction that adds an earlier date, an asset's page opens on the wrong date: the large figure becomes the price paid and the value's pencil goes.",
+  "fix": "When a record was read again, the scene opened the new island at the old place number, which is another date once an earlier date has come before it. A new file, through/again.ts, opens it at today's figure if it stood at today's, else at the same stop, else at today's. A loan, which counts months from its first, keeps its distance from today.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f202"
+  }
+ },
+ {
+  "id": "r1-f203",
+  "round": 1,
+  "finding": "On an asset's page, Escape after going near a part drops the keyboard's focus on the body.",
+  "fix": "Escape let the part go inside the scene, and the page was never told, so the way-back button vanished with the focus on it. The page now moves the focus on however the way back goes: to the label that was pressed, else to the ruler. Found beside it and fixed the same way: on a phone, pressing a figure or an event in the sheet lowered the sheet over the button that had the focus.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f203"
+  }
+ },
+ {
+  "id": "r1-f204",
+  "round": 1,
+  "finding": "An asset's page never plays its arrival, because Scene's default is the opposite of what its contract says.",
+  "fix": "The scene's `arrive` was false when left out, though its contract says true. The first island now arrives unless the page says not to, and one that takes its place never does. While it arrives the words are those of the date it comes to, and nothing is read out. Under Reduce Motion it is there at once. Two more tests carry this id, in dial.test.ts (Reduce Motion) and standing.svelte.effect.test.ts (the words).",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f204"
+  }
+ },
+ {
+  "id": "r1-b1",
+  "round": 1,
+  "finding": "The pension's graph and the account's curve, both Arun's own earlier picks, are gone, and no record puts that to him as a question; the rows of MA-471 and MA-459 still say the pages keep them.",
+  "fix": "The pension's graph (MA-471) and the investment account's curve (MA-459) are back under 'How it grew', below the island, for those two kinds alone. They have their ranges, the reason a range is struck out, the reading point, keyboard and screen reader use, and still pictures under Reduce Motion. With amounts hidden, no amount is drawn or said.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-b1"
+  }
+ },
+ {
+  "id": "r1-b2",
+  "round": 1,
+  "finding": "MA-501 is marked picked and In Review, but its boards draw 4 of the 15 kinds of record, and the row does not say the other eleven were built with no board.",
+  "fix": "The row and the decision file name the four records the round drew and the eleven kinds built from the picked design with no board of their own.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-b2"
+  }
+ },
+ {
+  "id": "r1-f302",
+  "round": 1,
+  "finding": "After a saved correction that adds a date, the page leaves today's figure and stands on an old date.",
+  "fix": "The page kept the old place number after a save. It now finds its date again by kind and day, since the api numbers its dates and an earlier one renumbers the rest. At today's figure it stays at today's, and a date that has gone leaves today's. Three tests carry this id.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f302"
+  }
+ },
+ {
+  "id": "r1-f303",
+  "round": 1,
+  "finding": "What a monthly income deposit still has to pay is no longer anywhere on its page.",
+  "fix": "'To come' was left out because a later payout's 'Paid out by then' comes to the same amount, which the page took as having said it already. A sum is now left out only where the page says that same thing. Tested on the golden payouts.json.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f303"
+  }
+ },
+ {
+  "id": "r1-f304",
+  "round": 1,
+  "finding": "A monthly income deposit's payouts are not drawn on its island, and the label 'Paid out by then' points at the money put in.",
+  "fix": "The api sends a monthly income deposit's dates as 'coins' with a 'payout' mark, which the island did not expect: no coins were drawn, and 'Paid out by then' pointed at the money put in. Each payout is now a coin beside the calendar, the last day's included. The label points at the coins, and 'Still in it' at the calendar. Tested on payouts.json.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f304"
+  }
+ },
+ {
+  "id": "r1-f305",
+  "round": 1,
+  "finding": "Going near a part at another date shows that day's figure over today's sentence, and the two contradict each other.",
+  "fix": "Near a part, the page took the figure from the date in front and the sentence from today. At another date both are now that date's. At today's, the record's own sentence is used only if it has that figure in it. The walk test checks this for every label of every golden record at every date, so the id finds 39 tests in all.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f305"
+  }
+ },
+ {
+  "id": "r1-f401",
+  "round": 1,
+  "finding": "On the islands drawn without 3D, an investment that fell covers much less ground than an equal one that rose, so its size is not true to its amount.",
+  "fix": "Proved: the flat picture shrank itself to fit its frame inside a list's box, and the island scaled that shrunken picture as if it were whole. On an island the picture is now told it stands free (`free` in Look), so it keeps its size and the frame goes over it. Its height and highest point count the frame, so a plate's pole still ends on its top. In a list it still shrinks to fit its box, as picked.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f401"
+  }
+ },
+ {
+  "id": "r1-f402",
+  "round": 1,
+  "finding": "On the islands drawn without 3D, a deposit that pays within the month is drawn at about 74% of the area its amount calls for.",
+  "fix": "Same cause as R1-f401: a deposit flying its flag was drawn at .84 to fit a box. On an island it is now drawn at its own size with the flag over it. 3D was already right and is now held by 'R1-f402' in web/src/lib/world/deposits.test.ts.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f402"
+  }
+ },
+ {
+  "id": "r1-f601",
+  "round": 1,
+  "finding": "The Each month card says \"£0 nothing more to pay\" while loans with no payment on record are still owed.",
+  "fix": "The card took step.none to mean that nothing is owed. It now says 'nothing more to pay' only when no loan is left at the month shown. When every loan left has no payment, it says that no monthly payment is on record for what is left. Tested on nothing-ends today and on board at month 226.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f601"
+  }
+ },
+ {
+  "id": "r1-f602",
+  "round": 1,
+  "finding": "The calendar leaves show a day and month with no year, so money due in 2029, 2031 and 2033 reads as due within months.",
+  "fix": "A leaf shows its year when that is not this year, and a day gone by says 'was due' in visible words. Dated leaves are 42 px wide and taller, because the year touched the leaf's border at 36 px. The type on a leaf is never under 13 px.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f602"
+  }
+ },
+ {
+  "id": "r1-f603",
+  "round": 1,
+  "finding": "What each kind gained or lost, and how many records it has, are gone from Home.",
+  "fix": "Each storey's row has its count under the name and its change under the amount, small, drawn with the page's own Lit. Neither is shown with a member or country picked, because both figures are the whole household's. A viewer sees no counts or changes, because the api sends a viewer no `isles`. In Safari's engine the wider digits wrapped a count and pushed the months off a 1440x900 screen; that is corrected too.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f603"
+  }
+ },
+ {
+  "id": "r1-f501",
+  "round": 1,
+  "finding": "A loan closed with a balance still on its record is told as paid off, with wrong figures on the way.",
+  "fix": "Cause: every part of the page took a closed loan to be a paid-off one. Whether a debt is over, and whether anything is left on its record, is now one shared fact (debts/known.ts) that the words, labels, ruler, range, island and screen-reader text all read.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f501"
+  }
+ },
+ {
+  "id": "r1-f502",
+  "round": 1,
+  "finding": "An open loan whose rate is on record is told that its rate is not on record.",
+  "fix": "Cause: the island and the words each guessed from the payment marks whether a rate was known. Both now ask the sheet's own rate once, so the empty place and the label 'rate not on record' appear only when the record has no rate.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f502"
+  }
+ },
+ {
+  "id": "r1-f503",
+  "round": 1,
+  "finding": "A card says 'Paid in full', or 'Still owed £0', where its record says something else.",
+  "fix": "What became of a card's statement is now one fact with five answers: none, asked for nothing, paid, owed, or left when the card was closed. 'Paid in full' is said only where the statement asked for something and nothing of it is left. A statement for nothing says 'Nothing to pay'. A closed card with a figure says 'Last on record', on its face too. Two more tests in the same file carry this id.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f503"
+  }
+ },
+ {
+  "id": "r1-f504",
+  "round": 1,
+  "finding": "A paid-off loan known only by dated balances can be dragged to a dark, chained rock while the words still say 'Nothing owed today, £0'.",
+  "fix": "Cause: the island had one place for each dated balance while the story had only one place in all. Each day a balance was read is now a place in both, with its own words, label and ruler mark. A loan paid off after its last reading gets a last place, 'Nothing owed'. A second test checks that the story and the island have the same last place for every golden and hard debt.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f504"
+  }
+ },
+ {
+  "id": "r1-f701",
+  "round": 1,
+  "finding": "The search on Debts says a debt's end wrongly when the record's own end is not the one the sum reaches.",
+  "fix": "The search on Debts worked out a loan's end itself and never read the end the record holds. It now takes its words and months from the same record and the same helper as the page (debts/page/months.ts, monthSaid). A plan overtaken by what is known is said as the page says it, a date held alone is said and is found by typing its year, and where the payments reach another month than the record's, both are said.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f701"
+  }
+ },
+ {
+  "id": "r1-f702",
+  "round": 1,
+  "finding": "A word spelt right is taken for a different word, so the search gives wrong records instead of the nearest type or the other page.",
+  "fix": "A rightly spelt word was taken for a slip of another one. The known words of words.ts are now looked up before any slip is forgiven, so gold, plot, land, debt, cash and card give the nearest type or the way to the other page. Short words are not bent into a member's name. Every word of words.ts is put through the index of both pages in the test, with the matching records there and not there.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f702"
+  }
+ },
+ {
+  "id": "r1-f704",
+  "round": 1,
+  "finding": "While amounts are hidden, an amount written in a record's name can still be found by typing it.",
+  "fix": "While amounts are hidden, names, holders, lines and facts are indexed with their amounts taken out by the page's own mask, so no typed digit of a covered amount finds anything. Same fault beside it, also fixed: the order of the results no longer says which of two covered amounts is the smaller.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r1-f704"
+  }
+ }
+]

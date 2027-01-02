@@ -62,6 +62,8 @@ export interface Tale {
 	family: Family;
 	/** It is a heap of coins, a thicker one for each time interest came. */
 	coins: boolean;
+	/** Its dates pay its interest out, so what was put in stays as it was and each payout is a coin beside it. */
+	payouts: boolean;
 	stops: readonly TimeStop[];
 	signs: readonly Sign[];
 	last: number;
@@ -119,6 +121,8 @@ export function taleOf(o: { what: AssetWhat; form?: WhatForm; where?: string; id
 	const first = stops[0]?.at ?? 0;
 	const lead = last > 0 && o.time.flows?.some((flow) => flow.at < first) ? 1.1 : 0;
 	const gate = stops.findLastIndex(({ mark }) => GATES.includes(mark));
+	// the api says coins of both: what a date does is in its mark
+	const payouts = stops.some(({ mark }) => mark === 'payout');
 	return {
 		id: o.id,
 		what: o.what,
@@ -126,7 +130,8 @@ export function taleOf(o: { what: AssetWhat; form?: WhatForm; where?: string; id
 		country: o.where === 'IN' ? 'IN' : 'UK',
 		tone: toneFor(o.what) as IsleTone,
 		family: FAMILY[o.what],
-		coins: o.time.shows === 'coins' && last > 0,
+		coins: o.time.shows === 'coins' && last > 0 && !payouts,
+		payouts,
 		stops,
 		signs: signsOf(o.time),
 		last,

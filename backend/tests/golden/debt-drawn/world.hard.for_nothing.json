@@ -1,0 +1,127 @@
+{
+	"id": "for_nothing",
+	"kind": "debt",
+	"over": "Credit card · UK · Akash’s",
+	"title": "Willow card",
+	"sub": "Clear today",
+	"value": {"amount": "0", "currency": "GBP"},
+	"valueNote": "owed today",
+	"line": "Clear today. The Thu 10 Dec statement’s balance was nothing.",
+	"chips": [{"tone": "add", "icon": "circle-check", "text": "Nothing owed"}],
+	"admin": true,
+	"ask": "Ask about Willow card",
+	"update": "Update Willow card",
+	"sections": [
+		{
+			"kind": "stats",
+			"title": "The last statement",
+			"aside": "from the statement",
+			"cols": 4,
+			"stats": [
+				{"id": "statement", "label": "Statement", "fig": {"amount": "0", "currency": "GBP"}, "note": "Thu 10 Dec"},
+				{"id": "minimum", "label": "Minimum", "fig": {"amount": "0", "currency": "GBP"}, "note": "due Mon 4 Jan"},
+				{"id": "paid", "label": "Paid", "fig": {"amount": "0", "currency": "GBP"}, "note": "nothing to pay"}
+			],
+			"note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
+			"noteIcon": "info"
+		},
+		{
+			"kind": "events",
+			"title": "Events",
+			"aside": "1 event",
+			"rows": [{"id": "statement", "icon": "receipt", "title": "Statement · Thu 10 Dec", "note": "minimum £0, due Mon 4 Jan", "fig": {"amount": "0", "currency": "GBP"}}]
+		},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "for_nothing",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "for_nothing",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "for_nothing",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "for_nothing",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{"id": "matures", "label": "Matures or ends", "value": "Not applicable", "blank": true},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A card statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "credit_card",
+		"what": "credit_card",
+		"where": "GB",
+		"title": "Willow card",
+		"tone": "owed",
+		"who": "Akash’s",
+		"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+		"draw": {
+			"kind": "card",
+			"state": "clear",
+			"say": [{"text": "Nothing is owed. The Thu 10 Dec statement’s balance was nothing."}],
+			"statement": {
+				"day": "2026-12-10",
+				"fig": {"amount": "0", "currency": "GBP"},
+				"due": "2027-01-04",
+				"days": 25,
+				"minimum": {"amount": "0", "currency": "GBP"},
+				"left": {"amount": "0", "currency": "GBP"},
+				"leftY": 0.0
+			}
+		}
+	}
+}

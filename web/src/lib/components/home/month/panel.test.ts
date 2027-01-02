@@ -91,6 +91,21 @@ describe('MA-477: the headline', () => {
 		expect(brief('379326', 'GBP')).toBe(formatMoney('379326', 'GBP', { compact: true }));
 		expect(brief('2500000000', 'GBP')).toBe(formatMoney('2500000000', 'GBP', { compact: true }));
 	});
+	it('MA-504 QA-h4: an amount just under a unit is in the unit below, never rounded up to a whole one', () => {
+		const said = (amount: string, currency: 'GBP' | 'INR') => brief(amount, currency);
+		expect([said('9519552', 'INR'), said('-9519552', 'INR'), said('9500000', 'INR')]).toEqual([
+			'₹95.2 L',
+			'-₹95.2 L',
+			'₹95 L'
+		]);
+		expect([said('96000', 'INR'), said('956300', 'GBP'), said('960', 'GBP')]).toEqual(['₹96,000', '£956.3k', '£960']);
+		// so near the unit that a tenth of the one below cannot tell them apart
+		expect([said('9999900', 'INR'), said('999990', 'GBP'), said('10000000', 'INR')]).toEqual([
+			'₹1 Cr',
+			'£1m',
+			'₹1.00 Cr'
+		]);
+	});
 
 	it('MA-477 AC6: whose page it is, in what is ours and in what is owed', () => {
 		const said = (name: string) => {

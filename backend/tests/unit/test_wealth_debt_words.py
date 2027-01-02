@@ -4,7 +4,10 @@ its drawing. A day that has gone is never still to come, a loan that is over has
 is never promised, and only a statement is ever paid in full. Every name and figure is made up (`tests/debt_worlds.py`)
 ."""
 
+import re
 from collections.abc import Iterator
+from dataclasses import replace
+from decimal import Decimal
 
 import pytest
 
@@ -14,10 +17,11 @@ from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.debt_drawn import DebtOnPage
 from mypaisa_agent.domain.debt_sheet import DebtSheet
 from mypaisa_agent.domain.debts import CardSummary, DebtRow, DebtsPage
+from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.debts_page import compose_debt_page, compose_debts_page
 from mypaisa_agent.wealth.xirr_steps import APOSTROPHE
 from tests.accounts import Accounts
-from tests.debt_worlds import Owed, card, cards, cases, closed, on_terms, owing, payoffs
+from tests.debt_worlds import Owed, card, cards, cases, closed, on_terms, overpaid, owing, owing_world, payoffs
 from tests.unit.test_wealth_debt_drawn import debt, of, page_of, read_on, shown
 
 NAME = "x"
@@ -293,6 +297,80 @@ def test_ma496_an_end_date_alone_that_has_gone_is_not_still_to_come() -> None:
 def test_ma496_a_loan_with_nothing_known_still_says_its_end_is_not_on_record() -> None:
     _, sheet = seen(cases(), "nothing_known")
     assert (chips(sheet), sheet.sub, stats(sheet)["ends"].text) == (["No end on record"], "", "Not on record")
+
+
+# ---------- a loan with its terms, and no rate among them ----------
+
+A_ZERO_RATE = re.compile(r"(?<![\d.,])0(\.0+)?%")
+OF_A_RATE = re.compile(r"\binterest\b|\bthe rate\b", re.IGNORECASE)
+NO_RATE = {
+    "in pounds": on_terms("Loan", principal=3600, rate=None, pays=100, first="2026-01-10", made=12),
+    "in rupees": on_terms(
+        "Loan", "home_loan", principal=1200000, rate=None, pays=20000, first="2024-01-05", made=36, ccy="INR"
+    ),
+    "overpaid": on_terms(
+        "Loan", principal=3600, rate=None, pays=100, first="2026-01-10", made=12, events=(overpaid("2026-04-02", 500),)
+    ),
+    "with a payoff": on_terms(
+        "Loan", principal=3600, rate=None, pays=100, first="2026-01-10", made=12, planned_payoff="2027-06"
+    ),
+    "past its payoff": on_terms(
+        "Loan", principal=3600, rate=None, pays=100, first="2026-01-10", made=12, planned_payoff="2026-10"
+    ),
+    "closed": closed(on_terms("Loan", principal=1200, rate=None, pays=100, first="2025-10-10", made=12)),
+}
+
+
+@pytest.mark.parametrize("name", NO_RATE)
+def test_ma505_a_loan_with_its_terms_and_no_rate_on_record_says_no_rate_and_no_interest(name: str) -> None:
+    """ "0%" is a rate somebody recorded. With none on record nothing says one, nothing says what its interest comes to,
+    and an admin is not told to tap a rate that is not there: as the sheet of a loan with no history has it."""
+    reader, a = read_on(of(x=NO_RATE[name]))
+    for currency in ("GBP", "INR"):
+        sheet = compose_debt_page(a, reader, NAME, currency)
+        words = [w.replace("so no interest is counted", "") for w in words_in(sheet)]
+        assert [w for w in words if A_ZERO_RATE.search(w) or OF_A_RATE.search(w)] == []
+        assert not stats(sheet).keys() & {"rate", "interest"}
+        assert {s.aside for s in sheet.sections if isinstance(s, StatsSection) and s.title == "The loan"} == {
+            "as recorded"
+        }
+
+
+def test_ma505_a_loan_with_no_rate_on_record_reads_as_a_sentence_without_it() -> None:
+    _, sheet = both(NO_RATE["in pounds"])
+    assert sheet.line == (
+        "Of \u00a33,600 borrowed over 3 years, payments from Sat 10 Jan 2026. 12 payments made, 24 to go."
+    )
+    assert events(sheet)["first"].note == "over 3 years"
+    assert list(stats(sheet)) == ["payment", "frees"]
+    assert "No rate is on record, so no interest is counted." in " ".join(words_in(sheet))
+    _, more = both(NO_RATE["overpaid"])
+    assert events(more)["overpaid"].note == "shortened the term by 5 months"
+    _, rupees = both(NO_RATE["in rupees"])
+    assert list(stats(rupees)) == ["payment", "ends", "repaid"]
+    assert not {"bars", "whatifs"} & {x.kind for x in rupees.sections}, "both are about its interest"
+
+
+@pytest.mark.parametrize("name", ["in pounds", "in rupees"])
+def test_ma505_a_rate_of_nothing_on_record_is_still_said_to_be_0(name: str) -> None:
+    it = NO_RATE[name]
+    _, sheet = both(replace(it, attrs={**it.attrs, "rate": Decimal(0)}))
+    assert stats(sheet)["rate"].text == "0%"
+    assert " borrowed at 0% over " in (sheet.line or "")
+    assert stats(sheet)["interest"].fig == Fig(amount=Decimal(0), currency=it.ccy)
+
+
+def test_ma505_a_mortgage_past_its_fixed_rate_with_none_on_record_has_no_rate_to_count_after_it() -> None:
+    """The one loan whose fixed rate ends on a day of its own (`FIXED_UNTIL`), on its sheet and on Debts."""
+    for rate, says in (("4.5", True), (None, False)):
+        it = on_terms(
+            "Mortgage \u00b7 Willow", "mortgage", principal=180000, rate=rate, pays=1000, first="2024-02-01", made=35
+        )
+        held = owing_world({"mortgage": it})
+        page, sheet = seen(held, "mortgage")
+        words = " ".join((*words_in(page), *words_in(sheet)))
+        assert ("Interest left counts" in words) == says
+        assert not A_ZERO_RATE.search(words)
 
 
 # ---------- a card with no statement, and one in credit ----------

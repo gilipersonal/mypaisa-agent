@@ -421,16 +421,21 @@ describe('the browser itself', () => {
 		return loseContext;
 	}
 
-	it('MA-496: 3D is had where the browser has it, and the one that was asked is given back', () => {
+	it('MA-496: 3D is had where the browser has it, and the one that was asked is given back', async () => {
+		// its graphics are asked once: each answer is another browser's
+		const fresh = async () => {
+			vi.resetModules();
+			return (await import('./plastic.ts')).BROWSER;
+		};
 		vi.stubGlobal('navigator', {});
 		const loseContext = graphics(true);
-		expect(BROWSER.able()).toBe(true);
+		expect((await fresh()).able()).toBe(true);
 		expect(loseContext).toHaveBeenCalledTimes(1);
 		graphics(false);
-		expect(BROWSER.able()).toBe(false);
+		expect((await fresh()).able()).toBe(false);
 		vi.stubGlobal('navigator', { connection: { saveData: true } });
 		graphics(true);
-		expect(BROWSER.able()).toBe(false);
+		expect((await fresh()).able()).toBe(false);
 	});
 
 	it('MA-496: the theme is the root’s where it says one, else the system’s, and both are heard until told to stop', () => {

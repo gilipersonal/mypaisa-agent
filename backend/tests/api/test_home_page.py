@@ -24,6 +24,7 @@ from tests.fakes import FakeStore, TickingClock
 from tests.golden.seeded import app_for, asking, seeded, with_viewer
 from tests.household import T0
 from tests.seedkit import PORTFOLIO
+from tests.viewer import World, sharing
 
 type Json = object
 type Doc = dict[str, Json]
@@ -161,7 +162,8 @@ def as_a_viewer(doc: Doc) -> Doc:
     for a viewer with nobody's tab, how large a payout is beside the others (MA-481), each loan's part of what is owed
     (MA-484), how much of itself net worth rises by: it rises by what the debt falls, which they see (MA-492), the
     islands (MA-497), and every length of the house: what is owed of what is owned, a pick's part of a kind, one of the
-    largest beside the first, and a loan's part of what is paid (MA-504)."""
+    largest beside the first, how much of its loan a home being built has drawn, and a loan's part of what is paid
+    (MA-504); and the later payouts, each a record nobody here shares with them."""
     out = cast("dict[str, dict[str, list[dict[str, dict[str, Json]]]]]", json.loads(json.dumps(doc)))
     page = out["page"]
     for month in page["months"]:
@@ -174,6 +176,7 @@ def as_a_viewer(doc: Doc) -> Doc:
     payouts = cast("dict[str, list[dict[str, Json]]]", page["payouts"])
     for payout in payouts["items"]:
         del payout["share"]
+    payouts["rest"] = []
     for loan in cast("list[dict[str, Json]]", page["loans"]):
         del loan["part"], loan["partPct"]
         loan.pop("pays", None)
@@ -185,6 +188,7 @@ def as_a_viewer(doc: Doc) -> Doc:
             kind.pop("of", None)
         for row in cast("list[Doc]", x["largest"]["rows"]):
             del row["side"]
+            row.pop("drawn", None)
     for x in page["picks"][1:]:
         x["whose"]["members"] = []
         x["whose"]["sub"] = str(x["whose"]["sub"]).replace("Members\u2019 shares in", "Only what is in")
@@ -240,7 +244,7 @@ def worth_more(*ids: str) -> Accounts:
 def test_ma504_a_viewer_is_told_the_same_however_much_is_owned(ids: tuple[str, ...]) -> None:
     """Looking for amounts alone passes (lesson 71): three times the money, in every record or in one, moves no part of
     the house, no step, and nothing said of a loan."""
-    new = re.compile(r"\.(house|outgoing|loans|payouts)(\.|$)|\.(of|side|what|where|form)$")
+    new = re.compile(r"\.(house|outgoing|loans|payouts)(\.|$)|\.(of|side|drawn|what|where|form)$")
 
     def told(held: Accounts, who: str) -> list[tuple[str, Json]]:
         leaves = [(p, v) for p, v in walk(made_up(held, who)) if not isinstance(v, dict | list)]
@@ -254,10 +258,93 @@ def test_ma504_a_viewer_is_told_the_same_however_much_is_owned(ids: tuple[str, .
     assert members[0][".page.house.wide"] != members[1][".page.house.wide"], "the check sees a member's copy move"
 
 
+def payouts_in(held: Accounts, who: str) -> Doc:
+    return cast("Doc", page_of(made_up(held, who))["payouts"])
+
+
+def read_as(held: Accounts, who: str, *shares: str) -> tuple[Doc, list[str]]:
+    """The payouts `who` is sent when the members named share their detail, and the records `GET /v1/assets` opens for
+    them."""
+    world = World("home board", held.store, held.clock)
+    world = sharing(world, *shares) if shares else world
+    with asking(world.app(), who) as client:
+        payouts = cast("Doc", page_of(get(client))["payouts"])
+        rows = [x for part in ("items", "rest") for x in cast("list[Doc]", payouts[part])]
+        sheets = {str(x["id"]): client.get(f"/v1/assets/{x['id']}").json() for x in rows + later(held)}
+    return payouts, [i for i, sheet in sheets.items() if not sheet.get("missing")]
+
+
+def later(held: Accounts) -> list[Doc]:
+    """Every later payout, as the household's owner has them."""
+    return cast("list[Doc]", payouts_in(held, "akash")["rest"])
+
+
+def test_ma504_r1_f604_and_qa_h7_a_viewer_with_nobodys_detail_is_told_how_many_payouts_come_later_and_of_none() -> None:
+    """The soonest are everyone's and say no amount, as they always did (QA-h7). A later one is a name, a day and an
+    owner, and nobody here shares theirs: it is counted, and nothing else of it is sent."""
+    whole, seen = (payouts_in(home_page.board(), who) for who in ("akash", home_page.VIEWER))
+    soonest = [cast("list[Doc]", doc["items"]) for doc in (whole, seen)]
+    assert [(x["id"], x["on"], x["whose"]) for x in soonest[0]] == [(x["id"], x["on"], x["whose"]) for x in soonest[1]]
+    assert [len(x) for x in soonest] == [5, 5]
+    assert (len(cast("list[Doc]", whole["rest"])), seen["rest"]) == (2, [])
+    assert (whole["more"], seen["more"]) == (2, 2)
+    amounts = {v for p, v in walk(seen) if p.endswith(".amount")}
+    assert amounts == {"0"}
+    assert [p for p, _ in walk(seen) if p.endswith(".share")] == []
+
+
+@pytest.mark.parametrize(
+    ("who", "shares", "listed"),
+    [
+        ("guest", (), []),
+        ("guest", ("mani",), ["post_office_2"]),
+        ("guest", ("akash",), ["bank_fd_5"]),
+        ("guest", ("akash", "mashu", "mani"), ["post_office_2", "bank_fd_5"]),
+        ("akash", (), ["post_office_2", "bank_fd_5"]),
+        ("mashu", (), ["post_office_2", "bank_fd_5"]),
+    ],
+    ids=["nobody shares", "one shares", "another shares", "all share", "an admin", "a member"],
+)
+def test_ma504_r1_f604_the_later_payouts_are_those_the_reader_could_open(
+    who: str, shares: tuple[str, ...], listed: list[str]
+) -> None:
+    """One rule for both pages: a later payout is listed where `GET /v1/assets` opens its record, and nowhere else. How
+    many come later is the same for everyone, so a viewer's list may be shorter than `more`."""
+    held = home_page.board()
+    payouts, opens = read_as(held, who, *shares)
+    rest = [str(x["id"]) for x in cast("list[Doc]", payouts["rest"])]
+    assert rest == listed
+    assert rest == [str(x["id"]) for x in later(held) if x["id"] in opens]
+    assert payouts["more"] == 2
+    assert len(cast("list[Doc]", payouts["items"])) == 5
+    if who == home_page.VIEWER:
+        assert {v for p, v in walk(payouts) if p.endswith(".amount")} == {"0"}
+        assert [p for p, _ in walk(payouts) if p.endswith(".share")] == []
+
+
+@pytest.mark.parametrize("shares", [(), ("mani",), ("akash", "mashu", "mani")], ids=["nobody", "one", "all"])
+@pytest.mark.parametrize("record_id", [i for i, x in home_page.OWNED.items() if "maturity_date" in x.attrs])
+def test_ma504_r1_f604_a_viewers_payouts_stand_still_whichever_one_pays_three_times_as_much(
+    record_id: str, shares: tuple[str, ...]
+) -> None:
+    """Lesson 71, over every payout, the later ones too, whoever shares: a member's copy moves, and nothing of a
+    viewer's does."""
+    before, after = home_page.board(), worth_more(record_id)
+    assert read_as(after, home_page.VIEWER, *shares) == read_as(before, home_page.VIEWER, *shares)
+    assert payouts_in(after, "akash") != payouts_in(before, "akash")
+
+
 def test_ma504_a_viewer_is_sent_no_length_of_the_house() -> None:
     whole, seen = made_up(home_page.board()), made_up(home_page.board(), home_page.VIEWER)
-    gone = re.compile(r"\.(of|side|pays|partPct|tall)$")
-    assert {found[1] for p, _ in walk(whole) if (found := gone.search(p))} == {"of", "side", "pays", "partPct", "tall"}
+    gone = re.compile(r"\.(of|side|drawn|pays|partPct|tall)$")
+    assert {found[1] for p, _ in walk(whole) if (found := gone.search(p))} == {
+        "of",
+        "side",
+        "drawn",
+        "pays",
+        "partPct",
+        "tall",
+    }
     assert [p for p, _ in walk(seen) if gone.search(p)] == []
 
 

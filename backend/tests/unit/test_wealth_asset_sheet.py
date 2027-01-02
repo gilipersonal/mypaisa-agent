@@ -5,6 +5,7 @@ flat being built, the pension, cash, the priced holding and the rest; and the mi
 the parity goldens (`tests/golden/`) hold every sheet whole against the stub's."""
 
 import asyncio
+import re
 from collections import Counter
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta
@@ -33,7 +34,7 @@ from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import EventType, Liquidity
 from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.money import Currency, Money
-from mypaisa_agent.domain.overview import Fig
+from mypaisa_agent.domain.overview import Fig, RecordEdit
 from mypaisa_agent.domain.records import Event, EventSource, Owner, RecordStatus
 from mypaisa_agent.services.assets import AssetsReader
 from mypaisa_agent.wealth.asset_sheet import (
@@ -330,6 +331,29 @@ def test_ma217_ac9_the_fund_grows_its_own_dated_flows_at_their_xirr() -> None:
     (files,) = sections(s, FilesSection)
     assert isinstance(files, FilesSection)
     assert files.rows == ()  # S6: the made-up statement went
+
+
+def payment_signs(s: AssetSheet) -> tuple[dict[tuple[str, Decimal], str | None], dict[tuple[str, Decimal], str | None]]:
+    """The sign of each payment by its day and its amount: as Events says it on the page, and as its full list does."""
+    e = events_of(s)
+    assert e.history is not None
+    whole = {(x.on or x.day, x.fig.amount): x.fig.pre for y in e.history.years for x in y.rows}
+    shown = {(x.title.rpartition(" · ")[2], x.fig.amount): x.fig.pre for x in e.rows if x.fig is not None}
+    return shown, whole
+
+
+def test_ma501_qa_a7_a_payment_has_one_sign_on_the_page_and_in_its_full_list() -> None:
+    """A SIP was taken away on the page and added in the list of every SIP."""
+    sheets = [sheet(i) for i in asset_ids()]
+    listed = [s for s in sheets if any(isinstance(x, EventsSection) and x.history for x in s.sections)]
+    assert {s.id for s in listed} == {"ppfas", "mis_1", "mis_2", "mis_3"}
+    for s in listed:
+        shown, whole = payment_signs(s)
+        both = shown.keys() & whole.keys()
+        assert len(both) >= 3, s.id
+        assert {k: shown[k] for k in both} == {k: whole[k] for k in both}, s.id
+    sips = {x.id: x.fig.pre for x in events_of(sheet("ppfas")).rows if x.fig is not None}
+    assert sips == {"next": None, "sip-1": "+", "sip-2": "+", "first": "+"}
 
 
 def test_ma217_ac9_the_funds_stats_in_its_own_money_or_another() -> None:
@@ -1138,6 +1162,38 @@ def test_ma450_ac6_events_name_the_last_three_payouts_the_first_and_the_opening(
     assert every.worked.text[1].text == " at 7.3% a year, opened Wed 2 Apr 2025"
     three = events_of(mis(on_day(read()[1], date(2025, 7, 2))))
     assert [r.id for r in three.rows] == ["2025-07-02", "2025-06-02", "2025-05-02", "opened"]
+
+
+@pytest.mark.parametrize(("member_id", "pencil"), [("akash", "0"), ("mashu", None)])
+def test_ma505_an_mis_with_no_rate_on_record_says_so_and_never_0(member_id: str, pencil: str | None) -> None:
+    """What it pays is on record and its rate is not: "0% a year on ₹8,25,000 is ₹0 a year" stood beside ₹5,018.75 a
+    month. The pencil stays, for its picture's own rate fact is corrected by it (`rate_fact`)."""
+    _, a = read()
+    s = mis(changed(a, "mis_1", attrs={"rate": None}), member_id=member_id)
+    p = kind_of(s, PayoutSection)
+    assert [(x.label, x.fig.amount if x.fig else x.text, x.note) for x in p.stats] == [
+        ("Paid out", Decimal("5018.75"), "a month"),
+        ("Rate", "Not on record", ""),
+    ]
+    assert (p.stats[1].edit.current if isinstance(p.stats[1].edit, RecordEdit) else None) == pencil
+    assert p.text == "₹5,018.75 on the 2nd of each month. Its rate is not on record."
+    e = events_of(s)
+    assert e.rows[-1].note == "for 5 years"
+    assert e.history is not None
+    assert e.history.worked is not None
+    assert "".join(b.text or "" for b in e.history.worked.text) == ", opened Wed 2 Apr 2025"
+    assert not re.search(r"(?<![\d.,])0(\.0+)?%", s.model_dump_json())
+
+
+def test_ma505_an_mis_with_no_rate_and_no_payout_on_record_pays_nothing_made_up() -> None:
+    """Nothing says what it pays, so no payout of ₹0 is counted: what is on record alone, its rate and its opening day
+    still corrected in place."""
+    _, a = read()
+    s = mis(changed(a, "mis_1", attrs={"rate": None, "monthly_payout": None}))
+    assert not [x for x in s.sections if isinstance(x, PayoutSection | PayoutsSection | MaturitySection)]
+    found = {x.id: x for x in stats_of(s, "The record").stats}
+    assert found["rate"].text == "Not on record"
+    assert {i for i, x in found.items() if x.edit is not None} == {"rate", "opened"}
 
 
 def test_ma450_ac7_with_no_monthly_payout_the_rate_over_twelve_and_each_total_exact() -> None:

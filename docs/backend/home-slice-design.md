@@ -164,11 +164,16 @@ reader has no tab for is answered for the household.
   It reads `docs/design/figures/household-v5.json`, the web app's default figure set since MA-380, made-up figures in
   the real household's shape, and writes through MA-27's write service as the system actor, so it comes after MA-27
   in phase 2 (Arun, 10 Dec 2026), and every seeded row has its audit row (`actor: system:migration`, `via:
-  migration`): the 26 kinds (each asset kind also at version 2, which adds an optional `valued` day, MA-388), the
+  migration`): the 27 kinds, each with every version it has had (an optional `valued` day since MA-388, a
+  property's `form` since MA-503), the
   members (each stamped with `joined_at`, MA-388), the household's settings (its `HOUSEHOLD` item: the default growth
   rate and the property CAGR), the day's rates (below) and the 103 records with their history. Assets and debts only (Arun, 11 Dec 2026): salary
   history comes with MA-96, EMIs paid with MA-209 and MA-204, statements with MA-210. A second run writes nothing,
-  and nothing is wiped: a reseed on the laptop is `stack.sh reset`, `up`, then `seed`. `--dry-run` plans
+  and nothing is wiped: a reseed on the laptop is `stack.sh reset`, `up`, then `seed`.
+  A table seeded before its kinds had a new version (MA-503) is the exception: a seed over it is refused at its
+  first property, before an upgrade and after one. `scripts/seed.sh upgrade local|dev` adds the missing versions and
+  moves its properties to the newest, changing no figure; it is a dry run unless `--write`, and dev's records and
+  the owner's are his alone to move. `--dry-run` plans
   household-v5 and prints its counts, connecting to nothing; `seed.sh` never passes it. Data is written into dev only
   through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app
   (`.claude/rules/aws-changes.md`); not yet (11 Dec 2026: "Not yet, laptop only"), and `seed.sh dev` asks him first.
@@ -463,8 +468,8 @@ the stub's pension sheet with no return, are superseded by "XIRR from its valuat
 **What the records could not carry, and what the seed stores since (Arun, 11 Dec 2026, Q1).** The four priced holdings
 (`balanced`, `nasdaq`, `robotics`, `silver`) store their units and price (`units_held`, `price`). A valuation says what it
 was in an optional `note` (text, at most 500 characters; `wealth/valuation.py`), and the seed writes a dated earlier
-value's `what` there. The workplace pension, the NPS, property and property under construction are at kinds version 3,
-whose `undated_value` and `undated_note` keep one earlier value with no date; a second is refused. A flat being built
+value's `what` there. Since version 3 of their kinds the workplace pension, the NPS, property and property under construction have
+`undated_value` and `undated_note`, which keep one earlier value with no date; a second is refused. A flat being built
 shows no payment stages until a story stores its schedule (MA-408); words that say who did something on records the
 seed wrote are ported as they are (MA-407); the sheets' chart scales are household-v5's until MA-409.
 Since MA-489 the browser draws an asset's own picture on its own scale; what is left is the old `chart` sections the api still sends.

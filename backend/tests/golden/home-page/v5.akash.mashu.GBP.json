@@ -580,7 +580,7 @@
 				"where": "GB",
 				"whose": "Mashu",
 				"payment": {"amount": "125", "currency": "GBP", "post": " a month"},
-				"ends": "Paid off Mar 2027",
+				"ends": "Clears Mar 2027",
 				"endLabel": "Mar 2027",
 				"atMonth": 3,
 				"left": [
@@ -669,6 +669,7 @@
 					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
 				}
 			],
+			"rest": [],
 			"total": {"amount": "19536", "currency": "GBP"},
 			"more": 0
 		},
@@ -764,7 +765,8 @@
 							"href": "/assets/property_under_construction_1",
 							"what": "building",
 							"where": "IN",
-							"side": 0.2231
+							"side": 0.2231,
+							"drawn": 0.3238
 						},
 						{
 							"id": "saver",
@@ -850,7 +852,8 @@
 							"href": "/assets/property_under_construction_1",
 							"what": "building",
 							"where": "IN",
-							"side": 0.2231
+							"side": 0.2231,
+							"drawn": 0.3238
 						}
 					]
 				}
@@ -1325,7 +1328,8 @@
 							"href": "/assets/property_under_construction_1",
 							"what": "building",
 							"where": "IN",
-							"side": 0.4548
+							"side": 0.4548,
+							"drawn": 0.3238
 						},
 						{
 							"id": "ppfas",
@@ -1390,6 +1394,7 @@
 			"interest": {"amount": "52334", "currency": "GBP"}
 		},
 		"isles": {
+			"today": "2026-12-02",
 			"kinds": [
 				{
 					"id": "property",
@@ -1509,6 +1514,7 @@
 							"note": "Being built · handover 2029",
 							"part": 0.0498,
 							"built": false,
+							"drawn": 0.3238,
 							"tags": {"nature": "immovable", "liquidity": "illiquid"},
 							"who": ["akash", "mashu", "mani"],
 							"where": "IN",
@@ -1829,7 +1835,7 @@
 					"id": "deposits",
 					"tone": "c5",
 					"label": "Deposits",
-					"count": "2 fixed terms",
+					"count": "2 deposits",
 					"fig": {"amount": "13086", "currency": "GBP"},
 					"alt": {"amount": "1441800", "currency": "INR"},
 					"brief": "£13k",

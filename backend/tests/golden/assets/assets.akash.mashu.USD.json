@@ -1015,7 +1015,7 @@
                 "amount": "16338",
                 "currency": "USD"
               },
-              "head": "2 fixed terms · of what Mashu owns",
+              "head": "2 deposits · of what Mashu owns",
               "id": "deposits",
               "label": "Deposits",
               "lists": [
@@ -1079,7 +1079,7 @@
               "open": "Open Deposits",
               "share": 0.03449763013866682,
               "shareText": "3.4%",
-              "sub": "2 fixed terms",
+              "sub": "2 deposits",
               "to": {
                 "kind": "deposits"
               },

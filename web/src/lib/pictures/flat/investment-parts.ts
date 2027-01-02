@@ -11,13 +11,14 @@ type Hex = `#${string}`;
 /** `wide` is how much thicker a line is drawn inside a picture made smaller, so that it comes out the same. */
 export type FlatInvestment = (f: PicPen, o: InvestmentLook, wide: number) => void;
 
-/** All of it smaller by one measure where a frame over its roof would not fit, so that the frame is still true to the
- * height under it. `top` is how high the picture is without one. */
+/** All of it smaller by one measure where a frame over its roof would not fit its box, so that the frame is still true to
+ * the height under it; on an island it has no box, and keeps the size that says its amount. `top` is how high the picture
+ * is without one. */
 export function roomy(draw: FlatInvestment, top: number): Flat {
 	return (f, o: InvestmentLook) => {
 		const { down, empty } = gainOf(o);
 		const k = empty ? 1 : Math.min(1, 99 / (top * (1 + down)));
-		if (!down || k > 0.995) draw(f, o, 1);
+		if (!down || o.free || k > 0.995) draw(f, o, 1);
 		else
 			f.group(`scale(${String(Math.round(k * 1000) / 1000)})`, () => {
 				draw(f, o, 1 / k);

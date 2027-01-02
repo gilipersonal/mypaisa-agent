@@ -6,9 +6,9 @@
 	// the boards, the strip and every card read it. The picture is for looking: everything it shows is said in words.
 	import '#lib/styles/isles.css';
 	import '#lib/styles/home-house.css';
-	import { goto } from '$app/navigation';
+	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { onDestroy, untrack } from 'svelte';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import { CARD_FROM, type Height } from '#lib/components/sheets/drag.ts';
 	import Over from '#lib/components/sheets/Over.svelte';
 	import Stand from '#lib/components/sheets/Stand.svelte';
@@ -43,10 +43,20 @@
 	import MadeOf from './MadeOf.svelte';
 	import MonthStrip from './MonthStrip.svelte';
 	import PayoutsSheet from './PayoutsSheet.svelte';
+	import { sheetPlace } from './place.ts';
 	import ReadyCard from './ReadyCard.svelte';
 	import WhoseLines from './WhoseLines.svelte';
 
-	let { choice, foot }: { choice: HomeChoice; foot: string } = $props();
+	let {
+		choice,
+		foot,
+		back = false
+	}: {
+		choice: HomeChoice;
+		foot: string;
+		/** Home was gone back to. */
+		back?: boolean;
+	} = $props();
 	const privacy = usePrivacy();
 	const width = new PageWidth();
 	$effect(() => width.follow(document.getElementById('main')));
@@ -131,6 +141,17 @@
 
 	/* ---------- the sheets ---------- */
 	let height = $state<Height>('low');
+	/** What scrolls in the sheet, which stands in the shell and not in this page. */
+	const inSheet = () => document.querySelector('.hh-sheet > .sht-body');
+	onNavigate(() => {
+		sheetPlace.leave({ height, top: inSheet()?.scrollTop ?? 0 });
+	});
+	$effect(() => {
+		const left = back && low ? untrack(() => sheetPlace.back()) : undefined;
+		if (!left) return;
+		height = left.height;
+		void tick().then(() => inSheet()?.scrollTo({ top: left.top, behavior: 'instant' }));
+	});
 	let loanId = $state<string | undefined>();
 	let over = $state<'loan' | 'loans' | 'currencies' | 'payouts' | 'largest' | undefined>();
 	const loan = $derived(page.loans.find((l) => l.id === loanId));
@@ -186,6 +207,9 @@
 	let room = $state.raw<Room | undefined>();
 	let total = $state.raw<Box | undefined>();
 	const low = $derived(width.width < CARD_FROM);
+	/** The smallest phones, whose shelf has less room for the largest's front. */
+	const SMALL = 350;
+	const NARROW = 390;
 	const size = $derived(sizeFor(low, across || width.width - 64));
 
 	function measure() {
@@ -193,11 +217,14 @@
 		across = stage.clientWidth;
 		const box = sight.getBoundingClientRect();
 		const main = document.getElementById('main');
+		const words = top.getBoundingClientRect();
 		const [w, h] = [Math.round(box.width), Math.round(box.height)];
 		const next: Room = {
 			w,
 			h,
-			top: Math.round(top.getBoundingClientRect().bottom - box.top),
+			head: Math.round(words.top - box.top),
+			top: Math.round(words.bottom - box.top),
+			said: Math.round(words.right - box.left),
 			cards: cards ? Math.round(cards.getBoundingClientRect().left - box.left) - 2 : w,
 			time: time?.offsetHeight ?? 0,
 			under: main ? Math.max(0, h - main.clientHeight) : 0
@@ -242,7 +269,9 @@
 		<MadeOf
 			{whole}
 			part={picking}
+			held={page.isles?.kinds ?? []}
 			{low}
+			small={width.width < NARROW}
 			onstorey={(id: KindId) => {
 				if (!picking) picture?.nudge(id);
 			}}
@@ -256,7 +285,13 @@
 	{/if}
 {/snippet}
 {#snippet largest()}
-	{#if choice.part}<LargestCrates part={choice.part} {low} {even} onall={show('largest')} />{/if}
+	{#if choice.part}<LargestCrates
+			part={choice.part}
+			{low}
+			small={width.width < SMALL}
+			{even}
+			onall={show('largest')}
+		/>{/if}
 {/snippet}
 {#snippet whose()}{#if whole}<WhoseLines {choice} {whole} {even} />{/if}{/snippet}
 {#snippet owned()}<div class="hh-co hh-a">{@render made()}{@render largest()}</div>{/snippet}

@@ -998,7 +998,8 @@ export interface components {
         };
         /**
          * DebtDrawn
-         * @description What the drawing of one debt's own page is drawn from.
+         * @description What the drawing of one debt's own page is drawn from. MA-505: `onId` is the record id of the asset `on` names,
+         *     only when the reader can open that asset.
          */
         DebtDrawn: {
             /**
@@ -1019,6 +1020,8 @@ export interface components {
             kind: components["schemas"]["DebtThing"];
             /** On */
             on?: string;
+            /** Onid */
+            onId?: string;
             /** Title */
             title: string;
             /** Today */
@@ -2008,7 +2011,11 @@ export interface components {
             /** Steps */
             steps: components["schemas"]["HomeOutgoingStep"][];
         };
-        /** HomeOutgoingStep */
+        /**
+         * HomeOutgoingStep
+         * @description `none` when nothing is owed any more. A step at 0 without it: something is still owed, and no monthly payment is
+         *     on record for it.
+         */
         HomeOutgoingStep: {
             /** Atmonth */
             atMonth: number;
@@ -2037,9 +2044,12 @@ export interface components {
         };
         /**
          * HomeOwnedRow
-         * @description One of the largest. MA-504: `side` is its width beside the largest's.
+         * @description One of the largest. MA-504: `side` is its width beside the largest's. MA-503: `drawn`, only on a home being
+         *     built, is how much of its loan is drawn, 0 to 1.
          */
         HomeOwnedRow: {
+            /** Drawn */
+            drawn?: number;
             fig: components["schemas"]["Fig"];
             /**
              * Form
@@ -2142,12 +2152,18 @@ export interface components {
             /** Says */
             says?: string;
         };
-        /** HomePayouts */
+        /**
+         * HomePayouts
+         * @description `items` are the soonest, whole days of them, and `total` what they come to; MA-504: `rest` is every later one the
+         *     reader could open, in order, and `more` how many come later in all, which may be more than `rest` holds.
+         */
         HomePayouts: {
             /** Items */
             items: components["schemas"]["HomePayout"][];
             /** More */
             more: number;
+            /** Rest */
+            rest: components["schemas"]["HomePayout"][];
             /** Together */
             together?: components["schemas"]["HomePaidTogether"][];
             total: components["schemas"]["Fig"];
@@ -2370,8 +2386,9 @@ export interface components {
         };
         /**
          * IsleThing
-         * @description A record on its island. Each of `up`, `down`, `built`, `pays`, `gone`, `locked`, `form`, `held` and `handover` is
-         *     left out where there is nothing to say.
+         * @description A record on its island. Each of `up`, `down`, `built`, `drawn`, `pays`, `gone`, `locked`, `form`, `held` and
+         *     `handover` is left out where there is nothing to say; `drawn`, how much of its loan a home being built has drawn, is
+         *     left out of a viewer's copy too.
          */
         IsleThing: {
             /** Alt */
@@ -2384,6 +2401,8 @@ export interface components {
             change?: components["schemas"]["Change"];
             /** Down */
             down?: number;
+            /** Drawn */
+            drawn?: number;
             fig: components["schemas"]["Fig"];
             /**
              * Form
@@ -2444,7 +2463,8 @@ export interface components {
         };
         /**
          * Isles
-         * @description `even` when amounts are hidden, so every one is the same size; `stones` left out on Assets.
+         * @description `even` when amounts are hidden, so every one is the same size; `today` the household's day, to every reader;
+         *     `stones` left out on Assets.
          */
         Isles: {
             /**
@@ -2460,6 +2480,8 @@ export interface components {
             places: components["schemas"]["IslesOf"][];
             /** Stones */
             stones?: components["schemas"]["IsleStone"][];
+            /** Today */
+            today: string;
         };
         /**
          * IslesOf

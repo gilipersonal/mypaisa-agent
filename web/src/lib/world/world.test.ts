@@ -119,8 +119,7 @@ const spot = (w: RealWorld, id: string) => {
 	return s;
 };
 const tap = (x: number, y: number): void => {
-	page.host.fire('pointerdown', { clientX: x, clientY: y });
-	page.host.fire('pointerup', { clientX: x, clientY: y });
+	for (const event of ['pointerdown', 'pointerup', 'click']) page.host.fire(event, { clientX: x, clientY: y });
 };
 function drag(from: number, to: number): void {
 	page.host.fire('pointerdown', { clientX: from, clientY: 300 });

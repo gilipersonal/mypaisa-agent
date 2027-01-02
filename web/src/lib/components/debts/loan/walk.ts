@@ -146,6 +146,14 @@ export interface Said {
 const some = (fig: Fig | undefined): fig is Fig => fig !== undefined && /[1-9]/.test(fig.amount);
 const text = (words: string): Bit => ({ text: words });
 
+/** What is left at a month beside the first plan, and on which side of it: under nothing, the loan is behind and stands
+ * above it. None where it is on it, or hidden. */
+export function besidePlan(below: Fig | undefined): { side: 'above' | 'below'; fig: Fig } | undefined {
+	if (!some(below)) return undefined;
+	const behind = below.amount.startsWith('-');
+	return { side: behind ? 'above' : 'below', fig: { ...below, amount: below.amount.replace(/^-/, '') } };
+}
+
 /** "Overpaid · Fri 1 Mar 2024, £5,000: shortened the term by 8 months." */
 function told(event: DatedRow, fig: boolean): Bit[] {
 	return [
@@ -222,7 +230,8 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 			: undefined;
 
 	function line(t: MonthNo, m: LoanMonth | undefined, stop: Stop | undefined): Bit[] {
-		const below = m && some(m.below) ? [text(' '), { fig: m.below }, text(' below the first plan.')] : [];
+		const plan = besidePlan(m?.below);
+		const below = plan ? [text(' '), { fig: plan.fig }, text(` ${plan.side} the first plan.`)] : [];
 		const made = draw.soFar?.payments;
 		if (stop?.id === 'today')
 			return [

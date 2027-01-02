@@ -9,6 +9,7 @@
 	import HomeHouse from './HomeHouse.svelte';
 	import LargestSheet from './LargestSheet.svelte';
 	import LoanSheet from './LoanSheet.svelte';
+	import PayoutsSheet from './PayoutsSheet.svelte';
 
 	let {
 		page,
@@ -21,7 +22,7 @@
 		month?: number;
 		part?: string;
 		hidden?: boolean;
-		/** The page, every loan, the largest, or one loan by its id. */
+		/** The page, every loan, the largest, every payout, or one loan by its id. */
 		show?: string;
 	} = $props();
 	providePrivacy(
@@ -47,6 +48,8 @@
 	<LoansSheet {choice} />
 {:else if show === 'largest' && choice.part && whole}
 	<LargestSheet part={choice.part} {whole} />
+{:else if show === 'payouts'}
+	<PayoutsSheet {choice} close={nothing} />
 {:else if loan}
 	<LoanSheet
 		{choice}

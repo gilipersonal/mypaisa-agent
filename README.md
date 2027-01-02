@@ -426,10 +426,14 @@ created there, and an existing figure is corrected in place on its screen, as in
 AWS_PROFILE=mypaisa-dev scripts/seed.sh dev   # dev's illustrative household, from household-v5 (MA-110)
 ```
 
-Data is written into dev only through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or
-the app, and prod is filled only through the app. Dev is not seeded yet (Arun, 11 Dec 2026: "Not yet, laptop only"), and
-`scripts/seed.sh dev` asks him first. A second run writes nothing, and nothing is wiped. To run everything on the
-laptop instead, the local stack (MA-198, `scripts/local/`, in Docker since MA-387) runs `scripts/local/stack.sh up |
+Data is written into dev only through the seed (`scripts/seed.sh dev`, first run on 16 Dec 2026, MA-401) or the app, and
+prod is filled only through the app. Dev has held the owner's own household since MA-431, loaded by his own hand, so
+`scripts/seed.sh dev` asks him first. A second run writes nothing, and nothing is wiped. A table seeded before
+its kinds had a new version (MA-503) is the exception: a seed over it is refused at its first property, before an
+upgrade and after one. `scripts/seed.sh upgrade local|dev` adds the missing versions and moves its properties to the
+newest, changing no figure; it is a dry run unless `--write`, and dev's records and the owner's are his alone to move.
+
+To run everything on the laptop instead, the local stack (MA-198, `scripts/local/`, in Docker since MA-387) runs `scripts/local/stack.sh up |
 down | reset | seed | check | ps | logs`: AWS's own DynamoDB Local, ElasticMQ for SQS, a moto server for S3, SNS and
 SSM, the OpenTelemetry Collector with Jaeger, WireMock for the price feeds, and the local app on 8787 with the
 handlers' stand-ins and the stream, a sign-in stub that answers only on localhost and an agent that replays recorded

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { cash } from './cash.ts';
 import { isle } from './land.ts';
 import { makeStuff } from './stuff.ts';
-import type { KindModel, ThingModel, WorldThing } from './types.ts';
+import { frontOf, unevenness } from './testing.ts';
+import type { KindModel, WorldThing } from './types.ts';
 
 const R = 3;
 const STUFF = { day: makeStuff(THREE, false), night: makeStuff(THREE, true) };
@@ -31,29 +32,6 @@ function meshes(node: THREE.Object3D): THREE.Mesh[] {
 const corners = (node: THREE.Object3D): number[] =>
 	meshes(node).flatMap((mesh) => [...mesh.geometry.getAttribute('position').array]);
 const topOf = ({ node }: KindModel): number => new THREE.Box3().setFromObject(node).max.y;
-
-/** How much of a picture's front is there, seen from straight ahead of it: its triangles laid on a fine grid. */
-function frontOf({ node }: ThingModel): number {
-	if (!node) return 0;
-	const at = corners(node);
-	const step = 0.01;
-	const seen = new Set<string>();
-	const n = (i: number): number => (at[i] ?? 0) / step;
-	for (let i = 0; i < at.length; i += 9) {
-		const [ax, ay, bx, by, cx, cy] = [n(i), n(i + 1), n(i + 3), n(i + 4), n(i + 6), n(i + 7)];
-		const whole = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-		if (Math.abs(whole) < 1e-6) continue;
-		for (let y = Math.floor(Math.min(ay, by, cy)); y < Math.max(ay, by, cy); y++)
-			for (let x = Math.floor(Math.min(ax, bx, cx)); x < Math.max(ax, bx, cx); x++) {
-				const [px, py] = [x + 0.5, y + 0.5];
-				const u = ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / whole;
-				const v = ((cx - bx) * (py - by) - (cy - by) * (px - bx)) / whole;
-				const w = ((ax - cx) * (py - cy) - (ay - cy) * (px - cx)) / whole;
-				if (Math.min(u, v, w) >= 0) seen.add(`${String(x)},${String(y)}`);
-			}
-	}
-	return seen.size * step * step;
-}
 
 describe('MA-503: the high street', () => {
 	it.each([1, 2, 5, 12, 30, 200])('gives each of %i records a place of its own on the island', (count) => {
@@ -98,10 +76,15 @@ describe('MA-503: the high street', () => {
 			{ id: 'half', part: 0.5, what: 'cash' },
 			{ id: 'quarter', part: 0.25, where: 'IN' }
 		]);
-		const area = (id: string): number => (things[id] ? frontOf(things[id]) : 0);
+		const area = (id: string): number => frontOf(things[id]?.node);
 		/* A branch that is turned a little to the square shows a little of its side as well. */
 		expect(area('half') / area('whole')).toBeCloseTo(0.5, 1);
 		expect(area('quarter') / area('whole')).toBeCloseTo(0.25, 1);
+	});
+
+	it('R1-f403: one cut down for a crowd covers as much for its amount as one drawn whole', () => {
+		const things = records(28);
+		expect(unevenness(things, make(things).things)).toBeLessThan(1.15);
 	});
 
 	it('draws one that is worth nothing, or is no number, as the smallest', () => {
@@ -121,8 +104,7 @@ describe('MA-503: the high street', () => {
 		const things = records(7, true);
 		const model = make(things, { hidden: true });
 		expect(corners(make([...things].reverse(), { hidden: true }).node)).toEqual(corners(model.node));
-		const areas = Object.values(model.things).map(frontOf);
-		expect(Math.max(...areas) / Math.min(...areas)).toBeLessThan(1.15);
+		expect(unevenness(things, model.things)).toBeLessThan(1.15);
 	});
 
 	it('is the same island for the same records, and another for others', () => {

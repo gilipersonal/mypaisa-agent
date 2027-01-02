@@ -2,69 +2,56 @@
 	// One place to look (MA-502, MA-501's option 2b): a field that finds an asset or a debt by its name, its type, who holds
 	// it, whose it is, where, or the year it ends. Empty, it is the wall of types; each letter and each mark narrows it. On a
 	// wide page a panel comes down under the field; on a phone a tall sheet comes up, with the field at its foot over the
-	// keyboard. What is chosen is shown on the page's own picture: a record's small picture leaves its line and lands there.
-	// It compares and counts, and adds no amounts up.
-	import { flushSync, tick, untrack } from 'svelte';
+	// keyboard. A record that is chosen opens its own page, and a type is brought to the front of the picture with its
+	// records. It compares and counts, and adds no amounts up.
+	import { flushSync, onMount, tick } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import type { KeyValue } from '#lib/chat/outbox.ts';
 	import { shellIfAny } from '#lib/components/shell/actions.ts';
-	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import '#lib/styles/search.css';
 	import { calm } from '../sheets/hands.ts';
 	import Over from '../sheets/Over.svelte';
 	import Answers from './Answers.svelte';
 	import Field from './Field.svelte';
-	import { Finder } from './finder.svelte.ts';
-	import type { Square } from './flight.ts';
-	import Fly from './Fly.svelte';
+	import type { Finder } from './finder.svelte.ts';
 	import { FindIDs } from './ids.ts';
 	import { keepLate, lateOf } from './late.ts';
 	import type { Option } from './lay.ts';
 	import Narrow from './Narrow.svelte';
+	import { keepsField } from './press.ts';
 	import { isArrow, stepTo, type Place } from './steps.ts';
-	import type { FindPic, FindSource, FindType } from './types.ts';
+	import type { FindSource, FindType } from './types.ts';
 
 	let {
+		finder,
 		source,
 		phone,
 		onrecord,
 		ontype,
-		onshow,
-		onland,
-		spot
+		onshow
 	}: {
+		/** What is asked, kept by the page: this is drawn in another place on a phone than on a wide page. */
+		finder: Finder;
 		source: FindSource;
 		phone: boolean;
-		/** Goes near to a record on the picture; false where it is not there, and has its own page instead. */
-		onrecord: (id: string) => boolean;
-		/** Shows a type there, and these of its records. */
+		/** Opens a record's own page. */
+		onrecord: (id: string) => void;
+		/** Shows a type on the picture, and these of its records. */
 		ontype: (type: FindType, ids: readonly string[]) => void;
 		/** Shows these alone there; left out where the picture cannot. */
 		onshow?: ((ids: readonly string[]) => void) | undefined;
-		/** The record's picture has landed: the keyboard goes to it. */
-		onland?: ((id: string) => void) | undefined;
-		/** Where a record is on the screen now; null while it cannot be seen. */
-		spot: (id: string) => Square | null;
 	} = $props();
 
 	const uid = $props.id();
 	const list = `${uid}-list`;
-	const privacy = usePrivacy();
 	const shell = shellIfAny();
-	const finder = new Finder(
-		() => source,
-		() => privacy.on
-	);
 
-	let open = $state(false);
+	const open = $derived(finder.open);
 	let home = $state<HTMLElement>();
 	let field = $state<{ focus: (all?: boolean) => void; blur: () => void }>();
-	let answers = $state<{
-		places: () => Place[];
-		picture: (key: string) => Element | null | undefined;
-		reveal: () => void;
-	}>();
+	let answers = $state<{ places: () => Place[]; reveal: () => void }>();
 	let opener = $state<HTMLButtonElement>();
 	let width = $state(0);
 	let tall = $state(480);
@@ -94,12 +81,12 @@
 	}
 	function show(all = false) {
 		if (open) return;
-		heading = undefined;
+		finder.away = false;
 		finder.lately = lateOf(storage(), source.page);
 		if (phone) {
 			// Safari gives the keyboard only to a field that is there, and focused, inside the press itself
 			flushSync(() => {
-				open = true;
+				finder.open = true;
 			});
 			field?.focus(all && finder.text !== '');
 			return;
@@ -107,13 +94,19 @@
 		const page = document.getElementById('main');
 		if (page && page.scrollTop > 0) page.scrollTop = 0;
 		measure();
-		open = true;
+		finder.open = true;
 		field?.focus(all);
 	}
+	// a phone that was turned while something was asked is drawn as the other page: it is asked there still
+	onMount(() => {
+		if (!open) return;
+		if (!phone) measure();
+		void tick().then(() => field?.focus());
+	});
 	/** `back`: the keyboard stays with the search. */
 	function hide(back = false) {
 		if (!open) return;
-		open = false;
+		finder.open = false;
 		if (!phone && back) field?.focus();
 	}
 	function clear() {
@@ -131,7 +124,7 @@
 	async function step(e: KeyboardEvent) {
 		if (!isArrow(e.key)) return;
 		const wall = finder.answer.mode === 'wall';
-		if (wall) finder.aim(stepTo(answers?.places() ?? [], finder.aimed, e.key));
+		if (wall) finder.aim(stepTo(answers?.places() ?? [], finder.aimed, e.key), true);
 		else finder.step(e.key === 'ArrowUp' ? -1 : 1);
 		await tick();
 		answers?.reveal();
@@ -186,17 +179,23 @@
 		if (open && !phone && e.relatedTarget instanceof Node && !home?.contains(e.relatedTarget)) hide();
 	}
 
+	/** A press in the panel leaves the keyboard in the field. */
+	function held(e: MouseEvent) {
+		if (open && !phone) keepsField(e);
+	}
+
 	/* ---------- what is chosen ---------- */
 
-	/** The record the page is on its way to. */
-	let heading: string | undefined;
-	let air = $state.raw<{ id: string; pic: FindPic; from: Square } | undefined>();
 	function pick(option: Option) {
 		if (option.form === 'way') {
 			finder.put({ f: option.facet, v: option.value });
 			if (!phone) field?.focus();
-		} else if ('record' in option) go(option.record.id, option.record.pic, option.key);
-		else if (option.form === 'whole') {
+		} else if ('record' in option) {
+			const { id } = option.record;
+			keepLate(storage(), source.page, id);
+			finder.leave();
+			onrecord(id);
+		} else if (option.form === 'whole') {
 			const ids = finder.answer.rows.map((f) => f.record.id);
 			hide();
 			field?.blur();
@@ -206,37 +205,26 @@
 			if (!phone) field?.focus();
 		}
 	}
-	function go(id: string, pic: FindPic, key: string) {
-		keepLate(storage(), source.page, id);
-		const box = calm() ? undefined : answers?.picture(key)?.getBoundingClientRect();
-		const from = box && box.width > 0 ? { x: box.left, y: box.top, w: box.width } : undefined;
-		heading = id;
-		hide();
-		field?.blur();
-		if (!onrecord(id)) heading = undefined;
-		else if (from) air = { id, pic, from };
-		else if (!phone) void tick().then(() => onland?.(id));
-	}
-	/** The sheet has gone: the keyboard goes on to the record, or back to where the sheet was opened. */
+	/** The sheet has gone: the keyboard goes back to where it was opened, or on with the record's page. */
 	function gone() {
-		if (heading === undefined) opener?.focus({ preventScroll: true });
-		else if (!air) onland?.(heading);
+		if (!finder.away) opener?.focus({ preventScroll: true });
 	}
+	// on the way back from the record it opened, the keyboard is where it was: the shell sees to a field on the page, but a
+	// phone's sheet stands outside that, and is there a frame after its page
+	afterNavigate(() => {
+		if (!finder.away) return;
+		const back = () => {
+			if (!finder.away || !home || home.getClientRects().length === 0) return;
+			finder.away = false;
+			if (phone && document.activeElement === document.body) opener?.focus({ preventScroll: true });
+		};
+		requestAnimationFrame(() => requestAnimationFrame(back));
+	});
 	function ask() {
 		const words = finder.text.trim();
 		hide();
 		shell?.compose(words, source.page === 'assets' ? 'Assets' : 'Debts');
 	}
-
-	// another page's width leaves nothing open behind it
-	let was = untrack(() => phone);
-	$effect(() => {
-		if (phone === was) return;
-		was = phone;
-		untrack(() => {
-			hide();
-		});
-	});
 
 	/* ---------- how the panel comes and goes ---------- */
 
@@ -309,6 +297,7 @@
 	bind:clientWidth={width}
 	onkeydown={escaped}
 	onfocusout={left}
+	onmousedown={held}
 >
 	{#if phone}
 		<button
@@ -341,7 +330,18 @@
 </div>
 
 {#if phone}
-	<Over bind:open title="Find {source.many}" tall class="fnd-sheet" back={gone}>
+	<Over
+		bind:open={
+			() => open,
+			(now: boolean) => {
+				finder.open = now;
+			}
+		}
+		title="Find {source.many}"
+		tall
+		class="fnd-sheet"
+		back={gone}
+	>
 		<div class="fnd-place" role="presentation" ontouchmove={moved}>{@render found()}</div>
 		{#snippet foot(shut: () => void)}
 			<!-- svelte-ignore a11y_no_static_element_interactions (Escape, from anything in it) -->
@@ -354,17 +354,4 @@
 			</div>
 		{/snippet}
 	</Over>
-{/if}
-
-{#if air}
-	{@const { id, pic, from } = air}
-	<Fly
-		{pic}
-		{from}
-		to={() => spot(id)}
-		onland={() => onland?.(id)}
-		ongone={() => {
-			air = undefined;
-		}}
-	/>
 {/if}

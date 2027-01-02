@@ -140,8 +140,6 @@ const card = (h: string) => /<article class="rec"[\s\S]*<\/article>/.exec(h)?.[0
 /** An amount as the page prints it: with its pence where the api sent some (MA-450). */
 const seen = (f: Fig) =>
 	`${f.pre ?? ''}${formatMoney(f.amount, f.currency, { whole: !/\.\d*[1-9]/.test(f.amount) })}${f.post ?? ''}`;
-/** Money in adds, and money out takes away. */
-const SIGNS: Partial<Record<string, string>> = { in: '+', out: '−' };
 const pennies = (f: Fig) => Math.round(Number(f.amount) * 100) * (f.pre === '−' ? -1 : 1);
 
 describe('MA-462: how each XIRR in the backend’s documents was worked out', () => {
@@ -198,7 +196,7 @@ describe('MA-459: the backend’s investment documents', () => {
 	});
 
 	it.each(curves())(
-		'MA-459 AC4: $name has each range on its page, why one is struck, and what the one it opens on came to',
+		'MA-501 R1-b1, MA-459 AC4: $name has its graph, each range, why one is struck, and what the one it opens on came to',
 		async ({ name, curve }) => {
 			const h = card(await screen(caseOf(name)));
 			expect(count(h, `data-testid="${TestIDs.curveRange}"`)).toBe(curve.ranges.length);
@@ -207,11 +205,11 @@ describe('MA-459: the backend’s investment documents', () => {
 			if (draw?.kind !== 'graph') throw new Error('its picture is no graph');
 			const cols = draw.reads.find((r) => r.range === curve.start && r.day === undefined)?.cols ?? [];
 			expect(cols.map((c) => c.key)).toEqual(expect.arrayContaining(['in', 'out', 'gain', 'now']));
-			// nothing taken out is not said
-			for (const c of cols)
-				expect(words(h).includes(`${c.label} ${SIGNS[c.key] ?? ''}${seen(c.fig)}`), c.key).toBe(
-					c.key !== 'out' || Number(c.fig.amount) !== 0
-				);
+			for (const c of cols) expect(words(h)).toContain(`${seen(c.fig)} ${c.label}`);
+			// under How it grew, below the island, with every balance to be read on it
+			expect(h.indexOf('data-draw="graph"')).toBeGreaterThan(h.indexOf('>How it grew<'));
+			expect(h.indexOf('>How it grew<')).toBeGreaterThan(h.indexOf('class="ap-strip"'));
+			expect(h).toContain(`data-testid="${TestIDs.curveScrub}"`);
 		}
 	);
 

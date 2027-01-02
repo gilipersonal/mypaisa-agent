@@ -45,7 +45,7 @@ export function islandOf(o: IslandOptions): Island {
 			at,
 			name,
 			short,
-			done: done !== false,
+			done: done === true,
 			tall: tale.signs[at]?.tall ?? 1
 		})),
 		// a What if may stand higher than anything on record

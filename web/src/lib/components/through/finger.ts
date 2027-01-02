@@ -1,6 +1,7 @@
-/** The finger on the turning island (MA-501): more sideways than down takes hold of it, and the page keeps every other way;
- * two fingers or a wheel sideways do the same; what went nowhere is a press. It hands the dial px and asks nothing of what
- * is drawn. What lies over the picture is in the same box, so a finger that starts on a plate still turns it. */
+/** The finger on the turning island (MA-501): more sideways than down takes hold of it, and the page keeps every other
+ * way; two fingers or a wheel sideways do the same; what went nowhere is a press, said on the click. It hands the dial
+ * px and asks nothing of what is drawn. What lies over the picture is in the same box, so a finger that starts on a
+ * plate still turns it. */
 import type { Dial } from './dial.ts';
 import type { Point } from './painter.ts';
 
@@ -50,14 +51,25 @@ export function takeFinger(host: FingerHost, o: FingerOptions): () => void {
 	let held: Down | null = null;
 	let rolled: { px: number; timer: ReturnType<typeof setTimeout> } | null = null;
 	let dropped = -Infinity;
+	/** Where a press was let go. The click says it, the last thing a tap sends: said as the finger lifts, what comes up
+	 * under it would get that click as well. */
+	let pressed: Point | null = null;
 
 	function down(e: PointerEvent): void {
+		pressed = null;
 		if (held || (e.pointerType === 'mouse' && e.button !== 0) || within(e.target, STILL, host)) return;
 		held = { id: e.pointerId, x: e.clientX, y: e.clientY, target: e.target, on: false };
 	}
 	function move(e: PointerEvent): void {
 		const h = held;
 		if (h?.id !== e.pointerId) return;
+		if (e.pointerType === 'mouse' && e.buttons === 0) {
+			// it was let go outside the box, which says nothing here until the pointer is its own
+			held = null;
+			host.classList.remove('is-held');
+			if (h.on) dial.drop(o.now(), true);
+			return;
+		}
 		if (!h.on) {
 			const [dx, dy] = [e.clientX - h.x, Math.abs(e.clientY - h.y)];
 			if (dy > SLOP && dy > Math.abs(dx)) {
@@ -92,7 +104,7 @@ export function takeFinger(host: FingerHost, o: FingerOptions): () => void {
 			return;
 		}
 		if (taken || within(h.target, PRESSED, host)) return;
-		if (Math.hypot(e.clientX - h.x, e.clientY - h.y) < SLOP) o.press(pointOf(e));
+		if (Math.hypot(e.clientX - h.x, e.clientY - h.y) < SLOP) pressed = pointOf(e);
 	}
 	/** A page that is being scaled is pressed in its own px. */
 	function pointOf({ clientX, clientY }: PointerEvent): Point {
@@ -100,11 +112,15 @@ export function takeFinger(host: FingerHost, o: FingerOptions): () => void {
 		const scale = box.width / host.clientWidth || 1;
 		return { x: (clientX - box.left) / scale, y: (clientY - box.top) / scale, clientX, clientY };
 	}
+	/** Safari gives a tap just beside a button to the button: that is not a press of the picture too. */
 	function click(e: Event): void {
-		if (o.now() - dropped > CLICK_MS) return;
-		dropped = -Infinity;
-		e.preventDefault();
-		e.stopPropagation();
+		const at = pressed;
+		pressed = null;
+		if (o.now() - dropped <= CLICK_MS) {
+			dropped = -Infinity;
+			e.preventDefault();
+			e.stopPropagation();
+		} else if (at && !within(e.target, `${PRESSED},${STILL}`, host)) o.press(at);
 	}
 
 	/** Two fingers sideways on a trackpad: they push what a finger would pull. */
@@ -138,7 +154,7 @@ export function takeFinger(host: FingerHost, o: FingerOptions): () => void {
 	host.addEventListener('dragstart', nothing);
 	return () => {
 		if (rolled) clearTimeout(rolled.timer);
-		held = rolled = null;
+		held = rolled = pressed = null;
 		host.classList.remove('is-held');
 		host.removeEventListener('pointerdown', down);
 		host.removeEventListener('pointermove', move);

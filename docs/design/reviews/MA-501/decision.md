@@ -34,7 +34,10 @@ Arun, 1 Jan 2027, asked "Shall I build the four designs I recommend?": "Build th
 
 Decided by the build where the design left it open, and told to Arun when it is shown:
 
-- The page has no graph, as 1b draws it: what a balance curve or a pension's graph said stays in words and figures under "How it grew".
+- No graph comes first, as 1b draws it. The first build took the graphs off altogether; they came back on 2 Jan 2027, because Arun had picked them: a pension's (MA-471, 1a) and an investment account's curve (MA-459). For a pension and an investment account the graph stands under How it grew, below the island, with its ranges and its reading point; no other record's page has a graph.
+- The round drew four records: a home, a deposit, an investment account and a savings account. The other eleven kinds were built from the picked design with no board of their own, and Arun was told so on 2 Jan 2027: a flat being built, a plot, a monthly income deposit (MIS), another deposit, a policy, a PPF, a matured certificate, shares, a monthly fund, a pension, and a record with one figure only.
+- Choosing a record opens its own page, on both pages. Choosing a type brings its island to the front on Assets with its records, and on Debts that kind's loans together, listed. The field is there whenever there is a record.
+- A rise or a fall on the page is a plain arrow with its figure, as the picked boards draw it. The lit badge (MA-492) stays on Home, on Assets and in its lists.
 - The "Show all" lists on Assets and Debts stay beside the search.
-- "Looked at lately" is a list of record ids on the device, dropped at sign-out.
+- "Looked at lately" is a list of record ids on the device, dropped at sign-out and when someone signs in.
 - A property says what it is (house, flat, villa or plot) in a new field of its record; until one is filled in, its name says it, then its country.

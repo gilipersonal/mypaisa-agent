@@ -147,8 +147,14 @@ export interface PaidTogether {
 export interface Payouts {
 	/** The days two or more of the listed ones share; left out when there are none. */
 	together?: PaidTogether[];
+	/** The next ones, whole days of them: none is split between these and the rest. */
 	items: Payout[];
 	total: Fig;
+	/** MA-504: every later one this reader could open, in order, as `items` are: at the view's share, in the page's currency
+	 * and masked as they are. A viewer is sent none of a member who does not share their detail. Left out by an api that
+	 * does not send them yet. */
+	rest?: Payout[];
+	/** How many come later in all: more than are in `rest` where some belong to members who do not share their detail. */
 	more: number;
 }
 
@@ -184,6 +190,8 @@ export interface OwnedRow {
 	what?: AssetWhat;
 	where?: string;
 	form?: WhatForm;
+	/** MA-503: for a home being built alone, how much of its loan is drawn, 0 to 1. A viewer is not sent it. */
+	drawn?: number;
 	/** MA-504: how wide its picture stands beside the largest's, 0 to 1: the area is its value. */
 	side?: number;
 }
@@ -238,7 +246,8 @@ export interface OutgoingStep {
 	fig: Fig;
 	/** "£240 less than today". */
 	says?: Bit[];
-	/** Nothing is left to pay. */
+	/** Nothing is left to pay, for nothing is owed by then. A step of nothing without it is money still owed, with no
+	 * payment on record for it. */
 	none?: true;
 }
 

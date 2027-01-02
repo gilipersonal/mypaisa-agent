@@ -34,19 +34,10 @@ describe.each(WHATS)('MA-503: a %s behind its gate', (what) => {
 		/* An open leaf comes out towards us. */
 		expect(draw(what, { lock: false }).box.max.z).toBeGreaterThan(shut.box.max.z + 0.1);
 	});
-	it('has its age on the sun, and no number for an age no gate would open at', () => {
-		const bare = draw(what).triangles;
-		for (const age of [undefined, 0, 100, Number.NaN]) expect(draw(what, { age }).triangles).toBe(bare);
-		const said = [13, 24, 57, 68, 90].map((age) => draw(what, { age }));
-		for (const { triangles } of said) expect(triangles).toBeGreaterThan(bare);
-		expect(new Set(said.map(({ corners }) => corners.join())).size).toBe(said.length);
-	});
-	it('has no lost corner whatever its age, and fewer of them where many stand', () => {
-		for (const age of [13, 24, 57, 68, 90]) {
-			const [whole, plain] = [draw(what, { age }), draw(what, { age, plain: true })];
-			expect(plain.corners.every(Number.isFinite)).toBe(true);
-			expect(plain.triangles).toBeLessThan(whole.triangles * 0.8);
-		}
+	it('has no lost corner, and fewer of them where many stand', () => {
+		const [whole, plain] = [draw(what), draw(what, { plain: true })];
+		for (const { corners } of [whole, plain]) expect(corners.every(Number.isFinite)).toBe(true);
+		expect(plain.triangles).toBeLessThan(whole.triangles * 0.8);
 	});
 	it('is told from another of its type by its cloth and by the side of its gate', () => {
 		const [first, second] = [draw(what, { look: 0 }), draw(what, { look: 1 })];

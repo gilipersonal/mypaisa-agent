@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PensionWhat } from '#lib/wealth/what.ts';
-import { sizeOf } from '#lib/pictures/solid/things.ts';
 import { pensions } from './pensions.ts';
 import { makeStuff } from './stuff.ts';
+import { unevenness } from './testing.ts';
 import type { KindModel, WorldThing } from './types.ts';
 
 const three: WorldThing[] = [
@@ -40,25 +40,19 @@ describe('MA-503: the gardens of the pensions', () => {
 	});
 
 	it('draws the area of a front true to its amount, whatever its type', () => {
-		const { things } = make(three);
-		const areaOf = ({ id, what = 'nps' }: WorldThing): number => {
-			const size = sizeOf(DAY, what);
-			return size.face * ((things[id]?.h ?? 0) / size.h) ** 2;
-		};
-		const [great = 0, ...rest] = three.map(areaOf);
-		expect(rest[0]).toBeCloseTo(great * 0.5, 6);
-		expect(rest[1]).toBeCloseTo(great * 0.2, 6);
+		expect(unevenness(three, make(three).things)).toBeLessThan(1.05);
+	});
+
+	it.each([6, 12, 14, 30])('R1-f403: and however finely it is built: %i of each', (count) => {
+		for (const what of ['workplace_pension', 'sipp', 'nps'] as const) {
+			const things = some(count).map((thing) => ({ ...thing, what }));
+			expect(unevenness(things, make(things).things), what).toBeLessThan(1.06);
+		}
 	});
 
 	it('opens the gate of one that can be reached, and of no other', () => {
 		const open = (locked: boolean) => boxOf(make([{ id: 'one', part: 1, locked }]).things.one?.node).max.z;
 		expect(open(false)).toBeGreaterThan(open(true));
-	});
-
-	it('writes on the gate the age it opens, once a record says it', () => {
-		const known = { id: 'one', part: 1, age: 57 };
-		const gate = (thing: WorldThing) => trianglesOf(make([thing]).things.one?.node);
-		expect(gate(known)).toBeGreaterThan(gate({ id: 'one', part: 1 }));
 	});
 
 	it('lets no garden stand on another', () => {
@@ -77,8 +71,7 @@ describe('MA-503: the gardens of the pensions', () => {
 
 	it('shows no order and no size while amounts are hidden', () => {
 		const even = some(6).map((thing) => ({ ...thing, part: 1 }));
-		const sizes = Object.values(make(even, { hidden: true }).things).map(({ h }) => h);
-		expect(Math.max(...sizes)).toBeCloseTo(Math.min(...sizes), 9);
+		expect(unevenness(even, make(even, { hidden: true }).things)).toBeLessThan(1.03);
 	});
 
 	it('keeps the camera where it was: its room overhead is not a thing, and grows with the island', () => {

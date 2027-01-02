@@ -535,8 +535,8 @@ cache TTL is 0. The stream checks the same way when it opens.
 `POST /v1/auth/sign-out {everywhere: false}` deletes `SESSION#<sha256(S)>` and writes the `sign_out` audit row in one
 transaction. It answers `204` with `Set-Cookie: __Host-mp_session=; Max-Age=0`. It is idempotent: with no session or
 an expired one it still answers 204 and clears the cookie. There is never a `Clear-Site-Data: "cookies"` from the api
-[S4]. The web app then clears TanStack Query's cache, the correction outbox and the chat outbox, as `signOut` does
-today. Cognito needs no call, because its refresh token was revoked at sign-in.
+[S4]. The web app then clears TanStack Query's cache, the correction outbox, the chat outbox and what the search
+looked at lately (MA-502), as `signOut` does today. Signing in drops what the search looked at lately too, for a session that ended with no page open. Cognito needs no call, because its refresh token was revoked at sign-in.
 
 **As built (MA-172's api half).** Built (`api/routers/auth.py`, `services/auth.py`;
 `backend/tests/api/test_auth_routes.py`, `test_ma172_signing_out_is_204_and_clears_the_session_cookie`,
@@ -1347,7 +1347,7 @@ lets a page in any more"); what is kept; Home's five cards hidden by `hideWaitin
 | Change | Files |
 | --- | --- |
 | New | `#lib/auth/client.ts` (config, nonce, Google, passkey, claim peek, sign-out, over the typed client); `#lib/auth/google.ts` (since MA-426: makes the `state`, writes the `sessionStorage` entry, sends the browser to Google, and hands the returned token over in memory, taken once; MA-185's Google Identity Services loader is superseded); `src/routes/auth/google/+page.svelte` (MA-426: Google's return. Since MA-435, `web/src/app.html` paints the hand-off's curtain and a first-party head script, `web/static/curtain.js`, runs before the route's first act; curtain.js reads only `location.pathname` (held by the `curtain.test.ts` cases that give it a `location` which throws on any other key); then the route clears the fragment with `history.replaceState` before anything else of its own.); `#lib/auth/passkey.ts` (`@simplewebauthn/browser`); `src/routes/claim/+page.svelte` (reads `#t=`, clears it from the address bar); `components/auth/ClaimPage.svelte` |
-| Changed | `#lib/auth/session.ts` (the real session: `GET /v1/members`, and the passkey offer flag); `#lib/auth/guard.ts` (a 401 sends to `/sign-in`); `#lib/auth/signout.ts` (calls the api, then clears the cache and the outboxes); `components/auth/SignInPage.svelte`, `Door.svelte`, `Ways.svelte`, `Notice.svelte`, `PasskeyOffer.svelte`, `door.ts` (states from api codes, no switches); `components/shell/AppShell.svelte` (no local sign-in, and the signed-in member from the api); `#lib/api/client.ts` (a middleware: 401 `session_ended` clears and goes to sign-in with the ended state; 403 `paused` goes to the paused state); `#lib/api/wealth-api.ts` and `wealth-composite.ts` (Home and Assets from the api only); `vite.config.ts` (the CSP, the HTTPS dev host, no `wealthSourceGuard`); `src/service-worker.ts` (never caches a cross-origin request); `package.json` and `pnpm-lock.yaml`; `api-types.d.ts` (made again); `test-ids.ts` with `ios/MyPaisaCore/Testing/TestIDs.swift` (the ios gate holds the two equal); `web/e2e/fixtures` (stub-mode sign-in) |
+| Changed | `#lib/auth/session.ts` (the real session: `GET /v1/members`, and the passkey offer flag); `#lib/auth/guard.ts` (a 401 sends to `/sign-in`); `#lib/auth/signout.ts` (calls the api, then clears the cache, the outboxes and, since MA-502, what the search looked at lately); `components/auth/SignInPage.svelte`, `Door.svelte`, `Ways.svelte`, `Notice.svelte`, `PasskeyOffer.svelte`, `door.ts` (states from api codes, no switches); `components/shell/AppShell.svelte` (no local sign-in, and the signed-in member from the api); `#lib/api/client.ts` (a middleware: 401 `session_ended` clears and goes to sign-in with the ended state; 403 `paused` goes to the paused state); `#lib/api/wealth-api.ts` and `wealth-composite.ts` (Home and Assets from the api only); `vite.config.ts` (the CSP, the HTTPS dev host, no `wealthSourceGuard`); `src/service-worker.ts` (never caches a cross-origin request); `package.json` and `pnpm-lock.yaml`; `api-types.d.ts` (made again); `test-ids.ts` with `ios/MyPaisaCore/Testing/TestIDs.swift` (the ios gate holds the two equal); `web/e2e/fixtures` (stub-mode sign-in) |
 | Deleted | `#lib/local/session.ts` and its test; `#lib/api/source-mode.ts`; the stub sign-in in `session.ts`; the `dev:stub` and `dev:api` scripts |
 
 ### 8.2 The session in the app
@@ -1356,7 +1356,7 @@ The member's session is TanStack Query's `members` query (`GET /v1/members`). Su
 signed out. There is no refresh: the session is the api's. Every fetch is `credentials: "same-origin"`. On
 `session_ended` from any call, the client:
 
-- clears the query cache, the correction outbox and the chat outbox;
+- clears the query cache, the correction outbox, the chat outbox and what the search looked at lately (MA-502);
 - goes to `/sign-in` with the ended state.
 
 On `paused`, it goes to the paused page.

@@ -7,9 +7,11 @@ pension's page lists its own instead, and only those it has (MA-471, `wealth/pen
 1. Account number: `account_number`, shown in full, set in fours for reading ("5566 7700 1234"); the record keeps it
    as it was given, and the edit's `current` is that. It is `private`, so a masked document blanks it
    (`services/masking.py`). It is not `account`, which names the wrapper a record is held in ("ISA").
-2. Held with: `held_with`. 3. Scheme or type: `scheme`. 4. In the names of: `holders`.
-   Before the last, on a property that stands (MA-503): Kind of home, the word its picture is drawn by, House, Flat,
-   Villa or Plot. Where its `form` says none, the line under it says what the word is from, its name or its country.
+2. Held with: `held_with`.
+3. Scheme or type: `scheme`. On a property that stands, Kind of home comes next, before the names (MA-503): the word its
+   picture is drawn by, House, Flat, Villa or Plot. Where its `form` says none, the line under it says what the word is
+   from, its name or its country.
+4. In the names of: `holders`.
 5. Opened: `opened`, else a property's `bought_on` ("the day it was bought").
 6. Matures or ends: an asset's `maturity_date`, a debt's `ends` (a day, or a month for a BNPL).
 7. Nominee: `nominee`, on an asset only (Arun: "Leave Nominee off debts").

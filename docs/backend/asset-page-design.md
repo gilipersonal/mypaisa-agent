@@ -2,7 +2,7 @@
 
 Arun, 27 Dec 2026, picked **1a, One picture, everything round it** for an asset's page and **2a, States of matter** for its tags
 (`docs/design/reviews/MA-489/decision.md`), and on 28 Dec **3a, Lit figures** for a rise or a fall (`docs/design/reviews/MA-492/decision.md`), with a PPF and a life policy counted as Locked.
-On 1 Jan 2027 he picked **1b** for MA-501 (`docs/design/reviews/MA-501/decision.md`): its record's days on a ruler that turns an island, which section 9 adds. The browser draws that in the place of the drawings of section 3, which are still sent; every fact, tag, sentence and edit of the page stays.
+On 1 Jan 2027 he picked **1b** for MA-501 (`docs/design/reviews/MA-501/decision.md`): its record's days on a ruler that turns an island, which section 9 adds. The browser draws that in the place of the drawings of section 3, which are still sent until MA-409 takes them off; every fact, tag, sentence and edit of the page stays, and for a pension and an investment account the graph stands under How it grew, below the island, with its ranges and its reading point; no other record's page has a graph.
 Every name and figure here is made up.
 
 **Status: approved (Arun, 28 Dec 2026: "Yes, build 3a") and built in the browser and the api; the iPhone waits for his word.** The shapes are `domain/pictures.py` and `domain/assets.py` (`Change`, `Tags`), which win
@@ -11,6 +11,9 @@ where this page differs. Where the build differs from the design as he approved 
 The api works out every figure, every share a picture is drawn from and every sentence with an amount in it. The door draws them.
 
 ## 1. What does not change
+
+This is what MA-489 left alone. Since then a loan's page was redrawn (MA-496, and MA-505 as an island), the page round an account's and a pension's graph is the island's (MA-501), and a
+property gained a field, `form`, with a new version of its kind and a step for stored records, `scripts/seed.sh upgrade` (MA-503).
 
 - **No record changes.** No new kind, field, event or migration: every fact below is worked out from what a record already holds. His data needs no step.
 - **No new route.** `GET /v1/assets` and `GET /v1/assets/{id}` (and Home's) carry a few more fields. A door that does not know them ignores them, so the server can go first.
@@ -104,6 +107,7 @@ class Moved(DomainModel):
 - **Assets:** each kind, the page's Rose and Fell steps, and each record: today's `RowGain` and trail steps, read again in this shape.
 - **Home:** each month's `owed` and `net` against today, each loan's figure at that month, the value at maturity against today. The door has the two figures and must not subtract them.
 - **Nothing moved, or a record does not say what went in:** no `Moved`. Never a rise of nothing. A pension's gain, and net worth while more is owed than owned, have nothing to be measured against: they have one, with no `pct` and no `size`.
+- **Since MA-501** an asset's own page shows a rise or a fall as a plain arrow with its figure; the badge is Home's, Assets' and its lists'.
 
 ## 5. What a viewer is sent
 
@@ -161,24 +165,33 @@ sentence and sends no size.
 
 | Record | `shows` | Its stops, by `id` | What a stop has no figure for |
 | --- | --- | --- | --- |
-| A home | `owed`, or `plain` with nothing owed in its own currency | `value:n`, each value on record, the purchase among them | none; what was owed on an earlier day is said not to be on record, and only the newest has the line |
+| A home | `owed`, or `plain` with nothing owed in its own currency | `value:n`, each value on record, the purchase among them | none; what was owed on an earlier day is said not to be on record only where the loan gives no past, and only the newest has the line |
 | A flat being built | the same | its values, then `keys` | `keys`: a month on record that has not passed; a year alone gives no stop |
 | A deposit that compounds | `coins` | `opened`, `step:n` each quarter, `end` | none |
-| An MIS | `coins` | `opened`, `day:n` each payout, `end` | `opened`, when what was put in is not on record |
+| An MIS | `coins` | `opened`, `day:n` each payout, `end`; no payout is counted when neither a rate nor a payout is on record | `opened`, when what was put in is not on record |
 | Another deposit, a certificate, a policy, a PPF | `term` | `opened` when on record, `now`, `day:n` each premium or credit, `end` | every premium and credit; `end`, when what it pays is not on record |
-| One whose day has passed | `term` | `opened` when on record, `end` | none; while nobody has said that it matured, what it paid is not on record: its figure is the one still in the totals, with what it was to pay beside it |
-| Shares, an ETF, an ETC | `gain`, or `plain` when what went in is not a part of the value | `day:n` each payment, `now` at the price's day | every payment but a single purchase, which was worth what was paid |
+| One whose day has passed | `term` | `opened` when on record, `end` | none; while nobody has said that it matured, what it paid is not on record: its figure is the one still in the totals, with what it was to pay beside it. One closed or sold before its day is not this: it is a bare record, and its last stop says it was closed before the day it was to mature; its payouts and interest are counted to the day it was closed |
+| Shares, an ETF, an ETC | `gain`, or `plain` when what went in is not a part of the value | `day:n` each payment, or `opened` where only a total and an opening day are on record, `now` at the price's day | every payment but a single purchase, which was worth what was paid; `opened` |
 | A fund bought every month | `gain` | `month:n`, worked out at its yearly rate (`about`) but for the last | none |
 | An investment account | `gain`, or `plain` with no payment on record | `value:n` each balance, with its payments as `flows`; `now` when there is one | none |
 | A pension | `gain`, or `plain` where what was paid in is not on record | `value:n` each value, or `now`; `unlock`, the age it opens at, with no day; `begins` for one that pays an income, its figure a month and no size | `unlock` |
-| Cash, a savings account, any bare record | `plain`, or `gain` when what went in is on record | `now`, or `value:n` for two values or more | none |
+| Cash, a savings account, any bare record | `plain`, or `gain` when what went in is on record | `now`, with `opened` before it where a total and an opening day are on record, or `value:n` for two values or more | `opened` |
 
 - **One scale.** `size` is the figure over the largest the record has on its ruler or in its What if, from nothing, so `WhatIfStop.time` (`size`, `line`) is the same record tried on the same scale. `heights` and `steps` stay, on the drawing's own.
 - **The line** (`line`) is how much of a stop's figure is owed, or was put in, 0 to 1 of that stop. None once some was taken out of a holding, or when what went in is not all on record.
+- **A deposit's quarters.** Each quarter's figure is what the deposit then comes to. Where its interest is paid on its last day, so the record is still worth what was put in, each quarter
+  before the end carries what was put in as its figure and the interest by then as a pair, and its sentence says that the interest is paid at maturity, on top of it. Its `size` and `line`
+  still count the interest that is in, so the coins rise, and only the last stop's figure is what it comes to. A deposit whose value is neither keeps the worked-out sum.
 - **The ruler** (`at`) runs by days from the first stop or payment to the last, the household's day among them. A stop with no day stands at its end, and the days then keep to the first nine tenths.
 - **`here`** is the newest stop that has come, or today's own. **`share`** is the record's part of its kind, sent in the ruler's place when there is one stop and the totals still count the record.
 - **Pairs** are three at most, and what a home leaves over its loan is `apart`: with amounts hidden it goes and `quiet` is read.
+- **The words of a stop.** A record owned jointly says "owned", never "yours". A fee is called a fee, in a name and words of its own. An opening with no dated payment on record has no figure, and the trail says the total went in "since" that day, and "on" it only of what opened a deposit. A
+  deposit closed early is never said to have matured.
+- **The graph** of a pension (MA-471) and an investment account (MA-459) is not on the ruler. It stands under How it grew, and How it grew reads its figures from the old drawing, so those move
+  before MA-409 takes that drawing off.
 - **No sum is made twice.** The stops read what the drawings read (`climb_of`, `pays_of`, `premiums_of`, `moved_of`, `ground_of`), and a growth rate already solved is not solved again (`test_ma501_no_growth_is_solved_again_for_the_ruler`).
+
+A record's page opened in the view of a member whose list is empty says that the record is not theirs (a debt) or not on their list (an asset), under the list's own heading. It is never said in the household's view, while the next view is read, or of a debt already paid off: there the record itself is drawn. An address with no record says so in every view.
 
 `tests/unit/test_wealth_pictures_timeline.py` has each row of the table, and the rules every ruler keeps are checked on every record of the household, every account and every pension.
 

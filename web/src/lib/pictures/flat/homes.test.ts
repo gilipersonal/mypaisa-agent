@@ -26,7 +26,7 @@ describe.each(WHATS)('MA-503: the flat %s', (what) => {
 
 	it.each(SIZES)('looks the same whatever it is worth: small %s', (small) => {
 		const plain = draw(what, { small });
-		expect(draw(what, { small, up: 0.4, down: 0.1, lock: true, soon: true, n: 9 })).toEqual(plain);
+		expect(draw(what, { small, up: 0.4, down: 0.1, lock: true, soon: true })).toEqual(plain);
 	});
 });
 
@@ -59,10 +59,23 @@ describe('MA-503: at night', () => {
 });
 
 describe('MA-503: a home still being built', () => {
-	it.each(SIZES)('has its walls as far as its loan is drawn: small %s', (small) => {
-		const at = (full: number): string => JSON.stringify(draw('building', { full, small }));
-		expect(new Set([0, 0.3, 0.6, 1].map(at)).size).toBe(4);
-		expect(at(5)).toBe(at(1));
+	it.each(SIZES)('R1-a4: has its walls as far up as its loan is drawn, and no walls at nothing: small %s', (small) => {
+		/** How much wall there is: of every shape that was not there, or not as it is, with none. */
+		const shapes = (full?: number) => draw('building', { full, small });
+		const before = new Set(shapes(0).map(({ at }) => JSON.stringify(at)));
+		const bricks = (full?: number): number =>
+			shapes(full)
+				.filter(({ at }) => !before.has(JSON.stringify(at)))
+				.reduce((sum, { tag, at }) => {
+					if (tag === 'rect') return sum + Number(at.height);
+					const ys = [...String(at.d).matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g)].map(([, y]) => Number(y));
+					return sum + Math.max(...ys) - Math.min(...ys);
+				}, 0);
+		const walls = (full: number): number => (bricks(full) - bricks(0)) / (bricks(1) - bricks(0));
+		expect(bricks(1)).toBeGreaterThan(bricks(0));
+		for (const full of [0.3, 0.6]) expect(walls(full)).toBeCloseTo(full, 1);
+		expect(bricks(5)).toBe(bricks(1));
+		expect(bricks()).toBe(bricks(0));
 	});
 	it.each(SIZES)('keeps that to itself while amounts are hidden: small %s', (small) => {
 		expect(draw('building', { full: 0.9, hidden: true, small })).toEqual(draw('building', { small }));

@@ -3,7 +3,8 @@
 import type { Timeline, TimeMark, TimeStop } from '#lib/wealth/picture.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
 
-const said = (mark: TimeMark, id: string, at: number, more: Partial<TimeStop> = {}): TimeStop => ({
+/** The api says of a date that has been that it is done, and nothing of one to come. */
+const said = (mark: TimeMark, id: string, at: number, { done = true, ...more }: Partial<TimeStop> = {}): TimeStop => ({
 	id,
 	mark,
 	name: id,
@@ -11,7 +12,8 @@ const said = (mark: TimeMark, id: string, at: number, more: Partial<TimeStop> = 
 	short: id,
 	text: [],
 	at,
-	...more
+	...more,
+	...(done ? { done } : {})
 });
 const parted = (i: number, count: number): number => (count > 1 ? i / (count - 1) : 1);
 
@@ -58,7 +60,43 @@ export function deposit(quarters: number, now: number): Timeline {
 		)
 	};
 }
-/** A term with something on its way in or out at each date. */
+const inr = (amount: number) => ({ amount: String(amount), currency: 'INR' as const });
+/** Money that pays its interest out `count` times, `now` of them gone, the last on the day it ends: what was put in is as
+ * large at every date, so the api sends one length (`backend/tests/golden/pictures/payouts.json`). */
+export function payouts(count: number, now: number): Timeline {
+	return {
+		shows: 'coins',
+		here: now,
+		today: now / count,
+		stops: Array.from({ length: count + 1 }, (_, i) => {
+			const last = i === count;
+			const back = { key: 'back', label: last ? 'Comes back' : 'Still in it', fig: inr(100000), tone: 'in' } as const;
+			return said(
+				i === 0 ? 'opened' : last ? 'end' : 'payout',
+				i === 0 ? 'opened' : last ? 'end' : `day:${String(i - 1)}`,
+				i / count,
+				{
+					day: dayOf(i),
+					fig: inr(100000),
+					size: 1,
+					line: 1,
+					gone: i / count,
+					lights:
+						i === 0 ? ['in', 'month'] : last ? ['back', 'come'] : [i <= now ? 'paid' : i === now + 1 ? 'next' : 'come'],
+					pairs:
+						i === 0
+							? [
+									{ key: 'put', label: 'Put in', fig: inr(100000), tone: 'in' },
+									{ key: 'month', label: 'Each month', fig: inr(600), tone: 'grew' }
+								]
+							: [{ key: 'paid', label: 'Paid out by then', fig: inr(600 * i), tone: 'grew' }, back],
+					...(i > now ? { done: false } : {})
+				}
+			);
+		})
+	};
+}
+/** A term with something on its way in at each date. */
 export function term(mark: TimeMark, count: number, now: number): Timeline {
 	return {
 		shows: 'term',
@@ -154,7 +192,7 @@ export const TIMES: Record<AssetWhat, () => Timeline> = {
 	rent_deposit: single,
 	fixed_deposit: () => deposit(8, 4),
 	fixed_saver: () => deposit(4, 2),
-	mis: () => term('payout', 12, 5),
+	mis: () => payouts(13, 5),
 	kvp: () => term('interest', 1, 1),
 	ppf: () => term('credit', 5, 2),
 	life_policy: () => term('premium', 6, 2),

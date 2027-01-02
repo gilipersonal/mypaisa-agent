@@ -1005,6 +1005,7 @@
 					"story": {"says": "What was put in is not on record."}
 				}
 			],
+			"rest": [],
 			"total": {"amount": "10460", "currency": "GBP"},
 			"more": 0
 		},
@@ -1423,16 +1424,12 @@
 				{"atMonth": 5, "fig": {"amount": "2161", "currency": "GBP"}, "says": [{"fig": {"amount": "75", "currency": "GBP"}}, {"text": " less than today"}]},
 				{"atMonth": 26, "fig": {"amount": "1814", "currency": "GBP"}, "says": [{"fig": {"amount": "422", "currency": "GBP"}}, {"text": " less than today"}]},
 				{"atMonth": 43, "fig": {"amount": "1456", "currency": "GBP"}, "says": [{"fig": {"amount": "780", "currency": "GBP"}}, {"text": " less than today"}]},
-				{
-					"atMonth": 226,
-					"fig": {"amount": "0", "currency": "GBP"},
-					"says": [{"fig": {"amount": "2236", "currency": "GBP"}}, {"text": " less than today"}],
-					"none": true
-				}
+				{"atMonth": 226, "fig": {"amount": "0", "currency": "GBP"}, "says": [{"fig": {"amount": "2236", "currency": "GBP"}}, {"text": " less than today"}]}
 			],
 			"interest": {"amount": "107542", "currency": "GBP"}
 		},
 		"isles": {
+			"today": "2026-12-24",
 			"kinds": [
 				{
 					"id": "property",
@@ -1473,7 +1470,7 @@
 					"id": "deposits",
 					"tone": "c5",
 					"label": "Deposits",
-					"count": "1 fixed term",
+					"count": "1 deposit",
 					"fig": {"amount": "10000", "currency": "GBP"},
 					"alt": {"amount": "1101800", "currency": "INR"},
 					"brief": "£10k",

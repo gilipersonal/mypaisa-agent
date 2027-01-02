@@ -20,10 +20,10 @@ describe('which home is drawn', () => {
 		expect(buildOf('home_loan_building', { form: 'villa' })).toBe('building');
 	});
 
-	it('MA-503: walls are up as far as the loan is drawn, and half where nobody may know', () => {
+	it('MA-503 R1-f404: walls are up as far as the loan is drawn, and not at all where nobody may know', () => {
 		expect([0, 0.3, 1, 4, -1].map((full) => wallsUp({ full }))).toEqual([0, 0.3, 1, 1, 0]);
-		expect(wallsUp({})).toBe(0.5);
-		expect(wallsUp({ full: 0.9, hidden: true })).toBe(0.5);
+		expect(wallsUp({})).toBe(0);
+		expect(wallsUp({ full: 0.9, hidden: true })).toBe(0);
 	});
 
 	it('MA-503: a loan is not a home', () => {

@@ -6,6 +6,7 @@ import { fitOf, heapsOf, pour, pouredOut, sizeOf } from '#lib/pictures/solid/thi
 import type { ThingLook } from '#lib/pictures/solid/things.ts';
 import { lookOf, whatOf } from '#lib/pictures/tone.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
+import { londonDay, soon } from './day.ts';
 import { isle as makeIsle } from './land.ts';
 import { TAU, gem, heap, lengthOf, mix, most, nth } from './things.ts';
 import type { Pair } from './things.ts';
@@ -28,13 +29,6 @@ function stretchesOf(all: readonly Kept[], today: string): Kept[][] {
 		stretches[which]?.push(one);
 	}
 	return stretches.filter((stretch) => stretch.length);
-}
-
-/** Whether a day is within a month from today. */
-function soon(pays: string | undefined, today: string): boolean {
-	if (pays === undefined) return false;
-	const days = (Date.parse(`${pays.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 864e5;
-	return days >= 0 && days <= 31;
 }
 
 /** By the day they pay, then by name. */
@@ -94,20 +88,19 @@ function keptOf(s: Stuff, records: readonly WorldThing[], hidden: boolean, today
 		const flag = soon(record.pays, today);
 		const low = i >= near && !(flag && flagged++ < 4);
 		const look = { ...lookOf(record, hidden), soon: flag, low, plain: i >= fine };
-		const { country, form } = look;
 		const size = Math.max(SMALLEST, lengthOf(record));
 		const front = FRONT * size * size;
-		const whole = sizeOf(s, what, { country, form });
-		const k = fitOf(s, what, { country, form }, front);
+		const made = sizeOf(s, what, look);
+		const k = fitOf(s, what, look, front);
 		return {
 			record,
 			what,
 			look,
 			size,
-			wide: whole.w * k * (what === 'life_policy' || what === 'ulip' ? RIM : 1),
-			deep: Math.min(whole.d, whole.w * 0.8) * k,
-			high: whole.h * k,
-			k: low ? fitOf(s, what, { country, form, low }, front) : k,
+			wide: made.w * k * (what === 'life_policy' || what === 'ulip' ? RIM : 1),
+			deep: Math.min(made.d, made.w * 0.8) * k,
+			high: made.h * k,
+			k,
 			bed: low && count > MANY,
 			at: [0, 0, 0],
 			yaw: 0
@@ -626,14 +619,14 @@ function terraces(
 	}
 }
 
-/** A `KindMaker` that also takes the day the document is of, `now`; today when left out. It decides which step a thing
+/** A `KindMaker` that also takes the day the document is of, `now`; today in London when left out. It decides which step a thing
  * stands on and which fly a flag. */
 export const deposits = (
 	s: Stuff,
 	o: { things: WorldThing[]; r: number; tone: IsleTone; seed?: string; hidden?: boolean; now?: string }
 ): KindModel => {
 	const { things: given, r, tone, seed = 'terrace0', hidden = false } = o;
-	const today = (o.now ?? new Date().toISOString()).slice(0, 10);
+	const today = o.now?.slice(0, 10) ?? londonDay();
 	const node = new s.T.Group();
 	node.name = 'deposits';
 	const land = makeIsle(s, { tone, r, seed });

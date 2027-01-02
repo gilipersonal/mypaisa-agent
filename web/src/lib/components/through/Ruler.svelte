@@ -1,11 +1,11 @@
 <script lang="ts">
 	// The ruler of dates along the edge of the near ground (MA-501, MA-505): a slider with a mark for everything that
 	// happened. A press goes there, a drag goes along with the finger and comes to rest on a mark or a whole place, and the
-	// arrow keys go one at a time. It is drawn on the same edge as the ground (`edge.ts`), so it always lies on the grass.
+	// arrow keys go one at a time, however fast they come. It is drawn on the same edge as the ground (`edge.ts`), so it always lies on the grass.
 	import './through.css';
 	import Grip from '@lucide/svelte/icons/chevrons-left-right';
 	import { ThroughIDs } from './ids.ts';
-	import { keyTo, layRuler } from './ruler.ts';
+	import { fingerOf, keysOf, layRuler } from './ruler.ts';
 	import { clamp } from './sums.ts';
 	import type { RulerProps } from './types.ts';
 
@@ -31,11 +31,12 @@
 	const PRESS = 560;
 	const SETTLE = 240;
 	const KEY = 340;
-	const SLOP = 5;
+	/** And a little over, for the last frames of it. */
+	const keys = keysOf(KEY + 160);
+	const finger = fingerOf(5);
 
 	let width = $state(0);
 	let rail = $state<HTMLElement>();
-	let held: { id: number; x: number; far: boolean } | null = null;
 	const lay = $derived(layRuler({ max, today, marks, scale, from, to, flows, width, pad, roomy }));
 	const place = $derived(clamp(at, 0, max));
 	const now = $derived(Math.round(place));
@@ -45,8 +46,8 @@
 		return lay.place(e.clientX - (rail?.getBoundingClientRect().left ?? 0));
 	}
 	function down(e: PointerEvent): void {
-		if (held || (e.pointerType === 'mouse' && e.button !== 0)) return;
-		held = { id: e.pointerId, x: e.clientX, far: false };
+		if ((e.pointerType === 'mouse' && e.button !== 0) || !finger.down(e.pointerId, e.clientX)) return;
+		keys.forget();
 		try {
 			rail?.setPointerCapture(e.pointerId);
 		} catch {
@@ -54,21 +55,19 @@
 		}
 	}
 	function move(e: PointerEvent): void {
-		if (held?.id !== e.pointerId || (!held.far && Math.abs(e.clientX - held.x) < SLOP)) return;
-		held.far = true;
-		onmove(under(e), 0);
+		const to = finger.move(e.pointerId, e.clientX, under(e));
+		if (to !== null) onmove(to, 0);
 	}
 	function up(e: PointerEvent): void {
-		const h = held;
-		if (h?.id !== e.pointerId) return;
-		held = null;
+		const last = finger.up(e.pointerId);
+		if (last === undefined) return;
 		// taken by the page, as when it scrolls: a drag still has to come to rest, a press was none
-		if (h.far) onmove(lay.snap(place), SETTLE);
+		if (last !== null) onmove(lay.snap(last), SETTLE);
 		else if (e.type === 'pointerup') onmove(lay.snap(under(e)), PRESS);
 	}
 	function key(e: KeyboardEvent): void {
 		if (e.altKey || e.ctrlKey || e.metaKey) return;
-		const next = keyTo(e.key, at, max, jump);
+		const next = keys.to(e.key, e.timeStamp, { at, max, jump });
 		if (next === null) return;
 		e.preventDefault();
 		onmove(next, KEY);
@@ -100,6 +99,8 @@
 			{#if lay.ahead}<path class="line to" d={lay.ahead} />{/if}
 			{#if lay.paid}<path class="pay" d={lay.paid} />{/if}
 			{#if lay.out}<path class="pay out" d={lay.out} />{/if}
+			{#if lay.fine}<path class="fine" d={lay.fine} />{/if}
+			{#if lay.later}<path class="fine" d={lay.later} />{/if}
 			{#if lay.next}
 				<path class="tick to" d={lay.next} />
 				<path class="tick in" d={lay.next} />

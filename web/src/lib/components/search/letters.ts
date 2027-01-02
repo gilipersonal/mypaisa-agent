@@ -1,8 +1,8 @@
 /** What is typed, as words that are only ever compared, letter by letter (MA-502): small letters, no accents, no plural.
  * No pattern is ever made from it. Pure. */
 
-/** Words that say nothing of what is looked for. */
-const STOP = new Set(
+/** Words that say nothing of what is looked for, and that no other word is ever taken to have meant. */
+export const STOP: ReadonlySet<string> = new Set(
 	(
 		'a an in the my our of and at to on for with by that which can be is are ends end ending mature maturing due held ' +
 		'who whose from s'
@@ -37,20 +37,30 @@ export function cut(text: string): Word[] {
 }
 export const wordsIn = (text: string): string[] => cut(text).map((x) => x.w);
 
+/** A word as it is compared, and as it is written. */
+export interface Said {
+	w: string;
+	said: string;
+}
+export const saidIn = (text: string): Said[] =>
+	cut(text).map(({ w, at, n }) => ({ w, said: text.slice(at, at + n).toLowerCase() }));
+
 /** What was asked, without the words that say nothing; those alone are taken as they are. "This year" is its number. */
-export function askedWords(text: string, year: number): string[] {
-	const all: string[] = [];
-	const said = wordsIn(text);
+export function askedWords(text: string, year: number): Said[] {
+	const all: Said[] = [];
+	const said = saidIn(text);
 	for (let i = 0; i < said.length; i++) {
-		const w = said[i] ?? '';
+		const word = said[i];
+		if (!word) continue;
 		// "this" has lost its s with the plurals
-		const on = w === 'thi' ? 0 : w === 'next' ? 1 : undefined;
-		if (on !== undefined && said[i + 1] === 'year') {
-			all.push(String(year + on));
+		const on = word.w === 'thi' ? 0 : word.w === 'next' ? 1 : undefined;
+		if (on !== undefined && said[i + 1]?.w === 'year') {
+			const w = String(year + on);
+			all.push({ w, said: w });
 			i++;
-		} else all.push(w);
+		} else all.push(word);
 	}
-	const kept = all.filter((w) => !STOP.has(w));
+	const kept = all.filter(({ w }) => !STOP.has(w));
 	return kept.length > 0 ? kept : all;
 }
 
@@ -80,9 +90,22 @@ export interface Query {
 	like?: readonly string[] | undefined;
 }
 
-export function queryOf(w: string, vocab: readonly string[]): Query {
-	if (w.length < 4 || /^\d/.test(w) || vocab.some((v) => v.startsWith(w))) return { w };
-	const like = vocab.filter((v) => v.length > 2 && slipped(w, v));
+/** The words there are: those to be found, those a slip may have been meant as, and every word the app knows, on record or
+ * not. A word spelt right is what it says, and is never taken for a slip of another. */
+export interface Vocab {
+	here: readonly string[];
+	meant: readonly string[];
+	known: readonly string[];
+}
+
+/** In four letters one wrong letter makes another word of most, so there the first has to be right, or the two changed over. */
+const sameStart = (typed: string, word: string): boolean =>
+	typed.length > 4 || typed.startsWith(word.charAt(0)) || word.startsWith(typed.charAt(1) + typed.charAt(0));
+
+export function queryOf(w: string, { here, meant, known }: Vocab): Query {
+	const begins = (v: string) => v.startsWith(w);
+	if (w.length < 4 || /^\d/.test(w) || here.some(begins) || known.some(begins)) return { w };
+	const like = meant.filter((v) => v.length > 2 && sameStart(w, v) && slipped(w, v));
 	return like.length > 0 ? { w, like } : { w };
 }
 

@@ -7,7 +7,9 @@ by whole days. A stop whose day nobody knows, the age a pension opens at, stands
 to nine tenths of it, so that nothing is said of how far off it is.
 
 **Up:** one scale for every stop and every try of the What if, from nothing to the largest figure of them all. A line
-under a figure is how much of it is owed, or was put in. Each is a part of its own stop's figure, held to all of it.
+under a figure is how much of it is owed, or was put in. Each is a part of its own stop's figure, held to all of it. The
+quarters of a deposit whose interest is paid on its last day are as large as what is in it by then, interest and all,
+though each one's figure is what was put in (`Stop.drawn`).
 
 A viewer is sent no size and no line (`UNDRAWN`, services/masking.py); how far along, and how much of a term has gone,
 are days and are kept."""
@@ -32,7 +34,8 @@ NOW: Final = "now"
 class Stop(NamedTuple):
     """A stop before it is placed: `day` its own, or none, and then `on` the day it stands at, or neither for the
     ruler's end, with `label` and `short` in the words the record has for it. `under` is how much of `fig` is owed, or
-    was put in. A figure a month is worth nothing by itself, so it is not `sized`."""
+    was put in. A figure a month is worth nothing by itself, so it is not `sized`. `drawn` is what the stop is drawn as
+    large as where that is not its figure: a deposit's interest that is in, and is paid on its last day."""
 
     id: str
     mark: StopMark
@@ -45,6 +48,7 @@ class Stop(NamedTuple):
     short: str | None = None
     fig: Fig | None = None
     sized: bool = True
+    drawn: Decimal | None = None
     about: bool = False
     under: Decimal | None = None
     quiet: tuple[Bit, ...] | None = None
@@ -54,6 +58,13 @@ class Stop(NamedTuple):
     @property
     def stands(self) -> str | None:
         return self.day or self.on
+
+    @property
+    def worth(self) -> Decimal | None:
+        """What it is drawn as large as; None for one with no figure, or none that has a size."""
+        if self.fig is None or not self.sized:
+            return None
+        return self.fig.amount if self.drawn is None else self.drawn
 
 
 class Try(NamedTuple):
@@ -126,7 +137,7 @@ def _here(stops: Sequence[Stop]) -> int:
 def through(v: View, made: Made, tale: Tale) -> Made:
     """The picture with its ruler, and its What if with each try on the ruler's scale."""
     ruler, what_if = _ruler(tale, v.r.today), made.what_if
-    figures = [s.fig.amount for s in tale.stops if s.fig is not None and s.sized]
+    figures = [n for s in tale.stops if (n := s.worth) is not None]
     top = max([*figures, *(t.value for t in tale.tries)], default=ZERO)
 
     def size(n: Decimal) -> Decimal:
@@ -139,8 +150,7 @@ def through(v: View, made: Made, tale: Tale) -> Made:
         return _four(clamp_share(Decimal(days_from(opened, day)), Decimal(days_from(opened, matures))))
 
     def placed(s: Stop) -> TimeStop:
-        value = s.fig.amount if s.fig is not None and s.sized else None
-        day = s.stands
+        value, day = s.worth, s.stands
         return TimeStop(
             id=s.id,
             mark=s.mark,

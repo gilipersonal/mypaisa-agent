@@ -29,6 +29,7 @@ export function buildOf(what: AnyHome, o: Look): Build {
 	return `${form}${o.country ?? (isHome(what) ? 'UK' : BOUGHT[what].country)}`;
 }
 
-/** How much of a home being built has its walls: the share of its loan that was drawn, and half where nobody knows. */
+/** How much of a home being built has its walls: the share of its loan that was drawn, and none of it, the bare frame,
+ * where nobody knows or says. */
 export const wallsUp = ({ full, hidden }: Look): number =>
-	full === undefined || hidden ? 0.5 : Math.max(0, Math.min(1, full));
+	full === undefined || hidden ? 0 : Math.max(0, Math.min(1, full));

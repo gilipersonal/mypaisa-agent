@@ -1,8 +1,11 @@
 // MA-502: what answers a question, on a made-up household known by heart.
 import { describe, expect, it } from 'vitest';
 import { answer, indexOf, narrowing, sorts, tally, type Asked } from './match.ts';
-import { manyOf, source } from './made-up.ts';
-import type { FindMark, Sort } from './types.ts';
+import { ISLES, manyOf, source } from './made-up.ts';
+import type { FindMark, FindSource, Sort } from './types.ts';
+import { ASKS, ASSET_TYPES, DEBT_TYPES, KINDS, MONTHS, ON_ASSETS, ON_DEBTS, SOON } from './words.ts';
+import { debtsSource } from './debts.ts';
+import { only, WHOLE } from '../debts/page/cases.ts';
 
 const index = indexOf(source());
 const ask = (text: string, marks: FindMark[] = [], sort: Sort = 'big'): Asked => ({ text, marks, sort });
@@ -37,7 +40,7 @@ describe('MA-502: what is found', () => {
 		]);
 		expect(ids('next year')).toEqual(['saver', 'fd2']);
 		expect(ids('march 2027')).toEqual(['fd2']);
-		expect(ids('handover 2028')).toEqual([]);
+		expect(ids('handover 2028')).toEqual(['lake']);
 		expect(ids('2028')).toEqual(['lake', 'fd1']);
 	});
 
@@ -88,6 +91,17 @@ describe('MA-502: what is found', () => {
 		expect(say('stock').rows.map((r) => [r.record.id, r.why])).toEqual([['isa', '']]);
 	});
 
+	it('MA-502 R1-f708: each answer says why it is there, and the words drawn on a record find it', () => {
+		const on = indexOf(debtsSource(WHOLE, { hidden: false }));
+		const plans = answer(on, ask('klarna'), false).rows;
+		expect(plans.map((r) => r.why)).toEqual(plans.map(() => 'Buy now, pay later'));
+		expect(plans.length).toBeGreaterThan(0);
+		expect(say('matured').rows.map((r) => [r.record.id, r.why])).toEqual([['old', 'Matured Oct 2026']]);
+		expect(ids('handover')).toEqual(['lake']);
+		expect(ids('slow to sell')).toEqual(['home', 'hill', 'lake']);
+		expect(say('until 57').rows.map((r) => [r.record.id, r.why])).toEqual([['work', 'Locked until 57']]);
+	});
+
 	it('MA-502: in 200 records it is still the whole type, and every one of them', () => {
 		const many = indexOf(manyOf(200));
 		const a = answer(many, ask('lotus'), false);
@@ -122,6 +136,125 @@ describe('MA-502: the order', () => {
 			['fd2', 'Matures Mar 2027'],
 			['saver', 'Matures Sep 2027']
 		]);
+	});
+});
+
+describe('MA-502: a word spelt right is what it says', () => {
+	const debts = (cards = true) =>
+		indexOf(
+			debtsSource(
+				only((d) => cards || d.kind !== 'credit_card'),
+				{ hidden: false }
+			)
+		);
+	const asked = (on: typeof index, text: string) => answer(on, ask(text), false);
+
+	it('MA-502 R1-f702 QA-s8: gold, plot, land, debt, cash and card lead where they should, and to no other word’s records', () => {
+		for (const [text, kind] of [
+			['gold', 'investments'],
+			['plot', 'property'],
+			['land', 'property']
+		] as const) {
+			const a = asked(index, text);
+			expect([a.mode, a.took, a.nothing?.close?.id], text).toEqual(['none', undefined, kind]);
+		}
+		for (const text of ['debt', 'debts', 'card', 'mort']) {
+			const a = asked(index, text);
+			expect([a.mode, a.took, a.nothing?.other?.to], text).toEqual(['none', undefined, '/debts']);
+		}
+		const cash = asked(debts(), 'cash');
+		expect([cash.mode, cash.took, cash.nothing?.other?.to]).toEqual(['none', undefined, '/assets']);
+		const card = asked(debts(false), 'card');
+		expect([card.mode, card.took]).toEqual(['none', undefined]);
+		expect(asked(debts(), 'card').rows.length).toBeGreaterThan(0);
+	});
+
+	it('MA-502 R1-f702: no word of words.ts is ever taken for a slip, on either page, whatever is on record there', () => {
+		const types = [KINDS, ASSET_TYPES, DEBT_TYPES].flatMap((all) => Object.values(all));
+		const said = [
+			...types.flatMap((t) => [...t.words, ...(t.narrow ?? []), ...(t.weak ?? []), ...(t.nearby ?? []), t.one, t.many]),
+			...[...Object.values(ASSET_TYPES), ...Object.values(DEBT_TYPES)].flatMap((t) => [t.name, t.each]),
+			...SOON.flatMap((s) => [s.label, ...s.words.split(' ')]),
+			...ASKS.map((a) => a.label),
+			...MONTHS,
+			...ON_DEBTS.words,
+			...ON_ASSETS.words
+		];
+		expect(said.length).toBeGreaterThan(150);
+		// each page whole, and with one record alone, where the most words are not on record
+		const [home] = ISLES.kinds;
+		const few = { ...ISLES, kinds: home ? [{ ...home, things: home.things.slice(0, 1) }] : [] };
+		const one = debtsSource(
+			only((d) => d.kind === 'mortgage'),
+			{ hidden: false }
+		);
+		const pages: FindSource[] = [source(), source({ isles: few }), debts().source, one];
+		for (const page of pages) {
+			const on = indexOf(page);
+			for (const words of said)
+				for (const text of [words, ...words.split(/[ ,]+/)])
+					if (text !== '') expect(asked(on, text).took, `${text} on ${page.page}`).toBeUndefined();
+		}
+	});
+
+	it('MA-502 R1-f702: a short slip is not taken for a member’s name, nor any slip for a word that says nothing', () => {
+		expect(say('mami').took).toBeUndefined();
+		expect(say('mashi').took).toBe('mashu');
+		const on = indexOf(
+			source({
+				isles: {
+					...ISLES,
+					kinds: ISLES.kinds.map((k) => ({ ...k, things: k.things.map((t) => ({ ...t, name: `${t.name} whose` })) }))
+				}
+			})
+		);
+		expect(asked(on, 'whoze').took).toBeUndefined();
+	});
+
+	it('MA-502 R1-f709: what a slip was taken for is shown as it is written', () => {
+		expect(say('lotsu bank').took).toBe('lotus bank');
+		expect(say('exchnage').took).toBeUndefined();
+		const axis = ISLES.kinds.map((k) => ({
+			...k,
+			things: k.things.map((t) =>
+				t.held === 'Harbour' ? { ...t, held: 'Axis Ports', name: 'Current · Axis Ports' } : t
+			)
+		}));
+		const on = indexOf(source({ isles: { ...ISLES, kinds: axis } }));
+		expect(asked(on, 'axsis ports').took).toBe('axis ports');
+		expect(asked(on, 'axis prots').took).toBe('axis ports');
+	});
+});
+
+describe('MA-502: amounts hidden', () => {
+	const gift = (hidden: boolean) => {
+		const kinds = ISLES.kinds.map((k) => ({
+			...k,
+			things: k.things.map((t) =>
+				t.id === 'pot'
+					? { ...t, name: 'Gift £48,250 from Dad', held: 'Jar £731', note: 'Akash · ₹65 lakh' }
+					: t.id === 'current'
+						? { ...t, name: 'Gift £5,100 from Mum' }
+						: t
+			)
+		}));
+		return indexOf(source({ isles: { ...ISLES, kinds }, hidden }));
+	};
+	const ids = (text: string, hidden: boolean) => answer(gift(hidden), ask(text), hidden).rows.map((r) => r.record.id);
+
+	it('MA-502 R1-f704: an amount in a name, or beside one, is found while it is shown, and no digit of it while it is not', () => {
+		for (const text of ['£48,250', '48', '48 250', 'gift 48', '731']) {
+			expect(ids(text, false), text).toEqual(['pot']);
+			expect(ids(text, true), text).toEqual([]);
+		}
+		for (const digit of '0123456789') expect(ids(digit, true)).not.toContain('pot');
+		expect(ids('gift dad', true)).toEqual(['pot']);
+	});
+
+	it('MA-502 R1-f704: nor does their order say which of two covered amounts is the smaller', () => {
+		expect(ids('gift', false)).toEqual(['pot', 'current']);
+		// "Gift from Dad" comes before "Gift from Mum", whichever has the smaller number in it
+		expect(ids('gift', true)).toEqual(['pot', 'current']);
 	});
 });
 

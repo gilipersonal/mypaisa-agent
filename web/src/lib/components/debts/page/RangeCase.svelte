@@ -18,7 +18,9 @@
 	import { membersOf } from './members.ts';
 	import Person from './Person.svelte';
 	import Shares from './Shares.svelte';
-	import { Walk, type RangePage } from './walk.svelte.ts';
+	import TogetherBody from './TogetherBody.svelte';
+	import TogetherHead from './TogetherHead.svelte';
+	import { Walk, type RangePage, type Together } from './walk.svelte.ts';
 
 	let {
 		page,
@@ -28,17 +30,22 @@
 		show = 'page',
 		front,
 		month = 0,
-		who
+		who,
+		some,
+		phone = false
 	}: {
 		page: RangePage;
 		id?: string;
 		kind?: string;
 		hidden?: boolean;
-		show?: 'page' | 'list' | 'cards' | 'front' | 'read' | 'shares' | 'person' | 'coming';
+		show?: 'page' | 'list' | 'cards' | 'front' | 'together' | 'read' | 'shares' | 'person' | 'coming';
 		/** The loan in front, and how many months are walked. */
 		front?: string;
 		month?: number;
 		who?: string;
+		/** What the search brought to the front together. */
+		some?: Together;
+		phone?: boolean;
 	} = $props();
 	const nothing = () => undefined;
 	providePrivacy(
@@ -48,10 +55,14 @@
 	setQueryClientContext(new QueryClient());
 	provideWealth({} as Partial<WealthSource> as WealthSource);
 
-	const walk = new Walk(() => (hidden ? { ...page, drawn: hidePage(page.drawn) } : page));
+	const walk = new Walk(
+		() => (hidden ? { ...page, drawn: hidePage(page.drawn) } : page),
+		() => hidden
+	);
 	untrack(() => {
 		if (front) walk.take(front);
 		walk.reading.at = month;
+		if (some) walk.gather(some);
 	});
 	const member = $derived(membersOf(walk.page, walk).find((m) => m.row.label === who));
 </script>
@@ -65,6 +76,9 @@
 {:else if show === 'front' && walk.front}
 	<FrontHead {walk} loan={walk.front} phone={false} head="UK" />
 	<FrontBody {walk} loan={walk.front} />
+{:else if show === 'together' && walk.together}
+	<TogetherHead {walk} some={walk.together} {phone} />
+	<TogetherBody {walk} some={walk.together} />
 {:else if show === 'read'}
 	<HowTo {walk} bend={undefined} />
 {:else if show === 'shares'}

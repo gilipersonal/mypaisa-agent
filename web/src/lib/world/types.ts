@@ -18,8 +18,6 @@ export interface WorldThing {
 	where?: string;
 	/** A variation within its type: 'silver'. */
 	form?: string;
-	/** How many things it holds inside. */
-	n?: number;
 	/** Its part of the largest on its island, 0 to 1, as an area; 1 for every one while amounts are hidden. */
 	part: number;
 	/** How much of it rose, or fell, 0 to 1; left out where it is not known. */
@@ -27,6 +25,8 @@ export interface WorldThing {
 	down?: number;
 	/** False for a home still being built. */
 	built?: boolean;
+	/** How much of its loan is drawn, 0 to 1: its walls are as far up. Left out where that is not known. */
+	drawn?: number;
 	/** The day it pays: "2028-04-09". */
 	pays?: string;
 	/** How far through its term it is, 0 to 1. */

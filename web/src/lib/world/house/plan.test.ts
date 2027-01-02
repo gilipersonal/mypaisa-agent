@@ -131,9 +131,17 @@ describe('amounts hidden', () => {
 		expect(topAt(even, 11)).toBe(topAt(even, 0));
 		expect(topAt(even, 12)).toBeLessThan(topAt(even, 11));
 	});
-	it('MA-504: loans that end together stay in the order they were sent', () => {
-		const loans = [loan('small', 0.01, 24), loan('large', 0.6, 24)];
-		expect(planOf(houseData({ loans }), true, PHONE).cloths.map(({ id }) => id)).toEqual(['small', 'large']);
+	it('MA-504 R1-a1: loans that end together, or never, stand in one order whichever was sent first', () => {
+		const stays = (id: string, tall: number) => ({ id, tall, left: [1, 1] });
+		const loans = [loan('b', 0.6, 24), loan('a', 0.01, 24), stays('d', 0.3), stays('c', 0.2)];
+		for (const sent of [loans, loans.toReversed()])
+			for (const even of [true, false])
+				expect(planOf(houseData({ loans: sent }), even, PHONE).cloths.map(({ id }) => id)).toEqual([
+					'c',
+					'd',
+					'a',
+					'b'
+				]);
 	});
 });
 

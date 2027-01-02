@@ -26,11 +26,17 @@ const held = (low: number, x: number, high: number): number => Math.max(low, Mat
 const GAP = 8;
 const OVER = 6;
 
-/** Three tenths down the finished front. */
-export function oursBoard(box: Box, size: Size, ground: Ground, gap: number, down: number): Placed {
-	const y = Math.min(box.t + (box.b - box.t) * 0.3, ground.foot - size.h + 4);
-	const x = Math.max(ground.edge, box.l - size.w - gap);
-	return { x, y, rod: { from: x + size.w - 2, to: box.l + 3, y: y + down } };
+/** Three tenths down the finished front, and never on `under`, the page's total over a phone's picture: it goes under
+ * that, or beside it where the ground is too near. */
+export function oursBoard(box: Box, size: Size, ground: Ground, gap: number, down: number, under?: Box): Placed {
+	const low = ground.foot - size.h + 4;
+	let y = Math.min(box.t + (box.b - box.t) * 0.3, low);
+	let x = Math.max(ground.edge, box.l - size.w - gap);
+	if (under && x < under.r + GAP && y < under.b + 2 && y + size.h > under.t) {
+		if (under.b + 2 <= low) y = under.b + 2;
+		else x = under.r + GAP;
+	}
+	return { x, y, rod: { from: x + size.w - 2, to: box.l + 3, y: held(y + 12, y + down, y + size.h - 12) } };
 }
 
 export interface Right extends Size {
@@ -108,8 +114,10 @@ export const sizeFor = (phone: boolean, across: number): HouseSize =>
 export interface Room {
 	w: number;
 	h: number;
-	/** The foot of the total over the picture. */
+	/** The total over the picture, and the words over it: where they begin and end, down, and how far they reach across. */
+	head: number;
 	top: number;
+	said: number;
 	/** Where the cards begin, across; the picture's own width where none stand in it. */
 	cards: number;
 	/** How tall the months are at the foot. */
@@ -119,20 +127,25 @@ export interface Room {
 }
 /** The least of it the house is ever given: a sheet pulled up past that covers the house, as it covers the page. */
 const LEAST = 130;
+/** The least it is given across, beside the total. */
+const NARROW = 64;
 /** The room the house keeps clear of: the cards, the total, the months or the sheet, and a board at each side of it. */
 export function padOf(
 	size: HouseSize,
 	room: Room,
 	cover: number
 ): { top: number; right: number; bottom: number; left: number } {
-	const { w, h, top, cards, time, under } = room;
+	const { w, h, head, top, said, cards, time, under } = room;
 	if (size === 'low') {
 		const side = w < 350 ? 94 : 100;
+		// a phone on its side has no room under the total, and all it needs beside it
+		const beside = w - said - 2 * side >= NARROW + GAP;
+		const from = beside ? head - 6 : top;
 		return {
-			top: top + 12,
+			top: from + 12,
 			right: side,
-			bottom: held(0, cover + under, Math.max(0, h - top - LEAST)) + 14,
-			left: side
+			bottom: held(0, cover + under, Math.max(0, h - from - LEAST)) + 14,
+			left: beside ? said + GAP + side : side
 		};
 	}
 	const side = cards < 440 ? 112 : 118;

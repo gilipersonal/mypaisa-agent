@@ -14,29 +14,27 @@
 	import { pageOf } from '../picture/page.ts';
 	import SourceMark from '../SourceMark.svelte';
 	import Words from '../Words.svelte';
-	import { isLit, spans } from './press.ts';
+	import { spans } from './press.ts';
+	import type { Standing } from './standing.svelte.ts';
 
 	let {
 		facts,
-		lit,
+		stand,
 		title,
 		uid,
 		editing,
 		claimed,
-		presses,
 		onPress,
 		onEdit
 	}: {
 		facts: readonly PicFact[];
-		/** The keys of what stands in front. */
-		lit: readonly string[];
+		/** What a press on a figure does, and which are about what stands in front. */
+		stand: Pick<Standing, 'leads' | 'isLit' | 'isPressed'>;
 		title: string;
 		uid: string;
 		editing: string | undefined;
 		/** Fields whose pencil already stands above, which has the id the focus goes back to. */
 		claimed: readonly string[];
-		/** Whether a press on a figure shows something. */
-		presses: (fact: PicFact) => boolean;
 		onPress: (fact: PicFact) => void;
 		onEdit: (field: string, from: HTMLElement) => void;
 	} = $props();
@@ -61,14 +59,21 @@
 {#if facts.length > 0}
 	<div class="ap-strip" role="group" aria-label="The figures of {title}">
 		{#each facts as f, i (f.id)}
-			{@const on = isLit(f, lit)}
+			{@const leads = stand.leads(f)}
 			{@const to = pageOf(f.href)}
-			<div class="ap-cell" class:on class:has={f.edit ?? to} class:sourced={f.source} style={spans(i, facts.length)}>
-				{#if presses(f)}
+			<div
+				class="ap-cell"
+				class:on={stand.isLit(f)}
+				class:has={f.edit ?? to}
+				class:sourced={f.source}
+				style={spans(i, facts.length)}
+			>
+				{#if leads}
+					<!-- pressed is what a press did: a date lights figures too, and one that turns to a date holds nothing down -->
 					<button
 						type="button"
 						class="ap-f"
-						aria-pressed={on}
+						aria-pressed={leads === 'part' ? stand.isPressed(f) : undefined}
 						data-testid={TestIDs.pictureFact}
 						onclick={() => {
 							onPress(f);

@@ -9,3 +9,9 @@
 **Shown.** To Arun on 1 Jan 2027, on the round's private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP. Recommended: **h1, The home being paid for**.
 
 **The pick.** Arun, 1 Jan 2027, asked "Shall I build the four designs I recommend?": "Build those four". For Home that is **h1, The home being paid for**. Every fact of today's Home stays.
+
+**Built with no board of its own,** and told to Arun on 2 Jan 2027:
+
+- **Waiting.** The sky stands with the total, the cards and the months in their places while Home's figures are read.
+- **Could not be read, and paused.** Both keep the cards Home already had.
+- **A viewer's copy.** It is the board with amounts hidden, every storey and every loan alike.

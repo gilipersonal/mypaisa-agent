@@ -29,8 +29,9 @@ from mypaisa_agent.domain.bits import AssetWhat, Form
 
 
 class IsleThing(Wire):
-    """A record on its island. Each of `up`, `down`, `built`, `pays`, `gone`, `locked`, `form`, `held` and `handover` is
-    left out where there is nothing to say."""
+    """A record on its island. Each of `up`, `down`, `built`, `drawn`, `pays`, `gone`, `locked`, `form`, `held` and
+    `handover` is left out where there is nothing to say; `drawn`, how much of its loan a home being built has drawn, is
+    left out of a viewer's copy too."""
 
     id: str
     name: str
@@ -43,6 +44,7 @@ class IsleThing(Wire):
     up: float | SkipJsonSchema[None] = None
     down: float | SkipJsonSchema[None] = None
     built: Literal[False] | SkipJsonSchema[None] = None
+    drawn: float | SkipJsonSchema[None] = None
     pays: str | SkipJsonSchema[None] = None
     gone: float | SkipJsonSchema[None] = None
     locked: Literal[True] | SkipJsonSchema[None] = None
@@ -142,9 +144,11 @@ class IslesOf(Wire):
 
 
 class Isles(Wire):
-    """`even` when amounts are hidden, so every one is the same size; `stones` left out on Assets."""
+    """`even` when amounts are hidden, so every one is the same size; `today` the household's day, to every reader;
+    `stones` left out on Assets."""
 
     even: Literal[True] | SkipJsonSchema[None] = None
+    today: str
     kinds: list[Isle]
     stones: list[IsleStone] | SkipJsonSchema[None] = None
     members: list[IslesOf]
@@ -167,6 +171,7 @@ def _thing(t: d.IsleThing) -> IsleThing:
         up=None if t.up is None else place_out(t.up),
         down=None if t.down is None else place_out(t.down),
         built=False if t.built is False else None,
+        drawn=None if t.drawn is None else place_out(t.drawn),
         pays=t.pays,
         gone=None if t.gone is None else place_out(t.gone),
         locked=true_or_none(t.locked),
@@ -245,6 +250,7 @@ def isles_out(doc: d.Isles | None) -> Isles | None:
         return None
     return Isles(
         even=true_or_none(doc.even),
+        today=doc.today,
         kinds=[_isle(k) for k in doc.kinds],
         stones=None if doc.stones is None else [_stone(s) for s in doc.stones],
         members=[_of(m) for m in doc.members],

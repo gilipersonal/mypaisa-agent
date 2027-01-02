@@ -2,19 +2,18 @@
  * one type and its records, what was found, or nothing. Every word must begin a word of the record. Pure: it compares,
  * counts records and puts them in order; an amount is compared to order by size and is never added up. */
 import type { Fig } from '#lib/wealth/overview.ts';
-import { askedWords, fits, queryOf, slipped, takenFor, wordsIn, type Query } from './letters.ts';
+import { pieces as masked } from '../records/mask.ts';
+import {
+	askedWords, fits, queryOf, saidIn, slipped, STOP, takenFor, wordsIn, type Query, type Said, type Vocab
+} from './letters.ts'; // prettier-ignore
 import type { FacetId, FindFacet, FindMark, FindOther, FindRecord, FindSource, FindType, Sort } from './types.ts';
+import { KNOWN, MONTHS } from './words.ts';
 
 /** Where a word of a record stands: an earlier one says better why it was found. */
 const FIELDS = ['name', 'held', 'who', 'where', 'line', 'type', 'when', 'tag', 'sub', 'weak'] as const;
 type Field = (typeof FIELDS)[number];
 
-const MONTHS = [
-	'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'
-]; // prettier-ignore
-
-interface Bit {
-	w: string;
+interface Bit extends Said {
 	f: Field;
 	/** What is said where this is why it was found. */
 	why: string;
@@ -35,8 +34,11 @@ export interface Index {
 	source: FindSource;
 	rows: readonly Row[];
 	kinds: readonly Known[];
-	/** Every word there is to be found. */
-	vocab: readonly string[];
+	/** Every word there is to be found, as it is compared; and how each is written. */
+	vocab: Vocab;
+	/** The words four letters with one slip may have been meant as. */
+	sure: readonly string[];
+	written: ReadonlyMap<string, string>;
 }
 
 export const isA = (record: FindRecord, type: FindType): boolean =>
@@ -56,8 +58,19 @@ function known(type: FindType): Known {
 	};
 }
 
-function bagOf(record: FindRecord, kind: FindType | undefined, sub: FindType | undefined): Bit[] {
-	const { end } = record;
+/** Words with the amounts taken out that the page covers while amounts are hidden, by the same rule: what is typed then can
+ * never tell one digit of them. */
+const open = (text: string, hidden: boolean): string =>
+	hidden
+		? masked(text, true)
+				.map((p) => (p.hide ? ' ' : p.text))
+				.join('')
+				.replace(/\s+/g, ' ')
+				.trim()
+		: text;
+
+function bagOf(record: FindRecord, kind: FindType | undefined, sub: FindType | undefined, hidden: boolean): Bit[] {
+	const { end, planned } = record;
 	const month = end?.month === undefined ? '' : (MONTHS[end.month] ?? '');
 	const said: [Field, string | undefined, (string | undefined)?][] = [
 		['name', record.name],
@@ -66,27 +79,48 @@ function bagOf(record: FindRecord, kind: FindType | undefined, sub: FindType | u
 		['where', record.where],
 		['line', record.line],
 		['type', kind?.words.join(' ')],
-		['when', end && `${end.year} ${month}`, end?.say],
-		...record.tags.map((t): [Field, string, string] => ['tag', t.words, t.say]),
+		// by its month in full, and by the words that are on the page
+		['when', end && `${end.year} ${month} ${end.say}`, end?.say],
+		['when', planned?.words, planned?.say],
+		...record.tags.map((t): [Field, string, string] => ['tag', `${t.words} ${t.say}`, t.say]),
 		['sub', sub && [sub.name, ...sub.words].join(' '), sub?.each],
 		['weak', sub?.weak?.join(' ')],
 		['sub', record.also]
 	];
-	return said.flatMap(([f, text, why = '']) => wordsIn(text ?? '').map((w) => ({ w, f, why })));
+	return said.flatMap(([f, text = '', why = '']) => saidIn(open(text, hidden)).map((word) => ({ ...word, f, why })));
+}
+
+/** A word may be in the plural on a record: where it was ever written as it is compared, that is how it is shown. */
+function writtenIn(bits: readonly Said[]): Map<string, string> {
+	const all = new Map<string, string>();
+	for (const { w, said } of bits) if (said === w || !all.has(w)) all.set(w, said);
+	return all;
 }
 
 export function indexOf(source: FindSource): Index {
+	const { hidden } = source;
 	const kinds = [...source.types, ...source.subs].map(known);
 	const rows = source.records.map((record) => ({
 		record,
 		bag: bagOf(
 			record,
 			source.types.find((t) => t.id === record.type),
-			source.subs.find((t) => t.id === record.sub)
+			source.subs.find((t) => t.id === record.sub),
+			hidden
 		)
 	}));
-	const vocab = new Set([...rows.flatMap((r) => r.bag.map((b) => b.w)), ...kinds.flatMap((k) => k.bag)]);
-	return { source, rows, kinds, vocab: [...vocab] };
+	const bits = rows.flatMap((r) => r.bag);
+	const types = kinds.flatMap((k) => k.bag);
+	const meant = (of: readonly Bit[]) => [...new Set([...of.map((b) => b.w), ...types])].filter((w) => !STOP.has(w));
+	return {
+		source,
+		rows,
+		kinds,
+		vocab: { here: [...new Set([...bits.map((b) => b.w), ...types])], meant: meant(bits), known: KNOWN },
+		// so short a word is as likely another one spelt right as a slip of a member's name or of how soon a thing is money
+		sure: meant(bits.filter((b) => b.f !== 'who' && b.f !== 'tag')),
+		written: writtenIn([...kinds.flatMap((k) => saidIn([k.type.name, ...k.type.words].join(' '))), ...bits])
+	};
 }
 
 /* ---------- what it is narrowed to ---------- */
@@ -174,13 +208,16 @@ export interface Answer {
 }
 
 const size = (fig: Fig | undefined): number => (fig ? Number(fig.amount) : 0);
-const byName = (a: FindRecord, b: FindRecord): number =>
-	a.name.localeCompare(b.name, 'en-GB') || (a.id < b.id ? -1 : 1);
+/** By the name that may be told: an amount hidden in one would put it in its place. */
+const byName =
+	(hidden: boolean) =>
+	(a: FindRecord, b: FindRecord): number =>
+		open(a.name, hidden).localeCompare(open(b.name, hidden), 'en-GB') || (a.id < b.id ? -1 : 1);
 /** By size, and by name while amounts are hidden: an order by size would tell which is the largest. */
 const bySize =
 	(hidden: boolean) =>
 	(a: FindRecord, b: FindRecord): number =>
-		hidden ? byName(a, b) : size(b.fig) - size(a.fig) || byName(a, b);
+		(hidden ? 0 : size(b.fig) - size(a.fig)) || byName(hidden)(a, b);
 /** What ends soonest first; what has no end, last. */
 const bySoon =
 	(hidden: boolean) =>
@@ -235,7 +272,7 @@ function closest(index: Index, words: readonly Query[]): FindType | undefined {
 		w.startsWith(x) ||
 		(x.length > 3 && slipped(x, w)) ||
 		(x.length > 4 && w.length > 3 && (x.includes(w) || slipped(x.slice(1), w) || slipped(x.slice(0, -1), w)));
-	const lost = words.filter((q) => q.w.length > 2 && !index.vocab.some((v) => v.startsWith(q.w)));
+	const lost = words.filter((q) => q.w.length > 2 && !index.vocab.here.some((v) => v.startsWith(q.w)));
 	return index.kinds.find(
 		(k) => k.type.of === undefined && lost.some((q) => [...k.bag, ...k.near].some((w) => meant(q.w, w)))
 	)?.type;
@@ -245,7 +282,8 @@ const MONEY = /^[\s£₹$€]*[\d.,]+\s*(?:k|cr|crore|lakh|m)?\s*$/i;
 
 function nothing(index: Index, { text, marks }: Asked, words: readonly Query[], inType: boolean): Nothing {
 	const { source } = index;
-	const other = words.some((q) => source.other.words.includes(q.w)) ? source.other : undefined;
+	const says = (q: Query) => source.other.words.some((w) => w === q.w || (q.w.length > 3 && w.startsWith(q.w)));
+	const other = words.some(says) ? source.other : undefined;
 	const close = other || inType ? undefined : closest(index, words);
 	const year = words.length === 1 && /^(?:19|20)\d\d$/.test(words[0]?.w ?? '') ? words[0]?.w : undefined;
 	const say = year
@@ -266,28 +304,33 @@ export const typeOf = ({ source }: Index, marks: readonly FindMark[]): FindType 
 	return source.subs.find((t) => t.id === sub) ?? source.types.find((t) => t.id === type);
 };
 
-/** The records of the types every word is a name of, where no record has the words themselves. */
+/** The records of the types every word is a name of, where no record has the words themselves: each says which it is. */
 function rowsByType(index: Index, words: readonly Query[], marks: readonly FindMark[]): Found[] {
 	const of = index.kinds.filter((k) => words.every((q) => q.w.length > 2 && k.bag.some((w) => fits(q, w))));
-	return index.rows
-		.filter(({ record }) => of.some((k) => isA(record, k.type)) && passes(record, marks))
-		.map(({ record }) => ({ record, why: '' }));
+	return index.rows.flatMap(({ record }) => {
+		const kind = passes(record, marks) ? of.find((k) => isA(record, k.type)) : undefined;
+		return kind ? [{ record, why: kind.type.each }] : [];
+	});
 }
 
 /** What the reader reads first: a name that begins as it was typed. */
-function starts(row: FindRecord, text: string, first: Query | undefined): boolean {
+function starts(name: string, text: string, first: Query | undefined): boolean {
 	if (text === '') return false;
-	return (
-		row.name.toLowerCase().startsWith(text) || (first?.like !== undefined && fits(first, wordsIn(row.name)[0] ?? ''))
-	);
+	return name.toLowerCase().startsWith(text) || (first?.like !== undefined && fits(first, wordsIn(name)[0] ?? ''));
 }
+
+/** A word asked for, and the words it may have been meant as: in four letters, fewer of them. */
+const ask = ({ vocab, sure }: Index, { w }: Said): Query =>
+	queryOf(w, w.length > 4 ? vocab : { ...vocab, meant: sure });
 
 export function answer(index: Index, asked: Asked, hidden: boolean): Answer {
 	const { text, marks, sort } = asked;
 	const { source } = index;
-	const words = askedWords(text, source.year).map((w) => queryOf(w, index.vocab));
+	const said = askedWords(text, source.year);
+	const words = said.map((word) => ask(index, word));
 	const bare = words.length === 0;
-	const took = words.some((q) => q.like) ? words.map(takenFor).join(' ') : undefined;
+	const meant = (q: Query, i: number) => (q.like ? index.written.get(takenFor(q)) : said[i]?.said) ?? q.w;
+	const took = words.some((q) => q.like) ? words.map(meant).join(' ') : undefined;
 	if (bare && marks.length === 0) return { mode: 'wall', words, types: [], rows: [] };
 
 	const inType = typeOf(index, marks);
@@ -297,8 +340,8 @@ export function answer(index: Index, asked: Asked, hidden: boolean): Answer {
 	const year = marks.some((m) => m.f === 'year');
 	const soon = sort === 'soon' || (bare && !inType && year);
 	const typed = text.trim().toLowerCase();
-	const first = (f: Found) => (sort === 'big' && !soon && starts(f.record, typed, words[0]) ? 0 : 1);
-	const by = sort === 'name' ? byName : soon ? bySoon(hidden) : bySize(hidden);
+	const first = (f: Found) => (sort === 'big' && !soon && starts(open(f.record.name, hidden), typed, words[0]) ? 0 : 1);
+	const by = sort === 'name' ? byName(hidden) : soon ? bySoon(hidden) : bySize(hidden);
 	rows.sort((a, b) => first(a) - first(b) || by(a.record, b.record));
 	// put in order of when they end, or kept to a year, each says when
 	if (soon || year) rows = rows.map((f) => ({ ...f, why: f.record.end?.say ?? f.why }));

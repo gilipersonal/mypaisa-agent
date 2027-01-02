@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import type { Timeline } from '#lib/wealth/picture.ts';
+import type { Picture, Timeline } from '#lib/wealth/picture.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
 import type { Pose } from '../../through/types.ts';
 import { falling, grown, hourAt, Plan } from './plan.ts';
 import { taleOf } from './tale.ts';
-import { balances, deposit, pension, single, term, TIMES } from './testing.ts';
+import { balances, deposit, payouts, pension, single, TIMES } from './testing.ts';
 
 const at = (pos: number, more: Partial<Pose> = {}): Pose => ({
 	pos,
@@ -50,13 +51,44 @@ describe('MA-501: how large it is', () => {
 		expect(plan.thick.every((one) => one > 0)).toBe(true);
 	});
 	test('MA-501: payouts and premiums only say that they came; interest with no steps has no coins', () => {
-		const levels = planOf('mis', term('payout', 30, 5)).levels(at(5));
+		const levels = planOf('mis', payouts(30, 5)).levels(at(5));
 		const thick = levels.slice(1).map((level, i) => level - (levels[i] ?? 0));
 		expect(Math.max(...thick) - Math.min(...thick)).toBeLessThan(1e-9);
 		expect((levels.at(-1) ?? 9) - (levels[0] ?? 0)).toBeLessThanOrEqual(3.2 + 1e-9);
 		expect(planOf('ppf').heap).toBeNull();
 		expect(planOf('ppf').levels(at(0))).toEqual([]);
 		expect(planOf('cash').heapTop(at(0))).toBeGreaterThan(0);
+	});
+	test('MA-501 R1-f304: each payout of a monthly deposit is a coin, as the api sends one', () => {
+		const file = new URL('../../../../../../backend/tests/golden/pictures/payouts.json', import.meta.url);
+		const { time } = (JSON.parse(readFileSync(file, 'utf8')) as { picture: Picture }).picture;
+		if (!time) throw new Error('the golden has no dates');
+		const plan = planOf('mis', time);
+		// its own figure is the same at every date, so a coin says only that it came: one for each payout, the last day's too
+		expect(plan.heap).toMatchObject({ true: false });
+		expect(plan.heap?.comes).toHaveLength(60);
+		const tops = time.stops.map((_, place) => plan.heapTop(at(place)));
+		const rises = tops.slice(1).map((top, i) => top - (tops[i] ?? 0));
+		expect(Math.min(...rises)).toBeGreaterThan(0.01);
+		expect(Math.max(...rises) - Math.min(...rises)).toBeLessThan(1e-9);
+		// the words point at what they name: what is paid out at the coins, what was put in at the calendar that keeps it
+		const tip = (key: string, place = time.here): readonly number[] => plan.anchor(key, at(place))?.tip ?? [];
+		const coins = plan.heapAt[0];
+		expect(tip('paid')[0]).toBeGreaterThan(coins);
+		expect(tip('paid')[1]).toBeLessThan(plan.heapTop(at(time.here)));
+		expect(tip('next')[1]).toBeGreaterThan(plan.heapTop(at(time.here)));
+		expect(tip('next')[1]).toBeLessThan(plan.heapTop(at(time.here + 1)));
+		for (const key of ['put', 'back']) expect(tip(key, 0)[0], key).toBeLessThan(coins);
+		expect(tip('put', 0)).not.toEqual(tip('paid', 1));
+		// the made-up one has the shape of the golden, so what the other tests draw is what the api sends
+		const shapeOf = ({ shows, stops }: Timeline) => ({
+			shows,
+			marks: [...new Set(stops.map(({ mark }) => mark))],
+			pairs: [...new Set(stops.flatMap(({ pairs = [] }) => pairs.map(({ key, tone }) => `${key} ${String(tone)}`)))],
+			lights: [...new Set(stops.flatMap(({ lights = [] }) => lights))].filter((key) => !key.startsWith('year:')).sort(),
+			sizes: [...new Set(stops.map(({ size, line }) => `${String(size)} ${String(line)}`))]
+		});
+		expect(shapeOf(TIMES.mis())).toEqual(shapeOf(time));
 	});
 	test('MA-501: a What if that goes higher is held by the camera, and goes again with it', () => {
 		const plan = planOf('house');
@@ -140,6 +172,20 @@ describe('MA-501: where the words point', () => {
 		expect(plan.anchor('unheard', at(0))).toBeNull();
 		expect(plan.anchor('due', at(0))).toBeNull();
 	});
+	test('MA-501: near to a part that is read on the pole, the whole pole is in sight beside the thing', () => {
+		for (const [what, keys] of [
+			['house', ['value', 'owed', 'own']],
+			['workplace_pension', ['value', 'in']]
+		] as const) {
+			const plan = planOf(what);
+			for (const key of keys) {
+				const near = plan.anchor(key, at(2));
+				const [x = NaN, r = NaN] = [near?.at[0], near?.r];
+				expect(x + r, `${what} ${key}`).toBeGreaterThan(plan.pole?.[0] ?? NaN);
+				expect(x - r, `${what} ${key}`).toBeLessThan(0);
+			}
+		}
+	});
 	test('MA-501: a coin is found by the day it came, and the heap by what was put in and what came', () => {
 		const plan = planOf('fixed_deposit');
 		const y = (key: string, pos = 4): number => plan.anchor(key, at(pos))?.at[1] ?? NaN;
@@ -172,6 +218,6 @@ describe('MA-501: what moves of itself', () => {
 		expect([hourAt(tale, 0), hourAt(tale, 4), hourAt(tale, 8)]).toEqual([-0.3, 0.12, 0.92]);
 		expect(hourAt(planOf('sipp').tale, 9)).toBeCloseTo(0.3, 9);
 		expect(hourAt(planOf('cash').tale, 0)).toBe(0.12);
-		expect(hourAt(taleOf({ what: 'mis', id: 'a', time: { ...term('payout', 2, 0) } }), 0)).toBe(0.12);
+		expect(hourAt(taleOf({ what: 'mis', id: 'a', time: payouts(3, 0) }), 0)).toBe(0.12);
 	});
 });

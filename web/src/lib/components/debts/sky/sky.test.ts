@@ -2,7 +2,7 @@
 // nothing, the chain lets go when the walk passes its month, and at rest nothing is drawn.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeNode, fakePage, type FakePage } from '#lib/world/flat/testing.ts';
-import type { LiveIsle, RidgeView, SkyIsle } from '../parts.ts';
+import type { DebtLook, LiveIsle, RidgeView, SkyIsle } from '../parts.ts';
 import { openSky, type OpenSky, type SkyOptions } from './sky.ts';
 
 const NOW = 24323;
@@ -93,6 +93,7 @@ function open(more: Partial<SkyOptions> = {}, view: RidgeView | null = range()) 
 	const told = new Map<string, Told>();
 	const fronts: string[] = [];
 	const presses: string[] = [];
+	const looks: DebtLook[] = [];
 	let made = 0;
 	const of = (node: FakeNode) => node as unknown as HTMLElement;
 	const options: SkyOptions = {
@@ -108,7 +109,8 @@ function open(more: Partial<SkyOptions> = {}, view: RidgeView | null = range()) 
 		near: false,
 		night: false,
 		calm: () => false,
-		live: (_look, { size, night }): LiveIsle => {
+		live: (look, { size, night }): LiveIsle => {
+			looks.push(look);
 			const it: Told = { turns: [], suns: [], nights: [night], sizes: [size], freed: false };
 			told.set(String(made++), it);
 			return {
@@ -159,8 +161,8 @@ function open(more: Partial<SkyOptions> = {}, view: RidgeView | null = range()) 
 		page.run(2000);
 	};
 	const press = (x: number, y: number) => {
-		host.fire('pointerdown', { clientX: x, clientY: y, target: reach });
-		host.fire('pointerup', { clientX: x, clientY: y, target: reach });
+		const at = { clientX: x, clientY: y, target: reach };
+		for (const event of ['pointerdown', 'pointerup', 'click']) host.fire(event, at);
 		page.run(2000);
 	};
 	const key = (name: string) => {
@@ -168,7 +170,7 @@ function open(more: Partial<SkyOptions> = {}, view: RidgeView | null = range()) 
 		page.run(2000);
 		return e;
 	};
-	return { sky, host, reach, told, fronts, presses, seen, stands, lead, drag, drop, press, key };
+	return { sky, host, reach, told, looks, fronts, presses, seen, stands, lead, drag, drop, press, key };
 }
 
 describe('MA-496: the row at rest', () => {
@@ -184,6 +186,11 @@ describe('MA-496: the row at rest', () => {
 		expect(seen.drawn).toBe(drawn);
 		// the ridge and what stands on it stay the range's own
 		expect(String(reach.style.clipPath)).toMatch(/^polygon\(/);
+	});
+
+	it('MA-504 R1-a5: an island is made with how much of its loan is repaid, where somebody says', () => {
+		const { looks } = open({ isles: FIVE.map((one, i) => (i === 0 ? { ...one, repaid: 0.4 } : one)) });
+		expect(looks.map(({ repaid }) => repaid).filter((share) => share !== undefined)).toEqual([0.4]);
 	});
 
 	it('MA-496: only the islands that can be seen are ever made', () => {

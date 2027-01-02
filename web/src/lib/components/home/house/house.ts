@@ -1,10 +1,12 @@
 /** What Home's page hands the picture of the home being paid for (MA-504, h1), and what its cards read beside it. Places,
  * lengths and words only: every figure, share and height is the document's own, and nothing is added up here. */
+import { bySoonest } from '../isles/sky.ts';
 import { leftAt } from '../month/cards.ts';
-import type { PayDay } from '../month/leaves.ts';
-import type { HomeLoan, HomeMonths, HomePick, KindTone, OutgoingStep } from '#lib/wealth/home.ts';
+import { daysOf, type PayDay } from '../month/leaves.ts';
+import { countryFor, whatOf } from '#lib/pictures/tone.ts';
+import type { Look } from '#lib/pictures/types.ts';
+import type { HomeLoan, HomeMonths, HomePick, KindTone, OutgoingStep, OwnedRow, Payout } from '#lib/wealth/home.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import type { DatedRow } from '#lib/wealth/records.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
 import { inOrder } from '#lib/world/house/plan.ts';
 import type { HouseData, HouseLoan, HousePart, KindId } from '#lib/world/house/types.ts';
@@ -95,12 +97,15 @@ export const owing = (loans: readonly HomeLoan[], at: number): HomeLoan[] =>
 export const clears = (page: HomeMonths): boolean =>
 	page.debt === 'falls' && page.loans.every((loan) => loan.atMonth !== undefined);
 
-/** The largest loans left at a month, whose boards stand beside the cloth; none while there is only one to tell. */
+/** The largest loans left at a month, whose boards stand beside the cloth; none while there is only one to tell. With
+ * amounts hidden they are the last to end, for which are the largest is not to be told. */
 export function largestLeft(page: HomeMonths, at: number, most: number, even: boolean): HomeLoan[] {
 	const left = owing(page.loans, at);
 	if (left.length < 2) return [];
 	const tall = new Map(houseOf(page).loans.map((loan) => [loan.id, loan.tall * shareAt(loan, at)]));
-	const order = even ? left : left.toSorted((a, b) => (tall.get(b.id) ?? 0) - (tall.get(a.id) ?? 0));
+	const order = even
+		? bySoonest(left).toReversed()
+		: left.toSorted((a, b) => (tall.get(b.id) ?? 0) - (tall.get(a.id) ?? 0));
 	return order.slice(0, most);
 }
 
@@ -119,20 +124,54 @@ export const paysOn = (page: HomeMonths, day: PayDay): Fig | undefined =>
 export const whoseOn = (day: PayDay): string => [...new Set(day.rows.map((p) => p.whose).filter(Boolean))].join(', ');
 /** "14 Dec", with its year when that is another one. */
 export const dayName = ({ leaf }: PayDay): string => [leaf.day, leaf.month, leaf.year].filter(Boolean).join(' ');
-/** How many payouts there are, the page's own and the rest. */
+/** What a leaf says of its day besides: that it has gone by, and that what it pays is not the plain sum of a deposit. */
+export const saysOf = (day: PayDay): string[] => [
+	...(day.days < 0 ? ['was due'] : []),
+	...new Set(day.rows.flatMap((p) => p.note ?? []))
+];
+/** The api's word for a payout whose sum on its day is not on record: what it is worth today stands in for it. */
+const WORTH_TODAY = 'worth today';
+/** What the figure after these days counts at today's value: "SBI PPF", or how many there are. */
+export function guessedIn(days: readonly PayDay[]): string | undefined {
+	const [one, ...more] = days.flatMap((day) => day.rows).filter((p) => p.note === WORTH_TODAY);
+	if (!one) return undefined;
+	return more.length > 0 ? `${String(more.length + 1)} payouts` : [one.place, one.term].filter(Boolean).join(' ');
+}
+/** How many payouts there are, the next ones and the rest. */
 export const payoutsIn = (page: HomeMonths): number =>
 	page.payouts ? page.payouts.items.length + page.payouts.more : 0;
 
-/** The payouts the page has not got itself, under the heading each has in Assets: its year. */
-export function yearsOf(rows: readonly DatedRow[], mine: ReadonlySet<string>): [string, DatedRow[]][] {
-	const years = new Map<string, DatedRow[]>();
-	let under = '';
-	for (const row of rows) {
-		under = row.under ?? under;
-		if (mine.has(row.id)) continue;
-		const year = years.get(under);
-		if (year) year.push(row);
-		else years.set(under, [row]);
+/** The later payouts by their day, under the year they pay in. */
+export function yearsOf(rest: readonly Payout[]): [string, PayDay[]][] {
+	const years = new Map<string, PayDay[]>();
+	for (const day of daysOf(rest)) {
+		const year = day.on.slice(0, 4);
+		years.set(year, [...(years.get(year) ?? []), day]);
 	}
 	return [...years];
+}
+
+/* ---------- the largest ---------- */
+
+/** The picture of one of them, as its island has it: a home being built has its walls up as far as its loan is drawn. */
+export function pictureOf(row: OwnedRow, hidden: boolean): { what: AssetWhat; look: Look } {
+	const { id, where, form, drawn } = row;
+	return {
+		what: whatOf(kindOfTone(row.tone)?.id ?? 'property', row),
+		look: { id, country: countryFor(where), form, full: drawn, hidden }
+	};
+}
+
+/** What the narrowest shelf has for its fronts, the least a front is, and what each is when none may be larger, in px. */
+const SHELF = 220;
+const LEAST = 22;
+const ALIKE = 72;
+/** How wide and high each crate's front is: as its side beside the largest's, which is `full` unless they would not then
+ * all stand side by side. With amounts hidden, or a side the api did not send, one is as large as the next. */
+export function frontsOf(sides: readonly (number | undefined)[], full: number, even: boolean): number[] {
+	const known = sides.flatMap((side) => side ?? []);
+	if (even || known.length < sides.length) return sides.map(() => ALIKE);
+	const across = known.reduce((sum, side) => sum + Math.max(side, LEAST / full), 0);
+	const most = Math.min(full, SHELF / Math.max(1, across));
+	return known.map((side) => Math.max(LEAST, most * side));
 }

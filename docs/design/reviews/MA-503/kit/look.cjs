@@ -11,7 +11,7 @@ const own = ['things', 'isles'].flatMap((d) => fs.existsSync(`${ME}/${d}`) ? fs.
 const files = ['MA-497/3a/stuff.js', 'MA-497/3a/land.js', 'MA-497/3a/grown.js', 'MA-497/3a/kept.js', 'MA-496/1d/things.js', 'MA-503/kit/place.js', 'MA-503/kit/things.js', 'MA-503/kit/pen.js', 'MA-503/kit/types.js', ...own];
 const page = `<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#F6F4F1;font:600 13px system-ui;color:#14171F"><div id="all"></div>
 <script>window.addEventListener('error', (e) => { (window.bad = window.bad || []).push(e.message + ' ' + (e.filename || '').split('/').slice(-2).join('/') + ':' + e.lineno); });</script>
-${files.map((f) => `<script src="/${f}"></script>`).join('')}
+${files.map((f) => `<script src="/${f.split('/').map(encodeURIComponent).join('/')}"></script>`).join('')}
 <script type="module">import * as T from '/MA-497/kit/vendor/three.module.min.js';
 const MODE = ${JSON.stringify(mode)}, LIST = ${JSON.stringify(list)}, O = ${opts}, all = document.getElementById('all');
 const ren = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;

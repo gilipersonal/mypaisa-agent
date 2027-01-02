@@ -97,7 +97,7 @@ function shapeOf(time: Timeline, i: number, count: number): Shape {
 	const many = time.stops.length;
 	const newYear = yearOf(stop) !== yearOf(time.stops[i - 1]);
 	if (many > CROWD && !newYear) return 'stud';
-	if (stop.done === false && !KNOWN.includes(mark)) return 'peg';
+	if (!stop.done && !KNOWN.includes(mark)) return 'peg';
 	return mark === 'balance' && many > MANY ? 'stud' : shape;
 }
 
@@ -106,6 +106,6 @@ export function signsOf(time: Timeline): Sign[] {
 		const { count, took } = yearBefore(time, i);
 		const shape = shapeOf(time, i, count);
 		const tall = i === time.here && time.stops.length > 1 ? Math.max(TALL[shape], TALL.lamp * LAMP) : TALL[shape];
-		return { shape, count, took, ahead: stop.done === false, tall };
+		return { shape, count, took, ahead: !stop.done, tall };
 	});
 }

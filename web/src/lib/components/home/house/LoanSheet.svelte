@@ -5,9 +5,10 @@
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Lit from '#lib/components/records/change/Lit.svelte';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import Pic from '#lib/pictures/Pic.svelte';
-	import { countryFor } from '#lib/pictures/tone.ts';
+	import { countryFor, debtOf, repaidOf } from '#lib/pictures/tone.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { HomeLoan } from '#lib/wealth/home.ts';
 	import type { IsleStone } from '#lib/wealth/isles.ts';
@@ -28,6 +29,7 @@
 		/** Every loan; left out when this is the only one. */
 		onall: (() => void) | undefined;
 	} = $props();
+	const privacy = usePrivacy();
 	const left = $derived(leftAt(loan, choice.at));
 	const change = $derived(left ? left.change : loan.cleared);
 	const pct = (share: number) => `${(share * 100).toFixed(1)}%`;
@@ -44,7 +46,18 @@
 		</p>
 	</div>
 	{#if loan.what}
-		<Pic what={loan.what} size={72} look={{ id: loan.id, country: countryFor(loan.where), form: loan.form }} />
+		{@const what = debtOf(loan.what)}
+		<Pic
+			{what}
+			size={72}
+			look={{
+				id: loan.id,
+				country: countryFor(loan.where),
+				form: loan.form,
+				full: repaidOf(what, stone?.repaid),
+				hidden: privacy.on
+			}}
+		/>
 	{/if}
 </div>
 <dl class="hh-facts">
@@ -75,7 +88,8 @@
 			<dd>{loan.whose}</dd>
 		</div>
 	{/if}
-	{#if stone?.repaid !== undefined}
+	<!-- with amounts hidden a debt's own page does not say it either (MA-504) -->
+	{#if stone?.repaid !== undefined && !privacy.on}
 		<div>
 			<dt>Repaid so far</dt>
 			<dd>{pct(stone.repaid)}</dd>

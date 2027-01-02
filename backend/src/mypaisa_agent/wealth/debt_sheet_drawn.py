@@ -15,6 +15,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal, NamedTuple
 
+from mypaisa_agent.domain.access import reads_asset, sharers
 from mypaisa_agent.domain.asset_sheet import EventsSection
 from mypaisa_agent.domain.assets import AssetFigures
 from mypaisa_agent.domain.bits import Bit
@@ -36,6 +37,7 @@ from mypaisa_agent.domain.debt_drawn import (
     SoFar,
 )
 from mypaisa_agent.domain.debt_sheet import DebtSheet
+from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
@@ -176,6 +178,15 @@ def reads_of(events: Sequence[Event]) -> tuple[tuple[str, Decimal], ...]:
     """The record's dated balances as they stand, soonest first; none where there is only one, which is today's."""
     read = sorted((e.day.isoformat(), max(e.amount, ZERO)) for e in entries(events) if e.is_balance and not e.is_empty)
     return tuple(read) if len(read) > 1 else ()
+
+
+def tells_left_on(today: str, holding: Holding, events: Sequence[Event], day: str) -> bool:
+    """Whether the loan's own page says what was left of it on an earlier day: its terms give its past, or a balance of
+    it had been read by then. What is bought with it then does not say that nobody knows."""
+    d = debt_of(holding, events)
+    if d.is_loan and past_of(d, loan_of(today, d), events) is not None:
+        return True
+    return any(e.is_balance and not e.is_empty and e.day.isoformat() <= day for e in entries(events))
 
 
 def way_of(d: Debt, loan: Loan) -> LoanWay:
@@ -567,17 +578,15 @@ def end_out(today: str, d: Debt, loan: Loan | None) -> DebtEnd:
 BUILDING = " (under construction)"
 
 
-def bought_with(a: AssetFigures, d: Debt) -> str | None:
-    """The name of what a loan is on, as the picture writes it by its island; none where no asset stands under it.
-    A home still being built is said to be, once: its own name does not say it again."""
-    under = asset_under(a.figures, d)
-    if under is None:
-        return None
-    return name_of(under).removesuffix(BUILDING) if being_built(a.figures, d) else name_of(under)
+def bought_with(asset: Holding, *, built: bool) -> str:
+    """The name of what a loan is on, as the picture writes it by its island. A home still being built is said to be,
+    once: its own name does not say it again."""
+    return name_of(asset).removesuffix(BUILDING) if built else name_of(asset)
 
 
-def debt_drawn(a: AssetFigures, record_id: str, sheet: DebtSheet) -> DebtDrawn | None:
-    """What the drawing of a debt's own page is drawn from, whole and in its own currency; none with no debt there."""
+def debt_drawn(a: AssetFigures, reader: Reader, record_id: str, sheet: DebtSheet) -> DebtDrawn | None:
+    """What the drawing of a debt's own page is drawn from, whole and in its own currency; none with no debt there. The
+    asset it is on is named to everyone, and its id, which leads to it, goes only where `reader` can open it."""
     holding = debt_holding(a, record_id)
     if holding is None:
         return None
@@ -585,17 +594,20 @@ def debt_drawn(a: AssetFigures, record_id: str, sheet: DebtSheet) -> DebtDrawn |
     d = debt_of(holding, events)
     loan = loan_of(today, d) if d.is_loan else None
     (kind, tone), (title, by), built = thing_of(d), named_apart(d), being_built(a.figures, d)
+    under = asset_under(a.figures, d)
+    opens = under is not None and reads_asset(reader.member, under.record, sharers(a.figures.members))
     return DebtDrawn(
         today=today,
         kind=kind,
         what=debt_what(d.kind, being_built=built),
         where=holding.record.country,
-        form=form_of_home(asset_under(a.figures, d)),
+        form=form_of_home(under),
         title=title,
         by=by,
         tone=tone,
         who=whose_split(a, d.owners),
-        on=bought_with(a, d),
+        on=None if under is None else bought_with(under, built=built),
+        on_id=under.record.record_id if under is not None and opens else None,
         being_built=built,
         end=end_out(today, d, loan),
         draw=loan_draw(today, d, events, sheet) if d.is_loan else card_draw(today, d, events),

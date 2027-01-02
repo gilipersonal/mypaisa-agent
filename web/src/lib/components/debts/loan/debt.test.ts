@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TestIDs } from '#lib/test-ids.ts';
 import { SAMPLES } from '../samples/samples.ts';
 import DebtCase from './DebtCase.svelte';
+import { HARD, hardOf } from './hard.ts';
 import { carLoan } from './made-up.ts';
 import { openDebt } from './open.ts';
 import { partsOf } from './page.ts';
@@ -54,6 +55,20 @@ describe('MA-496: a debt’s own page has all it had', () => {
 		for (const note of parts.notes) expect(words).toContain(note.text);
 		// one Update, whichever of the frame and the picture has it: a phone's level loan once had none
 		expect(words.split(`Update ${sheet.title}`)).toHaveLength(sheet.admin ? 2 : 1);
+	});
+
+	it('MA-505: a card in credit is never under nothing, on its bar or to a screen reader', async () => {
+		const { draw } = card.drawn;
+		if (draw.kind !== 'card') throw new Error('the sample is a card');
+		const sheet: DrawnSheet = {
+			...card,
+			value: { amount: '-35', currency: 'GBP' },
+			valueNote: 'in credit',
+			drawn: { ...card.drawn, draw: { ...draw, state: 'credit' } }
+		};
+		const words = read(await drawn(sheet));
+		expect(words).toMatch(/£35 *in credit/);
+		expect(words).not.toMatch(/[-−]£?35/);
 	});
 
 	it.each(CASES)('MA-496: %s: names itself, and what it is and owes, to a screen reader', async (_, sheet) => {
@@ -112,5 +127,41 @@ describe('MA-505: the island on its page', () => {
 		const body = await drawn(mortgage);
 		expect(body.match(/<button[^>]*class="dl-ev/g)?.length).toBeGreaterThan(2);
 		expect(await drawn(mortgage, { bare: true })).not.toMatch(/<button[^>]*class="dl-ev/);
+	});
+
+	it('MA-505 R1-f506: on the day its statement comes, the slider says the side of the card that is shown', async () => {
+		const said = (body: string) => /aria-valuetext="([^"]*)"/.exec(body)?.[1];
+		expect(said(await drawn(hardOf('today')))).toBe('Owed today · 24 Dec, £300');
+		expect(said(await drawn(hardOf('today_clear')))).toBe('Owed today · 24 Dec, £0');
+	});
+
+	it('MA-505 R1-f512: its picture is called what it is, and a ruler is named only where there is one to turn', async () => {
+		const called = async (sheet: DrawnSheet) => /role="group" aria-label="([^"]*)"/.exec(await drawn(sheet))?.[1];
+		expect(await called(card)).toMatch(
+			/: the island that is the card\. Its words and the ruler of dates say everything/
+		);
+		expect(await called(hardOf('closed_bare'))).toMatch(
+			/: the island that is the card\. Its words say everything in it\./
+		);
+		expect(await called(mortgage)).toMatch(/: the island that is the loan\. Its words and the ruler of dates say/);
+		expect(await called(hardOf('rate_no_payment'))).toMatch(/: the island that is the loan\. Its words say/);
+	});
+
+	it('MA-505 QA-d7: a loan leads to what it is on wherever the record names its page, and to nothing where it does not', async () => {
+		const own = { ...mortgage, drawn: { ...mortgage.drawn, on: 'The Lime house', onId: 'lime-house' } };
+		const body = await drawn(own);
+		expect(body).toMatch(/<a class="dl-d go" href="\/assets\/\[id\]"/);
+		expect(read(body)).toContain('What it is on The Lime house');
+		expect(read(await drawn(mortgage))).not.toContain('What it is on');
+	});
+
+	it('MA-505: every hard case is whole words, shown and hidden', async () => {
+		for (const [name, sheet] of HARD)
+			for (const hidden of [false, true]) {
+				const body = await drawn(sheet, { hidden });
+				expect(body, name).toContain('dh-stage');
+				expect(body, name).not.toMatch(/NaN|undefined|Infinity|\[object/);
+				if (hidden) expect(body, name).not.toMatch(/[£₹$€]\s?\d/);
+			}
 	});
 });

@@ -91,6 +91,19 @@ describe('the island in 3D', () => {
 		expect(at(freeAt(16)).has('coil')).toBe(true);
 		expect(at(poseAt(4)).has('coil')).toBe(false);
 	});
+	it('MA-504 R1-a5: a loan’s lines are read as it is repaid, and hidden it is one letter wherever it stands', () => {
+		const { at } = solid(DEBTS.letter);
+		const { now, last } = holdOf(DEBTS.letter, SHOWN).dial;
+		const lines = (pose: Pose): string =>
+			(at(pose).get('thing') ?? [])
+				.map(({ geometry }) => Array.from(geometry.getAttribute('color').array).join())
+				.join('|');
+		const [first, today, done] = [lines(poseAt(0)), lines(poseAt(now)), lines(poseAt(last))];
+		expect(new Set([first, today, done]).size).toBe(3);
+		expect(lines(poseAt(now))).toBe(today);
+		expect(lines(poseAt(now, { hidden: 1 }))).toBe(lines(poseAt(last, { hidden: 1 })));
+		for (const said of [today, done]) expect(lines(poseAt(now, { hidden: 1 }))).not.toBe(said);
+	});
 	it('MA-505: an open loan has its three empty places, and one glows as it is picked', () => {
 		const { at } = solid(DEBTS.open);
 		const ghost = (lit: number): number =>
@@ -196,6 +209,18 @@ describe('the drawn island', () => {
 		expect(rock(240, 1)).toBe(rock(12, 1));
 		expect(rock(240, 0)).not.toBe(rock(12, 0));
 	});
+	it('MA-504 R1-a5: drawn, a loan’s lines are read as it is repaid, and hidden they say nothing', () => {
+		const subject = holdOf(DEBTS.letter, SHOWN);
+		const { now, last } = subject.dial;
+		const body = subject.flat(false);
+		const letter = (pos: number, hidden = 0): string => {
+			const own = body.draw(poseAt(pos, { hidden }), put).filter(({ at }) => at['data-part'] === 'thing');
+			expect(own.length).toBeGreaterThan(0);
+			return JSON.stringify(own.map(({ kids }) => kids));
+		};
+		expect(new Set([letter(now), letter(last), letter(now, 1)]).size).toBe(3);
+		expect(letter(now, 1)).toBe(letter(last, 1));
+	});
 	it('MA-505: the second car of a household is the van it is on Debts', () => {
 		const text = (form?: string): string =>
 			JSON.stringify(holdOf(DEBTS.car, { hidden: false, form }).flat(false).draw(poseAt(3), put));
@@ -219,6 +244,13 @@ describe('what is pressed and pointed at', () => {
 		expect(subject.partOf(node({ part: 'key' }))).toBe('key');
 		expect(subject.partOf(node({ part: 'roof' }))).toBeNull();
 	});
+	it('MA-505 QA-d2: on the way to a payment the camera keeps its place at the front of the wheel', () => {
+		const held = holdOf(DEBTS.building, SHOWN);
+		const first = held.anchor('pay', poseAt(0));
+		expect(first, 'no payment stands at today').not.toBeNull();
+		for (const at of [0.3, 0.5, 1]) expect(held.anchor('pay', poseAt(at))).toEqual(first);
+		expect(holdOf(DEBTS.open, SHOWN).anchor('pay', poseAt(0)), 'none is on record').toBeNull();
+	});
 	it('MA-505: a payment says its month, whether it is a mesh or a shape', () => {
 		expect(subject.placeOf?.(node({ slot: 6 }), poseAt(66))).toBe(66);
 		expect(subject.placeOf?.(node({ place: '70' }), poseAt(66))).toBe(70);
@@ -228,8 +260,8 @@ describe('what is pressed and pointed at', () => {
 		expect(there(DEBTS.mortgage, poseAt(66))).toEqual(['owed', 'own', 'pay', 'ring', 'thing', 'key', 'chain']);
 		expect(there(DEBTS.mortgage, freeAt(292))).toEqual(['own', 'pay', 'ring', 'thing', 'key']);
 		expect(there(DEBTS.open, poseAt(0))).toEqual(['owed', 'thing', 'chain', 'date', 'payment', 'rate', 'ends', 'turn']);
-		expect(there(DEBTS.clear, freeAt(16))).toEqual(['own', 'ring', 'thing', 'coil']);
-		expect(there(DEBTS.building, poseAt(0))).toEqual(['owed', 'undrawn', 'ring', 'thing', 'key', 'chain']);
+		expect(there(DEBTS.clear, freeAt(16))).toEqual(['own', 'pay', 'ring', 'thing', 'coil']);
+		expect(there(DEBTS.building, poseAt(0))).toEqual(['owed', 'undrawn', 'pay', 'ring', 'thing', 'key', 'chain']);
 		expect(there(DEBTS.reads, poseAt(1))).toContain('rate');
 	});
 	it('MA-505: what is pointed at comes up with the island as the chain lets go', () => {

@@ -1582,7 +1582,7 @@
                 "amount": "5026777",
                 "currency": "INR"
               },
-              "head": "10 fixed terms · of what I own",
+              "head": "10 deposits · of what I own",
               "id": "deposits",
               "label": "Deposits",
               "lists": [
@@ -1649,7 +1649,7 @@
               "open": "Open Deposits",
               "share": 0.06584520110825741,
               "shareText": "6.6%",
-              "sub": "10 fixed terms",
+              "sub": "10 deposits",
               "to": {
                 "kind": "deposits"
               },

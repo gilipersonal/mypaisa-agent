@@ -74,6 +74,16 @@ describe('the ruler of dates', () => {
 		const few = ruler({ flows, roomy: false });
 		expect([few.paid === '', few.out === '']).toEqual([true, false]);
 	});
+	it('MA-501 R1-a6: a payment stands on its own day, money in under the line and money out over it', () => {
+		const lay = ruler({ flows: [{ at: 0.5 }, { at: 2 }, { at: 2.75, out: true }] });
+		const marked = (d: string) =>
+			[...d.matchAll(/M([\d.]+) ([\d.]+)v/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) }));
+		const [paid, out] = [marked(lay.paid), marked(lay.out)];
+		expect(paid.map(({ x }) => x)).toEqual([lay.x(0.5), lay.x(2)].map((x) => Number(x.toFixed(1))));
+		expect(out.map(({ x }) => x)).toEqual([Number(lay.x(2.75).toFixed(1))]);
+		expect(paid.every(({ x, y }) => y > lay.y(x))).toBe(true);
+		expect(out.every(({ x, y }) => y < lay.y(x))).toBe(true);
+	});
 	it('MA-505: let go near a mark it means the mark, else the nearest place', () => {
 		const lay = ruler({ max: 300, today: 120, marks: [{ at: 118, done: true }], from: -10, to: 310 });
 		expect(lay.snap(120.2)).toBe(118);

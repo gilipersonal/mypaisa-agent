@@ -1,0 +1,122 @@
+{
+	"id": "paid_readings",
+	"kind": "debt",
+	"over": "Personal loan · UK · Akash’s",
+	"title": "Old loan · Harbour",
+	"sub": "Paid off",
+	"value": {"amount": "0", "currency": "GBP"},
+	"valueNote": "left to pay",
+	"line": "£0 left to pay. Paid off.",
+	"chips": [{"tone": "add", "icon": "circle-check", "text": "Paid off"}],
+	"admin": true,
+	"ask": "Ask about Old loan · Harbour",
+	"update": "Update Old loan · Harbour",
+	"sections": [
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "paid_readings",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "paid_readings",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "paid_readings",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "paid_readings",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{
+					"id": "matures",
+					"label": "Matures or ends",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "paid_readings",
+						"field": "ends",
+						"kind": "date",
+						"label": "Matures or ends",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Anything worked out from the date follows it."
+					}
+				},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
+		"title": "Old loan",
+		"by": "Harbour",
+		"tone": "c3",
+		"who": "Akash’s",
+		"end": {"how": "clear", "say": [{"text": "Nothing is left to pay."}]},
+		"draw": {
+			"kind": "loan",
+			"way": "clear",
+			"top": {"amount": "9000", "currency": "GBP"},
+			"topIs": "today",
+			"leftY": 0.0,
+			"toCome": 0,
+			"read": "2026-12-24",
+			"reads": [
+				{"day": "2026-05-04", "left": {"amount": "9000", "currency": "GBP"}, "leftY": 1.0},
+				{"day": "2026-09-07", "left": {"amount": "7400", "currency": "GBP"}, "leftY": 0.8222},
+				{"day": "2026-12-24", "left": {"amount": "0", "currency": "GBP"}, "leftY": 0.0}
+			]
+		}
+	}
+}

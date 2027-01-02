@@ -1,8 +1,8 @@
-/** The hand along the paper (MA-496, 1d): one finger, one to one, settling on a month. It takes only what is the ridge's,
- * the ground's or the walker's own: the sky over them is the islands' (`sky/`), and up and down is always the page's. Under
- * 8 px it is a press. It listens on the picture's own box, before anything in it hears, because the islands' layer lies
- * over the paper; what it does not take goes on to them untouched. It knows nothing of months: it is told where a point
- * belongs, and says where the finger is. */
+/** The hand along the paper (MA-496, 1d): one finger, one to one, settling on a month. It takes only what is the
+ * ridge's, the ground's or the walker's own: the sky over them is the islands' (`sky/`), and up and down is always the
+ * page's. Under 8 px it is a press, said on the click. It listens on the picture's own box, before anything in it
+ * hears, because the islands' layer lies over the paper; what it does not take goes on to them untouched. It knows
+ * nothing of months: it is told where a point belongs, and says where the finger is. */
 import { SLOP } from '#lib/world/hand.ts';
 
 export interface Point {
@@ -40,8 +40,12 @@ export function takeWalk(host: WalkHost, o: WalkOptions): { readonly holds: bool
 	const clock = o.now ?? ((): number => performance.now());
 	let held: { id: number; from: Point; on: boolean; mark: boolean } | null = null;
 	let loosed = -Infinity;
+	/** Where a press was let go. The click says it, the last thing a tap sends: said as the finger lifts, what comes up
+	 * under it would get that click as well. */
+	let pressed: Point | null = null;
 
 	function down(e: PointerEvent): void {
+		pressed = null;
 		if (held || (e.pointerType === 'mouse' && e.button !== 0)) return;
 		const mark = at(e.target, MARK);
 		if (!mark && at(e.target, THEIRS)) return;
@@ -83,15 +87,19 @@ export function takeWalk(host: WalkHost, o: WalkOptions): { readonly holds: bool
 		if (on) {
 			loosed = clock();
 			o.drop();
-		} else if (e.type === 'pointerup' && !mark) o.press(o.spot(e));
+		} else if (e.type === 'pointerup' && !mark) pressed = o.spot(e);
 	}
 
-	/** The end of a drag that began on a flag is not a press of the flag. */
+	/** The end of a drag that began on a flag is not a press of the flag; and Safari gives a tap just beside a button to the
+	 * button, which is not a press of the paper too. */
 	function click(e: Event): void {
-		if (clock() - loosed > 300) return;
-		loosed = -Infinity;
-		e.preventDefault();
-		e.stopPropagation();
+		const p = pressed;
+		pressed = null;
+		if (clock() - loosed <= 300) {
+			loosed = -Infinity;
+			e.preventDefault();
+			e.stopPropagation();
+		} else if (p && !at(e.target, THEIRS)) o.press(p);
 	}
 
 	host.addEventListener('pointerdown', down, true);
@@ -104,7 +112,7 @@ export function takeWalk(host: WalkHost, o: WalkOptions): { readonly holds: bool
 			return held?.on ?? false;
 		},
 		free() {
-			held = null;
+			held = pressed = null;
 			host.removeEventListener('pointerdown', down, true);
 			host.removeEventListener('pointermove', move, true);
 			host.removeEventListener('pointerup', up, true);

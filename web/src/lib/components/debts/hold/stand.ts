@@ -7,6 +7,7 @@ import { key } from '#lib/pictures/solid/homes-key.ts';
 import { kitOf } from '#lib/pictures/solid/homes-kit.ts';
 import { heapsOf, pour, pouredOut } from '#lib/pictures/solid/things.ts';
 import type { AnyHome } from '#lib/pictures/homes-form.ts';
+import type { Look } from '#lib/pictures/types.ts';
 import type { Builder, Stuff, Vec3 } from '#lib/world/types.ts';
 import { HUB } from '../../through/size.ts';
 import { clamp, mix, soft } from '../../through/sums.ts';
@@ -56,20 +57,21 @@ function settle(
 	return held;
 }
 
-/** With amounts hidden a home still being built is half built, whatever was drawn; each is made when it is first seen. */
-function eitherWay(s: Stuff, two: boolean, make: (hidden: boolean) => THREE.Object3D): Stand {
+/** How full it is changes what stands there: a loan's lines are read as it is repaid, and with amounts hidden no walls
+ * say how much of a home is drawn. Each is made when it is first seen. */
+function asFull(s: Stuff, m: Model, make: (look: Look) => THREE.Object3D): Stand {
 	const node = new s.T.Group();
-	const made = new Map<boolean, THREE.Object3D>();
+	const made = new Map<number | undefined, THREE.Object3D>();
 	return {
 		node,
 		move(pose) {
-			const hidden = two && pose.hidden > 0.5;
-			if (!made.has(hidden)) {
-				const one = make(hidden);
-				made.set(hidden, one);
+			const look = m.look(pose.hidden > 0.5, pose.pos);
+			if (!made.has(look.full)) {
+				const one = make(look);
+				made.set(look.full, one);
 				node.add(one);
 			}
-			for (const [which, one] of made) one.visible = which === hidden;
+			for (const [full, one] of made) one.visible = full === look.full;
 		}
 	};
 }
@@ -89,9 +91,9 @@ function homeStand({ s, c, w, m }: Making): Stand {
 	const what = m.held.what as AnyHome;
 	const paints = paintsOf(s, m.tone);
 	const die = s.dice('home');
-	const own = eitherWay(s, m.held.built !== null, (hidden) => {
+	const own = asFull(s, m, (look) => {
 		const heap = s.build();
-		home(placeIn(s, heap), paints, { ...m.look(hidden), s, die: s.dice('its home') }, what, 'bare');
+		home(placeIn(s, heap), paints, { ...look, s, die: s.dice('its home') }, what, 'bare');
 		return settle(s, w.dress(heap.done('home'), 'thing'), HOME);
 	});
 
@@ -195,9 +197,9 @@ function garden({ s, c, w, m }: Making, die: () => number): Stand {
 /* ---------- a paper, and what else was lent for ---------- */
 
 /** Its picture, whole. */
-function picture({ s, w, m }: Making): THREE.Group {
+function picture({ s, w, m }: Making, look: Look): THREE.Group {
 	const heaps = heapsOf(s);
-	pour(s, heaps, m.held.what, m.look(false));
+	pour(s, heaps, m.held.what, look);
 	return w.dress(pouredOut(s, heaps, m.held.what), 'thing');
 }
 
@@ -228,11 +230,11 @@ function letterStand({ s, c, w, m }: Making): Stand {
 	for (const [x, z, wide] of bushes) gardenBush(p.sub([x, 0, z]), c.green, wide, die);
 	flowers(p, die, 22, [2.5, 3.5], [c.wall, c.gold, c.pale]);
 	const turn = m.held.left ? 0.12 : -0.06;
-	node.add(
-		settle(s, picture({ s, c, w, m }), { at: [-0.15, -0.55], turn, wide: 4.5, high: 4.25 }),
-		w.dress(heap.done('round it'), 'thing')
+	const own = asFull(s, m, (look) =>
+		settle(s, picture({ s, c, w, m }, look), { at: [-0.15, -0.55], turn, wide: 4.5, high: 4.25 })
 	);
-	return { node, move: () => undefined };
+	node.add(own.node, w.dress(heap.done('round it'), 'thing'));
+	return { node, move: own.move };
 }
 
 /* ---------- a car ---------- */
@@ -269,7 +271,7 @@ function carStand({ s, c, w, m }: Making): Stand {
 		.drum(0.24, 0.07, 0.18, { at: [0.62, 3.2, 0.1], col: c.line })
 		.ball(0.13, { at: [0.62, 3.2, 0.1], col: c.gold, glow: true });
 	flowers(p, die, 34, [2.9, 3.6], [c.wall, c.gold, s.paint('c1', 'lit')]);
-	const car = settle(s, picture({ s, c, w, m }), CAR);
+	const car = settle(s, picture({ s, c, w, m }, m.look(false)), CAR);
 	car.position.y += 0.05;
 	node.add(car, w.dress(heap.done('round it'), 'thing'));
 	return { node, move: () => undefined };
@@ -322,7 +324,7 @@ function printed(
 			const { card } = m.held;
 			if (!sheet || !map || !card) return;
 			sheet.clear();
-			(back ? printBack : printFront)(sheet.paper, cardWords(m.d, card, hidden), s.night);
+			(back ? printBack : printFront)(sheet.paper, cardWords(m.d, card, hidden, m.known), s.night);
 			map.needsUpdate = true;
 		}
 	};

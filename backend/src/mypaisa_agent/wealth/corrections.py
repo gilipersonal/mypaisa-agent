@@ -99,8 +99,8 @@ class Figure(NamedTuple):
 
 def current_text(kind: FieldType, stands: AttrValue | None) -> str:
     """A figure as a correction sends it: "415000", "4.39", "2026-12-05", "Elm Invest". A rate is written to two
-    places, as every sheet writes it, and one the record lacks is "0", as a loan's sheet says it; anything else the
-    record lacks is ""."""
+    places, as every sheet writes it, and one the record lacks is "0", as the pencil of a rate nobody recorded
+    offers it (MA-505: the sheet itself says it is not on record); anything else the record lacks is ""."""
     match stands:
         case Money():
             return decimal_text(stands.amount)

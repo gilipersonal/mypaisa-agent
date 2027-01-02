@@ -40,6 +40,8 @@ export interface FindRecord {
 	line?: string | undefined;
 	/** When it ends: "2027" and where it is known the month, 0 to 11; `on` sorts. */
 	end?: { year: string; month?: number | undefined; on: string; say: string } | undefined;
+	/** The record's own end where its payments make another: "Oct 2026", and what is said of it. It is found by both. */
+	planned?: { words: string; say: string } | undefined;
 	tags: readonly FindTag[];
 	/** Said where it has no end. */
 	state: string;
@@ -97,6 +99,8 @@ export interface FindOther {
 
 export interface FindSource {
 	page: 'assets' | 'debts';
+	/** Amounts are hidden: one written in a name or a note is no word to be found by. */
+	hidden: boolean;
 	one: string;
 	many: string;
 	/** What the field says: on a wide page, on a phone, and on the narrowest. */
@@ -109,8 +113,6 @@ export interface FindSource {
 	records: readonly FindRecord[];
 	facets: readonly FindFacet[];
 	other: FindOther;
-	/** Whether a finer type's records can be shown on the picture. */
-	shows: boolean;
 }
 
 /** One thing the answers are narrowed to. */

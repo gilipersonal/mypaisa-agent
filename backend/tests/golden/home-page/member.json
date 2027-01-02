@@ -1082,6 +1082,44 @@
 					"story": {"says": "What was put in is not on record."}
 				}
 			],
+			"rest": [
+				{
+					"id": "post_office_2",
+					"name": "Post Office term deposit 2",
+					"href": "/assets/post_office_2",
+					"gets": {"amount": "45720", "currency": "GBP"},
+					"whose": "Mani",
+					"day": "9 Aug 2028",
+					"atMonth": 20,
+					"soFar": {"amount": "103620", "currency": "GBP"},
+					"ready": {"amount": "301386", "currency": "GBP"},
+					"on": "2028-08-09",
+					"days": 594,
+					"wait": "in 20 months",
+					"place": "Post Office term deposit 2",
+					"what": "fixed_deposit",
+					"where": "IN",
+					"story": {"says": "What was put in is not on record."}
+				},
+				{
+					"id": "bank_fd_5",
+					"name": "Bank fixed deposit 5",
+					"href": "/assets/bank_fd_5",
+					"gets": {"amount": "39860", "currency": "GBP"},
+					"whose": "Akash",
+					"day": "14 Nov 2029",
+					"atMonth": 35,
+					"soFar": {"amount": "143480", "currency": "GBP"},
+					"ready": {"amount": "341246", "currency": "GBP"},
+					"on": "2029-11-14",
+					"days": 1056,
+					"wait": "in 3 years",
+					"place": "Bank fixed deposit 5",
+					"what": "fixed_deposit",
+					"where": "IN",
+					"story": {"says": "What was put in is not on record."}
+				}
+			],
 			"total": {"amount": "57900", "currency": "GBP"},
 			"more": 2
 		},
@@ -1148,7 +1186,8 @@
 							"href": "/assets/flat_jaipur",
 							"what": "building",
 							"where": "IN",
-							"side": 0.5214
+							"side": 0.5214,
+							"drawn": 0.0
 						},
 						{
 							"id": "isa",
@@ -1256,7 +1295,8 @@
 							"href": "/assets/flat_jaipur",
 							"what": "building",
 							"where": "IN",
-							"side": 0.5214
+							"side": 0.5214,
+							"drawn": 0.0
 						},
 						{
 							"id": "family_house",
@@ -1861,7 +1901,8 @@
 							"href": "/assets/flat_jaipur",
 							"what": "building",
 							"where": "IN",
-							"side": 0.8155
+							"side": 0.8155,
+							"drawn": 0.0
 						},
 						{
 							"id": "family_house",
@@ -1938,16 +1979,12 @@
 				{"atMonth": 5, "fig": {"amount": "2161", "currency": "GBP"}, "says": [{"fig": {"amount": "75", "currency": "GBP"}}, {"text": " less than today"}]},
 				{"atMonth": 26, "fig": {"amount": "1814", "currency": "GBP"}, "says": [{"fig": {"amount": "422", "currency": "GBP"}}, {"text": " less than today"}]},
 				{"atMonth": 43, "fig": {"amount": "1456", "currency": "GBP"}, "says": [{"fig": {"amount": "780", "currency": "GBP"}}, {"text": " less than today"}]},
-				{
-					"atMonth": 226,
-					"fig": {"amount": "0", "currency": "GBP"},
-					"says": [{"fig": {"amount": "2236", "currency": "GBP"}}, {"text": " less than today"}],
-					"none": true
-				}
+				{"atMonth": 226, "fig": {"amount": "0", "currency": "GBP"}, "says": [{"fig": {"amount": "2236", "currency": "GBP"}}, {"text": " less than today"}]}
 			],
 			"interest": {"amount": "107542", "currency": "GBP"}
 		},
 		"isles": {
+			"today": "2026-12-24",
 			"kinds": [
 				{
 					"id": "property",
@@ -2010,6 +2047,7 @@
 							"note": "Being built",
 							"part": 0.2718,
 							"built": false,
+							"drawn": 0.0,
 							"tags": {"nature": "immovable", "liquidity": "illiquid"},
 							"who": ["akash"],
 							"where": "IN",
@@ -2169,7 +2207,7 @@
 					"id": "deposits",
 					"tone": "c5",
 					"label": "Deposits",
-					"count": "7 fixed terms",
+					"count": "7 deposits",
 					"fig": {"amount": "117678", "currency": "GBP"},
 					"alt": {"amount": "12965762", "currency": "INR"},
 					"brief": "£118k",

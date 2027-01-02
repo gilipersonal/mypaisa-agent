@@ -95,11 +95,11 @@ figures add up, and the years add up to the totals. Amounts here are the debt's 
 
 | Case | What is sent |
 | --- | --- |
-| No opening amount | No `was`, `off` or `so_far`. The scale is today's balance; only the years to come are drawn |
+| No opening amount | No `was`, `off` or `so_far`. The scale is today's balance, or the most its dated balances say (section 14); only the years to come are drawn |
 | Opening terms that do not lead to today's balance (over 1 out), or a rate change on record | Borrowed, left and repaid; past years are not split |
 | No payment, with a planned payoff | `level`: "No payment on record. What is left is cleared in Jan 2030, the planned payoff." |
 | No payment and no payoff | `open`: no month, no years, never £0: "No payment and no end on record." An end date alone is said beside it |
-| No rate | No interest on its years. The page says "Five loans have no rate on record, so they add nothing to the interest left." |
+| No rate | No interest on its years. Its own sheet shows no rate, no interest left or paid, no by-year bars and no what-ifs, and says that no rate is on record; a rate recorded as 0 is shown as 0%. The page says "Five loans have no rate on record, so they add nothing to the interest left." |
 | Interest only | `level`: each year's interest, nothing off, and all of it cleared at the payoff |
 | Payment below the interest, no payoff | `open`: "Its payment does not cover the interest, and no payoff is planned." |
 | Planned payoff, or an end date, before the payments would finish | The schedule stops there; the rest is `lump`, in no year's `paid` or `off` |
@@ -198,7 +198,7 @@ viewer, and looks for the whole number anywhere in the documents of a debt and o
 ## 13. What the build settled
 
 - **A paid-off or closed loan** says so with the month its record gives, and sends nothing to come: no next payment, interest left, plan or
-  payoff.
+  payoff. One closed with a balance still on its record is never said to be paid off: its page says the last figure on record.
 - **A planned payoff whose month has gone** with money still owed is said to have passed. The run-off still takes the loan as cleared next
   month, since a total needs an end, and every place says that it is only taken, Home included.
 - **An end date alone** is said as the record's own; how the loan is paid off is said not to be on record. With any loan that has no
@@ -211,7 +211,8 @@ viewer, and looks for the whole number anywhere in the documents of a debt and o
 
 ## 14. What the held island, the pictures and the search add (MA-505, MA-503, MA-502)
 
-Arun picked these designs on 1 Jan 2027. Every field is an addition: nothing sent before has moved.
+Arun picked these designs on 1 Jan 2027. Every field is an addition: nothing sent before has moved,
+but for `top` with dated balances, below.
 
 ```python
 # What and Form are domain/bits.py's. Y is a Decimal from 0 to 1, four places.
@@ -225,10 +226,11 @@ class LoanRead(DomainModel): day: str; left: Fig; left_y: Y
 | `what`, `where`, `form`, on `DebtOnPage` and `DebtDrawn` | what the debt is, its record's country, and the home it bought | `wealth/what.py`; `form` is that of `asset_under`, and none where no home stands under it |
 | `DebtOnPage.held` | who it is with | `by` without the place in its brackets; none where that is a member's name |
 | `DebtsDrawn.types` | each sort of debt: how many, and what they come to | the sum of the figures the page shows, so they add up to its total; largest first, then the words' own order |
+| `DebtDrawn.on_id` | the record id of the asset `on` names | none where `on` is none, or where the reader could not open that asset |
 | `LoanMonth.pay` | that month's own payment | below; none in a month with nothing paid |
 | `LoanDraw.course` | the part of the scale that is one course of the rock | the first of the chart's steps that leaves 15 or fewer. A loan that is over and was paid in 40 equal payments or fewer has one payment for its course. None when all of it is under the smallest step, 10,000 |
 | `LoanDraw.read` | the day its balance is from | the record's own (`RecordState.as_of`) |
-| `LoanDraw.reads` | its dated balances, soonest first | only where its terms give no past and there are two or more |
+| `LoanDraw.reads` | its dated balances, soonest first | only where its terms give no past and there are two or more. The sheet then leaves out its note "One balance on record" |
 
 **A payment's split is the schedule's own, rounded once.** `off` and `interest` in `LoanMonth` are running totals, each rounded, so the
 difference of two can be a unit from what was paid: £1,457 beside the list's £1,456. `pay.fig` is `regular_of` (`wealth/debts.py`), which the list

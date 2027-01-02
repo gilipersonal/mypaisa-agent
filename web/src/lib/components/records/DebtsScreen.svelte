@@ -20,13 +20,16 @@
 	import { afterReveal } from '#lib/components/loading/count.ts';
 	import { PAGE_ASKS, debtAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
+	import { viewLabel } from '#lib/components/header/options.ts';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import { looksOf } from '#lib/components/debts/isle/look.ts';
+	import NotTheirs from '#lib/components/debts/page/NotTheirs.svelte';
 	import { CARD_FROM } from '#lib/components/sheets/drag.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
+	import { HOUSEHOLD_VIEW } from '#lib/wealth/prefs.ts';
 	import DatedList from './DatedList.svelte';
 	import { debtsView } from './filters.svelte.ts';
 	import KindsPane from './KindsPane.svelte';
@@ -78,6 +81,14 @@
 	const data = $derived(page.data);
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
+	/** The debt open is not of the member whose view this is, who owes nothing (QA-d9): said once both are read, and never
+	 * of the household, nor of the view that was left while the next is read. One paid off is on no list, its own
+	 * owner's either, so it is drawn. */
+	const away = $derived.by(() => {
+		if (id === undefined || !data?.empty || page.isPlaceholderData || choice.view === HOUSEHOLD_VIEW) return undefined;
+		if (!record.data || record.data.missing || record.data.drawn?.end.how === 'clear') return undefined;
+		return { title: record.data.title, who: viewLabel(choice.view, people.data?.views) };
+	});
 
 	/** The list has been drawn: it stays, hidden, while a loan is open. */
 	let listed = $state(false);
@@ -288,11 +299,11 @@
 <div
 	class="mp-pagepad adp"
 	class:dr-under-sky={phone && id === undefined && (ranged || (!data && !page.isError)) && !data?.empty}
-	class:dl-under-sky={phone && id !== undefined && drawnOne}
+	class:dl-under-sky={phone && id !== undefined && drawnOne && !away}
 >
 	<header class="mp-pagehead">
 		<div class="hd-t">
-			{#if solo && id}
+			{#if solo && id && !away}
 				<a class="crumb" href={resolve('/debts')}><ChevronLeft class="lc" aria-hidden="true" />Debts</a>
 				<h1 id="page-title" class="mp-large ttl">
 					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Debts')}
@@ -310,7 +321,7 @@
 		<HeaderControls
 			views={people.data?.views}
 			rate={people.data?.rate}
-			ask={id && record.data && !record.data.missing ? debtAsk(record.data.title) : PAGE_ASKS.debts}
+			ask={id && record.data && !record.data.missing && !away ? debtAsk(record.data.title) : PAGE_ASKS.debts}
 		/>
 	</header>
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
@@ -330,7 +341,9 @@
 				</button>
 			</Msg>
 		</div>
-	{:else if data?.empty}
+	{:else if away}
+		<NotTheirs title={away.title} who={away.who} />
+	{:else if data?.empty && id === undefined}
 		<div class="solo">
 			<div class="rec msg">
 				<span class="mp-icontile"><RecIcon name="landmark" /></span>
@@ -357,7 +370,7 @@
 		</div>
 	{:else}
 		{#if id !== undefined}<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>{/if}
-		{#if id === undefined || listed}<div class="contents" hidden={id !== undefined}>
+		{#if (id === undefined || listed) && !data?.empty}<div class="contents" hidden={id !== undefined}>
 				{#if drawn !== undefined || !data}{@render range()}{:else}{@render list()}{/if}
 			</div>{/if}
 	{/if}

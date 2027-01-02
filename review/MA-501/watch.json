@@ -1,0 +1,7 @@
+[
+ "web/**",
+ "backend/tests/golden/**",
+ "docs/trace.json",
+ "docs/design/reviews/MA-501/decision.md",
+ "review/MA-37/check.sh"
+]

@@ -4,12 +4,12 @@
 import type { Bit } from '#lib/wealth/curve.ts';
 import { eventOf, statOf } from '../facts.ts';
 import { daySaid, heldOf, type Gap } from '../hold/places.ts';
+import { knownOf } from '../known.ts';
 import type { StoryModule } from '../loan/picture.ts';
 import {
 	altPair,
 	longestOf,
 	paymentsAct,
-	SAME,
 	statPair,
 	words,
 	type Act,
@@ -20,6 +20,7 @@ import {
 	type Tale
 } from '../loan/story.ts';
 import { fieldOf } from './missing.ts';
+import { oneDay, readDates, readsOf, readStep, readThen } from './reads.ts';
 import { monthNo, type LoanDrawn } from './walk.ts';
 
 const ASKS: readonly { id: Gap; plate: string; name: string; line: string; words: string; go: string }[] = [
@@ -52,12 +53,13 @@ const ASKS: readonly { id: Gap; plate: string; name: string; line: string; words
 export function openStory(o: StoryAsk & { drawn: LoanDrawn }): Story {
 	const { sheet, drawn } = o;
 	const { draw, end } = drawn;
-	const held = heldOf(drawn);
-	const reads = draw.reads && draw.reads.length > 1 ? draw.reads : [];
+	const known = knownOf(sheet);
+	const held = heldOf(drawn, known);
+	const reads = readsOf(o, known);
 	const last = Math.max(0, reads.length - 1);
 	const dayOf = (place: number): string => reads[place]?.day ?? draw.read ?? drawn.today;
-	// what the record already says is no gap, whatever the picture leaves room for
-	const gaps = ASKS.filter(({ id }) => held.gaps.includes(id) && !(id === 'ends' && end.label !== undefined));
+	// the island's own empty places, so that what the record already says is asked for by neither
+	const gaps = ASKS.filter(({ id }) => held.gaps.includes(id));
 	const all = paymentsAct(o);
 	const admin = sheet.admin;
 
@@ -89,7 +91,7 @@ export function openStory(o: StoryAsk & { drawn: LoanDrawn }): Story {
 			? [{ label: 'Its end date on record', text: end.recorded }]
 			: [];
 	const next = eventOf(sheet, 'next');
-	const known: Pair[] = [
+	const facts: Pair[] = [
 		...statPair(statOf(sheet, 'payment'), 'Payment'),
 		...(next ? [{ label: 'The next one', text: next.title.replace(/^Next: /, '') }] : []),
 		...endsPair
@@ -108,18 +110,19 @@ export function openStory(o: StoryAsk & { drawn: LoanDrawn }): Story {
 	const month = monthNo(drawn.today);
 
 	return {
+		noun: 'the loan',
 		now: last,
 		last,
 		still: last === 0,
 		at(place) {
-			const read = reads[place];
-			const today = place === last;
+			const then = reads[place];
+			if (place < last && then) return readThen(then);
 			return {
-				name: `Left to pay ${today && !draw.read ? 'today' : 'on'} ${today && !draw.read ? '' : daySaid(dayOf(place))}`.trim(),
-				fig: today ? sheet.value : (read?.left ?? sheet.value),
-				line: today ? why : [words('What was left the day it was read. What came off in between is not on record.')],
-				...(today && short && { short }),
-				pairs: today ? [...known, ...altPair(sheet)] : []
+				name: draw.read ? `Left to pay on ${daySaid(dayOf(last))}` : 'Left to pay today',
+				fig: sheet.value,
+				line: why,
+				...(short && { short }),
+				pairs: [...facts, ...altPair(sheet)]
 			};
 		},
 		near(part) {
@@ -144,33 +147,13 @@ export function openStory(o: StoryAsk & { drawn: LoanDrawn }): Story {
 				first: gap.id !== 'rate',
 				roomy: gap.id === 'rate'
 			})),
-		step: (place, by, near) => (near === null && place + by >= 0 && place + by <= last ? place + by : null),
+		step: (place, by, near) => readStep(last, place, by, near),
 		press: (part) => (part === 'owed' || part === 'chain' ? (held.day ? { near: 'date' } : null) : null),
 		rings: (_place, near) => (near === null ? [] : [near]),
 		eventAt: () => undefined,
 		main: main ?? all[0] ?? null,
 		longest: longestOf([sheet.value], sheet.value),
-		dates:
-			last > 0
-				? {
-						...SAME,
-						max: last,
-						today: last,
-						label: 'Turn to another day it was read',
-						jump: 1,
-						marks: reads.map((_, at) => ({ at, short: daySaid(dayOf(at)), done: true, weight: at === last ? 3 : 1 }))
-					}
-				: {
-						...SAME,
-						max: 1,
-						from: -1.4,
-						to: 5.4,
-						today: 0,
-						blank: true,
-						label: 'The day on record',
-						jump: 1,
-						marks: [{ at: 0, short: daySaid(dayOf(0)), sub: 'the one balance on record', done: true, weight: 3 }]
-					},
+		dates: last > 0 ? readDates(reads) : oneDay(daySaid(dayOf(0)), 'the one balance on record'),
 		range: null,
 		hour: () => 0.4,
 		month: () => month

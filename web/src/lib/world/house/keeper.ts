@@ -298,7 +298,7 @@ export function keepHouse(o: HouseOptions): Keeper {
 
 	/* ---------- a finger on it ---------- */
 
-	function inHost(e: PointerEvent): Point {
+	function inHost(e: MouseEvent): Point {
 		const box = host.getBoundingClientRect();
 		const k = glass.w / (box.width || 1);
 		return { x: (e.clientX - box.left) * k, y: (e.clientY - box.top) * k };
@@ -306,7 +306,7 @@ export function keepHouse(o: HouseOptions): Keeper {
 	const isStill = (target: EventTarget | null): boolean =>
 		target !== host && target instanceof Element && target.closest(STILL) !== null;
 
-	function press(e: PointerEvent): void {
+	function press(e: MouseEvent): void {
 		const name = painter?.under(inHost(e), nowIs());
 		if (!name) return;
 		nudge(name);
@@ -327,7 +327,11 @@ export function keepHouse(o: HouseOptions): Keeper {
 	const grip = makeGrip(host, { pull, press });
 
 	let held: { id: number; x: number; y: number; yaw: number; turns: boolean } | null = null;
+	/** The finger has gone up where it came down. What it opens waits for the click, the last thing a tap sends: opened
+	 * sooner, a sheet would get that click on the dark round it, and close. */
+	let tapped = false;
 	function down(e: PointerEvent): void {
+		tapped = false;
 		if (e.button || !painter || isStill(e.target)) return;
 		held = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: dials.get('yaw'), turns: false };
 	}
@@ -365,7 +369,11 @@ export function keepHouse(o: HouseOptions): Keeper {
 		if (turns) {
 			const yaw = dials.get('yaw');
 			if (Math.abs(yaw) > TURN) send('yaw', Math.sign(yaw) * TURN, 320);
-		} else if (e.type !== 'pointercancel' && Math.hypot(e.clientX - x, e.clientY - y) <= SLOP) press(e);
+		} else tapped = e.type !== 'pointercancel' && Math.hypot(e.clientX - x, e.clientY - y) <= SLOP;
+	}
+	function click(e: MouseEvent): void {
+		if (tapped) press(e);
+		tapped = false;
 	}
 
 	function nudge(name: string): void {
@@ -396,6 +404,7 @@ export function keepHouse(o: HouseOptions): Keeper {
 		['pointercancel', up]
 	] as const;
 	for (const [event, f] of hands) host.addEventListener(event, f);
+	host.addEventListener('click', click);
 	if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
 	host.style.touchAction = 'pan-y';
 	resized.observe(host);
@@ -480,6 +489,7 @@ export function keepHouse(o: HouseOptions): Keeper {
 			seen.disconnect();
 			document.removeEventListener('visibilitychange', shown);
 			for (const [event, f] of hands) host.removeEventListener(event, f);
+			host.removeEventListener('click', click);
 			host.style.cursor = '';
 			grip.free();
 			painter?.free();

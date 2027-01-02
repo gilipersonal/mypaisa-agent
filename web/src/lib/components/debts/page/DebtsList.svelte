@@ -2,7 +2,6 @@
 	// Every debt over the page (MA-496; MA-465's list, on the islands): a search, an order, and each with its own figure, the
 	// other currency, its part of the whole and how much is repaid. A row opens the debt's own page. The kind the address
 	// names is listed alone.
-	import { resolve } from '$app/paths';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import { matching } from '#lib/components/lists/paging.ts';
@@ -11,14 +10,10 @@
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { DebtOnPage } from '#lib/wealth/debt-drawn.ts';
 	import type { ListGroup } from '#lib/wealth/records.ts';
-	import { saidOf } from '../card/credit.ts';
 	import { inOrder, rowOf } from '../facts.ts';
-	import Isle from '../isle/Isle.svelte';
-	import { looksOf } from '../isle/look.ts';
+	import DebtRow from './DebtRow.svelte';
 	import { fullName } from './months.ts';
-	import { orderBy, ordersOf, untilOf, type ListOrder } from './order.ts';
-	import Terms from './Terms.svelte';
-	import { tint } from '../bits/tint.ts';
+	import { orderBy, ordersOf, type ListOrder } from './order.ts';
 	import type { Walk } from './walk.svelte.ts';
 
 	let { walk, kind }: { walk: Walk; kind?: string | undefined } = $props();
@@ -27,7 +22,6 @@
 	let chosen = $state<ListOrder>('largest');
 	const order = $derived(ordersOf(chosen, privacy.on));
 
-	const looks = $derived(looksOf(walk.page.drawn.debts));
 	const text = (d: DebtOnPage) => `${fullName(d)} ${d.who} ${d.end.label ?? ''} ${rowOf(walk.page, d.id)?.note ?? ''}`;
 	const groups = $derived(walk.page.groups.filter((g) => kind === undefined || g.id === kind));
 	const held = (g: ListGroup) => {
@@ -110,26 +104,7 @@
 			</h3>
 			<ul class="dr-rows">
 				{#each debts as d (d.id)}
-					{@const look = looks.get(d.id)}
-					{@const row = rowOf(walk.page, d.id)}
-					{@const now = saidOf(d.now, '')}
-					<li>
-						<a class="dr-row {look ? tint(look) : ''}" href={resolve('/debts/[id]', { id: d.id })}>
-							<span class="ic">
-								{#if look}<Isle {...look} size={52} />{/if}
-							</span>
-							<span class="tx">
-								<b>{fullName(d)}</b>
-								<span><Terms debt={d} until={untilOf(d)} more={privacy.on ? undefined : row?.repaid?.text} /></span>
-							</span>
-							<span class="am">
-								<b><Money fig={now.fig} /></b>
-								{#if row?.alt}<span><Money fig={saidOf(row.fig).fig} /></span>{/if}
-								{#if now.credit}<span>{now.note}</span>{/if}
-								{#if d.pct}<span>{d.pct}</span>{/if}
-							</span>
-						</a>
-					</li>
+					<li><DebtRow {walk} debt={d} look={walk.looks.get(d.id)} /></li>
 				{/each}
 			</ul>
 		</section>

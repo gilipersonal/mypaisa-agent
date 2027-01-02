@@ -148,7 +148,8 @@ export class DrawnIsle implements Solid {
 			const at = way`translate(${t.x} ${t.y}) scale(${s.toFixed(3)})`;
 			const node = svg('g', { class: 'wf-thing', transform: at });
 			ink.appendChild(node);
-			const { x0, x1, w, h, peak } = t.front;
+			const { x0, x1, w } = t.front;
+			const { h, peak } = t.high;
 			this.things.set(t.thing.id, { ...t, s, w: w * s, h: h * s, z, node, peak: (peak - (x0 + x1) / 2) * s });
 		}
 	}

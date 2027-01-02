@@ -8,7 +8,6 @@ import { arc, rounded } from '../bench.ts';
 import type { Corner2 } from '../bench.ts';
 import type { PicPen } from '../pen.ts';
 import {
-	ageLines,
 	crown,
 	foils,
 	frond,
@@ -92,12 +91,6 @@ function front(eye: Eye, o: PensionLook): void {
 		dyes.glow,
 		arc(0, y, r, 0, Math.PI, 12).map(([ax, ay]): Corner => [ax, ay, 0.05])
 	);
-	for (const { line } of ageLines(o.age))
-		leaf.rod(
-			dyes.line,
-			line.map(([ax, ay]): Corner => [ax, ay, 0.055]),
-			0.036
-		);
 }
 function post(gate: Eye, x: number): void {
 	const { tone, white } = gate.dyes;

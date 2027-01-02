@@ -2,6 +2,7 @@
  * not said of one (who holds it, when it is handed over, what it is) is left out, and with it the line of the wall that
  * would ask for it. No framework. */
 import { countryFor, lookOf, whatOf } from '#lib/pictures/tone.ts';
+import { londonWall } from '#lib/stub/clock.ts';
 import type { Isle, Isles, IsleThing } from '#lib/wealth/isles.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
@@ -173,6 +174,11 @@ const facets = ({ isles }: Here): FindFacet[] => [
 	{ id: 'held', title: 'Who holds it', least: 2 }
 ];
 
+/** The year "This year" is: the household's own, where the document says its day, and not this device's. */
+export function thisYear(isles: Pick<Isles, 'today'>, now: Date = new Date()): number {
+	return Number((isles.today ?? londonWall(now).date).slice(0, 4));
+}
+
 export function assetsSource(
 	{ isles, currency }: Pick<IslesPage, 'isles' | 'currency'>,
 	o: { hidden: boolean; year: number }
@@ -180,6 +186,7 @@ export function assetsSource(
 	const here: Here = { isles, currency, hidden: o.hidden || isles.even === true };
 	return {
 		page: 'assets',
+		hidden: here.hidden,
 		one: 'asset',
 		many: 'assets',
 		hints: {
@@ -192,7 +199,6 @@ export function assetsSource(
 		subs: isles.kinds.flatMap(subsOf),
 		records: isles.kinds.flatMap((isle) => isle.things.map((t) => recordOf(here, isle, t))),
 		facets: facets(here),
-		other: ON_DEBTS,
-		shows: true
+		other: ON_DEBTS
 	};
 }

@@ -1,4 +1,4 @@
-/** The pensions in 3D (MA-503), each a place to rest behind a garden gate that stays shut until its age: a rocking chair
+/** The pensions in 3D (MA-503), each a place to rest behind a garden gate that stays shut until its day: a rocking chair
  * with a blanket on its porch for a workplace pension, a hammock between two palms for a SIPP, which one chooses oneself,
  * and a jhoola, the swing seat of an Indian home, for the NPS. */
 import type * as THREE from 'three';

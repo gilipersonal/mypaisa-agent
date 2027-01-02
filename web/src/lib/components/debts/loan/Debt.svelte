@@ -5,8 +5,9 @@
 	// screen and all else is in the sheet at its foot. A figure is corrected over the page in the one editor
 	// (`records/Sheet.svelte` keeps it, the saving and the file viewer), and what a corrected one keeps stands under the
 	// figures it belongs to. Every length, share and sentence is the api's.
-	import { untrack, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Lock from '@lucide/svelte/icons/lock';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
@@ -42,14 +43,18 @@
 	import Missing from '../bits/Missing.svelte';
 	import Stats from '../bits/Stats.svelte';
 	import { tint } from '../bits/tint.ts';
+	import { homeOf } from '../facts.ts';
 	import { hideDebt } from '../hide.ts';
 	import { lookOf } from '../isle/look.ts';
+	import { knownOf, type Known } from '../known.ts';
 	import type { DebtLook } from '../parts.ts';
+	import { measured } from '../../through/sizes.ts';
 	import { skyPaint } from '../../through/sky.ts';
 	import { editTitle, noteOf, partsOf, splitYears, toldOf } from './page.ts';
 	import { pictured } from '#lib/world/debt-plots.ts';
 	import type { DrawnSheet, PictureModule } from './picture.ts';
 	import { BESIDE_FROM, roomOf } from './room.ts';
+	import { saidOf } from '../card/credit.ts';
 	import type { Act, Move } from './story.ts';
 
 	let {
@@ -97,8 +102,15 @@
 
 	const drawn = $derived(privacy.on ? hideDebt(sheet.drawn) : sheet.drawn);
 	const parts = $derived(toldOf(partsOf(sheet), drawn));
+	/** A card in credit owes nothing: its figure is said without the minus, everywhere on the page. */
+	const credit = $derived(
+		drawn.draw.kind === 'card' && drawn.draw.state === 'credit' ? saidOf(sheet.value, '', true).fig : undefined
+	);
 	const history = $derived(splitYears(parts.events?.history, sheet.drawn));
 	const story = $derived(picture?.storyOf({ sheet, drawn, hidden: privacy.on }) ?? undefined);
+	// compared by what it says: the page is handed a new sheet with every press, and the island is built again for another one
+	const facts = $derived(JSON.stringify(knownOf(sheet)));
+	const known = $derived(JSON.parse(facts) as Known);
 	let stage = $state<{ turnTo: (move: Move) => void; sweep: (by: 1 | -1) => void }>();
 
 	/* ---------- where things stand ---------- */
@@ -124,24 +136,29 @@
 	$effect(() => {
 		const scroller = main();
 		if (!hero || !scroller) return;
-		const seen = new ResizeObserver(measure);
-		for (const part of [scroller, hero, scroller.querySelector('.mp-pagehead')]) if (part) seen.observe(part);
-		measure();
-		return () => {
-			seen.disconnect();
-		};
+		return measured([scroller, hero, scroller.querySelector('.mp-pagehead')], measure);
 	});
 
-	// A phone's sheet at half: the page goes up under its own heading by as much, so the picture keeps its room, and the
-	// picture goes with the sheet's edge from where its ground was.
+	// A phone's sheet at half, or a window too low for the picture: the page goes up under its own heading by as much, so the
+	// picture keeps its room, and the picture goes with the sheet's edge from where its ground was. Once for each place to
+	// go, so a reader who scrolls back to the heading is left there.
+	const upBy = $derived(room.scroll);
+	let wasAt: Height = 'low';
 	$effect(() => {
-		const to = room.scroll;
+		const to = upBy;
 		const scroller = main();
 		if (wide || !scroller || size.view === 0) return;
-		untrack(() => {
-			if (Math.abs(scroller.scrollTop - to) > 1)
-				scroller.scrollTo({ top: to, behavior: calm() ? 'instant' : 'smooth' });
+		const moved = untrack(() => at) !== wasAt;
+		wasAt = untrack(() => at);
+		// the picture is only as tall as that once it is drawn again; with the sheet where it was, the page is there at once
+		let off = false;
+		void tick().then(() => {
+			if (!off && Math.abs(scroller.scrollTop - to) > 1)
+				scroller.scrollTo({ top: to, behavior: moved && !calm() ? 'smooth' : 'instant' });
 		});
+		return () => {
+			off = true;
+		};
 	});
 	let stood = 0;
 	$effect(() => {
@@ -207,6 +224,9 @@
 	const paint = skyPaint();
 	/** "UK · Akash and Mashu, half each": the kind is said by the name. */
 	const whose = $derived(sheet.over.split(' · ').slice(1).join(' · '));
+
+	/** The asset it bought, whose own page leads here. */
+	const home = $derived(homeOf(sheet.drawn));
 
 	const turnTo = (id: string): (() => void) | undefined => {
 		const move = story?.eventAt(id);
@@ -283,7 +303,7 @@
 	{/if}
 {/snippet}
 
-{#snippet figure()}{@render value()}{/snippet}
+{#snippet figure()}{#if credit}<Money fig={credit} />{:else}{@render value()}{/if}{/snippet}
 
 {#snippet plainHead()}
 	<Head
@@ -327,6 +347,13 @@
 {/snippet}
 
 {#snippet details()}
+	{#if home}
+		<a class="dl-d go" href={resolve('/assets/[id]', { id: home.id })}>
+			<span class="dl-lab">What it is on</span>
+			<b>{home.name}</b>
+			<span class="dl-d-a"><ChevronRight class="lc" aria-hidden="true" /></span>
+		</a>
+	{/if}
 	{#if parts.details}
 		<Details
 			rows={parts.details.rows}
@@ -461,7 +488,7 @@
 	<div class="sr-only">
 		<h2 id="{uid}-t">{sheet.title}</h2>
 		<p>{sheet.over}. {sheet.sub}.</p>
-		<p><Money fig={sheet.value} /> {noteOf(sheet, privacy.on)}.</p>
+		<p><Money fig={credit ?? sheet.value} /> {noteOf(sheet, privacy.on)}.</p>
 		{#if drawn.end.recorded}<p><Bits bits={drawn.end.say} /></p>{/if}
 		{#if sheet.line}<p><Words text={sheet.line} secrets={sheet.secret ? [sheet.secret] : []} /></p>{/if}
 	</div>
@@ -471,6 +498,7 @@
 				bind:this={stage}
 				{story}
 				drawn={sheet.drawn}
+				{known}
 				{form}
 				hidden={privacy.on}
 				title={sheet.title}

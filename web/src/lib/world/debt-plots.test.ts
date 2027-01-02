@@ -29,4 +29,10 @@ describe('MA-503: where a debt stands', () => {
 		expect(pictured({ what: 'mortgage', where: 'GB', form: 'flat' })).toMatchObject({ form: 'flat', country: 'UK' });
 		expect(pictured({ what: 'home_loan', where: 'IN' })).toMatchObject({ country: 'IN' });
 	});
+
+	it('MA-504 R1-a5: what is repaid fills its picture, and nothing is claimed where nobody says', () => {
+		expect(pictured({ what: 'personal_loan', repaid: 0.4 })).toMatchObject({ full: 0.4 });
+		expect(pictured({ what: 'bnpl', repaid: 0 })).toMatchObject({ full: 0 });
+		expect(pictured({ what: 'bnpl' })).not.toHaveProperty('full');
+	});
 });

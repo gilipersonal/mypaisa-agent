@@ -46,6 +46,7 @@ from mypaisa_agent.domain.home_page import (
 )
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
+from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.rates import CURRENCY_ORDER, POUND
 from mypaisa_agent.wealth.assets import share_noun, shown
 from mypaisa_agent.wealth.changes import cleared, of_loan, of_month, to_come
@@ -94,7 +95,7 @@ from mypaisa_agent.wealth.totals import (
     share_held,
     share_out,
 )
-from mypaisa_agent.wealth.trail import MIS
+from mypaisa_agent.wealth.trail import MIS, drawn_of
 from mypaisa_agent.wealth.what import debt_what, form_of, form_of_home, what_of
 from mypaisa_agent.wealth.words import (
     COUNTRY_LONG,
@@ -109,7 +110,7 @@ from mypaisa_agent.wealth.words import (
 )
 
 ALL = "all"
-SOONEST = 5  # the payouts listed before the rest are counted
+SOONEST = 5  # the payouts said to come next, and every other one of the fifth's day
 LARGEST = 7
 # the deposits one sum is put into and one sum comes out of
 ONE_SUM = frozenset({"fixed_deposit", "kvp", "fixed_saver"})
@@ -481,7 +482,7 @@ def end_words(c: Ctx, x: Worked, ends: str | None) -> str:
     if ends is not None and taken(x):
         return f"Taken as cleared {month_year(ends)}"
     if ends is not None:
-        return f"{'Paid off' if on_record > ends else 'Ends'} {month_year(ends)}"
+        return f"{'Clears' if on_record > ends else 'Ends'} {month_year(ends)}"
     if not on_record:
         return "No end date on record"
     return f"{'Was due to end' if on_record < c.month else 'Ends'} {month_year(on_record)}"
@@ -578,7 +579,8 @@ def outgoing_of(c: Ctx, o: Owing) -> Outgoing | None:
     and the interest left are the ones at the head of that page. A loan is paid up to the month it is gone from the
     page; a planned payoff's lump is no monthly payment, and is not in it. A member's figure is their part of the
     household's (`figure_in`), so the debts that are none of theirs are counted too, each as it is today: what another
-    member pays off moves nothing of theirs."""
+    member pays off moves nothing of theirs. A month that pays nothing is one with nothing left to pay (`none`) only
+    when every debt has ended: one with no payment on record is still owed."""
     debts = (*o.falls, *o.stays)
     if not debts:
         return None
@@ -606,7 +608,7 @@ def outgoing_of(c: Ctx, o: Owing) -> Outgoing | None:
     for m in sorted({0, *o.at, *(k for k in changes if 0 < k <= o.last)}):
         paid = paid_in(m)
         n = together({**theirs, **paid})
-        step = OutgoingStep(at_month=m, fig=money(n, c.ccy), says=says(n), none=not any(paid.values()))
+        step = OutgoingStep(at_month=m, fig=money(n, c.ccy), says=says(n), none=not paid)
         if not steps or (step.fig, step.none) != (steps[-1].fig, steps[-1].none):
             steps.append(step)
     mine = {x.d.id: x.loan.interest_left for x in debts}
@@ -651,7 +653,7 @@ def story_of(c: Ctx, x: Holding, gets: Decimal, note: str | None) -> PayoutStory
 
 
 def together(c: Ctx, items: Sequence[Payout]) -> tuple[PaidTogether, ...]:
-    """The days two or more of the listed payouts share, each added up from the figures shown (MA-483); a day with one
+    """The days two or more of the soonest payouts share, each added up from the figures shown (MA-483); a day with one
     that is no sum of what was put in and earned is not added up."""
     out: list[PaidTogether] = []
     for on in dict.fromkeys(p.on for p in items):
@@ -679,10 +681,13 @@ def together(c: Ctx, items: Sequence[Payout]) -> tuple[PaidTogether, ...]:
 
 def payouts_of(c: Ctx, last: int, liquid: Decimal) -> Payouts | None:
     """Every asset with a day to pay out, the soonest first: what it pays, or what a policy assures, or what it is worth
-    today, at the view's share. Each has its day, how soon that is, its name in its parts and its share of the listed
-    ones together (MA-481), how it came to be (MA-483), and what is then ready to spend (MA-504): the `liquid` of today
-    and every payout up to that day's last. One that is ready to spend already, as a deposit that has matured is, adds
-    only what it pays over its value today, or it would count twice."""
+    today, at the view's share. Each has its day, how soon that is, its name in its parts, how it came to be (MA-483),
+    and what is then ready to spend (MA-504): the `liquid` of today and every payout up to that day's last. One that is
+    ready to spend already, as a deposit that has matured is, adds only what it pays over its value today, or it would
+    count twice.
+
+    The soonest are the first `SOONEST` and the others of the last one's day, so that no day and no sum stops in the
+    middle of one, each with its share of them together (MA-481); every later one is in `rest`."""
 
     def matures(x: Holding) -> str:
         return text_attr(x, "maturity_date") or ""
@@ -691,7 +696,7 @@ def payouts_of(c: Ctx, last: int, liquid: Decimal) -> Payouts | None:
     items: list[Payout] = []
     so_far, ready = ZERO, liquid
     ready_on: dict[str, Decimal] = {}  # a day's figure is its last row's
-    for x in paying[:SOONEST]:
+    for x in paying:
         gets, note = money_attr(x, "at_maturity"), None
         if gets is None:
             gets, note = money_attr(x, "sum_assured"), SUM_ASSURED
@@ -731,13 +736,19 @@ def payouts_of(c: Ctx, last: int, liquid: Decimal) -> Payouts | None:
         )
     if not items:
         return None
+    last_day = items[:SOONEST][-1].on
+    soonest = [p for p in items if p.on <= last_day]
+    total = soonest[-1].so_far
+
+    def ready_then(p: Payout) -> Fig:
+        return money(ready_on[p.on], c.ccy)
+
     shared = tuple(
-        p.model_copy(update={"share": clamp_share(p.gets.amount, so_far), "ready": money(ready_on[p.on], c.ccy)})
-        for p in items
+        p.model_copy(update={"share": clamp_share(p.gets.amount, total.amount), "ready": ready_then(p)})
+        for p in soonest
     )
-    return Payouts(
-        items=shared, total=money(so_far, c.ccy), more=len(paying) - len(items), together=together(c, shared)
-    )
+    rest = tuple(p.model_copy(update={"ready": ready_then(p)}) for p in items[len(soonest) :])
+    return Payouts(items=shared, rest=rest, total=total, more=len(rest), together=together(c, shared))
 
 
 # ---------- what is owned, and each part of it picked ----------
@@ -883,6 +894,7 @@ def rows_of(c: Ctx, pieces: Sequence[Piece], view: str) -> tuple[OwnedRow, ...]:
             where=p.country,
             form=form_of(p.holding),
             side=WIDE.sqrt(clamp_share(p.value, pieces[0].value)),
+            drawn=drawn_of(c.h, p.holding),
         )
         for p in pieces[:LARGEST]
         if p.value > 0

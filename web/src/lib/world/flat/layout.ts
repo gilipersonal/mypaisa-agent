@@ -2,10 +2,12 @@
  * record's own picture, scaled so that the area its front covers is true to its part of the largest, whichever picture it
  * is; an island's things stand on a few sheets of paper, one behind another, so that they slide past each other as it
  * turns. */
+import { flatOf } from '#lib/pictures/flat/pictures.ts';
 import { lookOf, whatOf } from '#lib/pictures/tone.ts';
 import type { Look, What } from '#lib/pictures/types.ts';
+import { londonDay, soon } from '../day.ts';
 import type { IsleKind, WorldThing } from '../types.ts';
-import { type Front, frontOf } from './front.ts';
+import { type Front, frontOf, topOf } from './front.ts';
 import { depth } from './ground.ts';
 import { mixed } from './pen.ts';
 
@@ -23,7 +25,12 @@ export interface Stood {
 	thing: WorldThing;
 	what: What;
 	look: Look;
+	/** Drawn with its fewer, bolder shapes. */
+	small: boolean;
+	/** The thing itself, without what goes over it. */
 	front: Front;
+	/** How high it is with a frame or a flag over it, and where the highest point is, in the drawing's units. */
+	high: Pick<Front, 'h' | 'peak'>;
 	x: number;
 	y: number;
 	s: number;
@@ -72,7 +79,7 @@ const sum = (list: readonly number[]): number => list.reduce((a, b) => a + b, 0)
 function resize(t: Stood, s: number): void {
 	t.s = s;
 	t.w = t.front.w * s;
-	t.h = t.front.h * s;
+	t.h = t.high.h * s;
 }
 
 /** Side by side inside `half` either way, the largest in the middle. */
@@ -196,38 +203,36 @@ function terraced(all: Stood[]): { rows: Row[]; steps: Step[] } {
 	return { rows, steps };
 }
 
-/** Whether a day is within a month from today. */
-function soon(pays: string | undefined, today: string): boolean {
-	if (!pays) return false;
-	const days = (Date.parse(pays.slice(0, 10)) - Date.parse(today)) / 864e5;
-	return days >= 0 && days <= 31;
-}
+/** Under this scale a thing is drawn with its fewer, bolder shapes. */
+const SMALL = 0.3;
 
 /** `today` decides which deposit flies the flag of one that pays within the month. */
-export function layout(
-	kind: IsleKind,
-	things: readonly WorldThing[],
-	hidden: boolean,
-	today = new Date().toISOString().slice(0, 10)
-): Layout {
+export function layout(kind: IsleKind, things: readonly WorldThing[], hidden: boolean, today = londonDay()): Layout {
 	const list = hidden ? veiled(things) : [...things].sort((a, b) => b.part - a.part);
 	const big = kind === 'pensions' ? 0.94 : kind === 'property' ? (list.length === 1 ? 0.98 : 0.84) : 1;
-	const all = list.map((thing): Stood => {
+
+	function standing(thing: WorldThing, small: boolean): Stood {
 		const what = whatOf(kind, thing);
-		const look = { ...lookOf(thing, hidden), soon: kind === 'deposits' && soon(thing.pays, today) };
-		const front = frontOf(what, look);
+		const look = { ...lookOf(thing, hidden), soon: kind === 'deposits' && soon(thing.pays, today), free: true };
+		const front = frontOf(what, look, small);
+		const over = look.soon || (look.down ?? 0) > 0 ? topOf(flatOf(what, { ...look, night: false, small })) : front;
+		const high = over.h > front.h ? over : front;
 		// one that is worth nothing now still has its place and the shape it had
 		const side = Math.max(kind === 'investments' && thing.part <= 0 ? 0.12 : 0.04, Math.sqrt(Math.max(0, thing.part)));
-		const t = { thing, what, look, front, x: 0, y: 0, s: 0, w: 0, h: 0 };
+		const t = { thing, what, look, small, front, high, x: 0, y: 0, s: 0, w: 0, h: 0 };
 		resize(t, big * side * Math.sqrt(COVER[kind] / front.area));
 		return t;
-	});
-	let rows: Row[];
-	let steps: Step[] = [];
-	if (kind === 'deposits') ({ rows, steps } = terraced(all));
-	else if ((kind === 'property' || kind === 'pensions') && all.length <= HOME_SLOTS.length)
-		rows = placed(kind, all, hidden);
-	else rows = rowed(kind, all);
+	}
+	function laid(small: readonly boolean[]): Pick<Layout, 'rows' | 'steps' | 'all'> {
+		const all = list.map((thing, i) => standing(thing, small[i] ?? false));
+		if (kind === 'deposits') return { all, ...terraced(all) };
+		const few = (kind === 'property' || kind === 'pensions') && all.length <= HOME_SLOTS.length;
+		return { all, rows: few ? placed(kind, all, hidden) : rowed(kind, all), steps: [] };
+	}
+	// how small each comes out says which drawing it gets, and the two drawings of a thing do not cover the same: so it is
+	// measured again by the one it gets, and laid out by that
+	const small = laid([]).all.map(({ s }) => s < SMALL);
+	const { all, rows, steps } = laid(small);
 	return {
 		kind,
 		rows,

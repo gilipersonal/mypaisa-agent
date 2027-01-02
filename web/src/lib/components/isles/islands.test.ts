@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Isle, Isles } from '#lib/wealth/isles.ts';
 import type { World } from '#lib/world/types.ts';
 import Islands from './Islands.svelte';
-import { PAD_MS, padMs, partsOf, steer, worldOf, type Pose } from './islands.ts';
+import { PAD_MS, padMs, partsOf, steer, worldOf, type Pose, thingOf } from './islands.ts';
 
 const kind = (id: Isle['id'], tone: Isle['tone'], part: number, things: Isle['things']): Isle => ({
 	id,
@@ -69,6 +69,12 @@ describe('what the world is given', () => {
 			{ id: 'card', part: 0.01 }
 		]);
 		expect(JSON.stringify(given)).not.toMatch(/A name|1000|£/);
+	});
+	it('MA-503 R1-f404: a home being built is given how much of its loan is drawn, and nothing where nobody says', () => {
+		const site = { what: 'building', built: false } as const;
+		expect(thingOf(thing('site', { ...site, drawn: 0.6 }))).toMatchObject({ ...site, drawn: 0.6 });
+		expect(thingOf(thing('site', { ...site, drawn: 0 }))).toHaveProperty('drawn', 0);
+		expect(thingOf(thing('site', site))).not.toHaveProperty('drawn');
 	});
 	it('MA-497: a household that owes nothing has no stones', () => {
 		const { stones: _stones, ...rest } = ISLES;

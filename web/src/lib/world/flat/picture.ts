@@ -5,9 +5,6 @@ import { flatOf } from '#lib/pictures/flat/pictures.ts';
 import type { Stood } from './layout.ts';
 import { type Shape, way } from './pen.ts';
 
-/** Under this scale it is drawn with its fewer, bolder shapes. */
-const SMALL = 0.3;
-
 const kept = (value: string | number): string | number =>
 	typeof value === 'string' && value.startsWith('#') ? `color-mix(in srgb, ${value} var(--keep), var(--quiet))` : value;
 
@@ -19,8 +16,8 @@ const quietened = (shapes: readonly Shape[]): Shape[] =>
 	}));
 
 /** What stands at 0,0: the middle of its foot is there, whatever its shape. */
-export function pictureOf({ what, look, front, s }: Stood, night: boolean): Shape {
-	const shapes = flatOf(what, { ...look, night, small: s < SMALL });
+export function pictureOf({ what, look, front, small }: Stood, night: boolean): Shape {
+	const shapes = flatOf(what, { ...look, night, small });
 	const middle = (front.x0 + front.x1) / 2;
 	return { tag: 'g', at: { transform: way`translate(${-middle} 0)` }, kids: quietened(shapes) };
 }

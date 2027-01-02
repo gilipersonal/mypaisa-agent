@@ -305,6 +305,11 @@ class Climb(NamedTuple):
         return js_round(self.v.s.value) == js_round(self.now)
 
     @property
+    def is_paid_at_end(self) -> bool:
+        """Whether its interest waits for its last day: some is in, and the record is still worth what was put in."""
+        return not self.is_in_value and js_round(self.v.s.value) == js_round(self.terms.principal)
+
+    @property
     def flights(self) -> tuple[tuple[Quarter, ...], ...]:
         """The quarters a year at a time; none for a term of one year or less, whose steps say it all."""
         if len(self.qs) <= A_FLIGHT:
@@ -409,7 +414,7 @@ def _so_far_said(c: Climb) -> tuple[Bit, ...]:
     when = f"on {list_words(days)}" if c.done <= DAYS_NAMED else f"over {c.done} quarters, the last on {days[-1]}"
     if c.is_in_value:
         return said(c.so_far, f" of today\u2019s value is interest, added {when}.")
-    if js_round(c.v.s.value) == js_round(c.terms.principal):
+    if c.is_paid_at_end:
         return said(
             c.so_far, f" was added {when}. It is paid at maturity; until then the value on record stays ", c.put, "."
         )
@@ -447,7 +452,7 @@ def _steps_facts(c: Climb, draw: StepsDraw) -> tuple[PicFact, ...]:
     v, terms, left = c.v, c.terms, draw.days - draw.gone
     if c.is_in_value:
         kept = "in its value today"
-    elif js_round(v.s.value) == js_round(terms.principal):
+    elif c.is_paid_at_end:
         kept = "paid at maturity"
     else:
         kept = "worked out from its rate"

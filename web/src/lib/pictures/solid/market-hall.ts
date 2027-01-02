@@ -2,7 +2,7 @@
  * its awning out; of the hall's height, its long glass roof included, the fresh green is the part that rose. */
 import type { Vec3 } from '#lib/world/types.ts';
 import { arc, strip, type Bench, type Corner2 } from '../bench.ts';
-import { levelOf, stallsOf } from '../gain.ts';
+import { levelOf, stallsOf, type HallLook } from '../gain.ts';
 import type { Paints } from '../paints.ts';
 import type { SolidPicture } from '../types.ts';
 import {
@@ -99,7 +99,7 @@ function lantern(p: Bench, k: Dress): void {
 }
 
 /** An arch for each thing it holds: its awning out, its crates on the table. */
-function stalls(p: Bench, k: Dress, o: SolidInvestmentLook): void {
+function stalls(p: Bench, k: Dress, o: HallLook): void {
 	const { arches, open, stocked } = stallsOf(o);
 	const apart = (W - 0.12) / arches;
 	const wide = apart * 0.78;

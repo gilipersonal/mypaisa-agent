@@ -35,6 +35,8 @@ export const DEBTS = {
 	building: { ...debt(ownOf('home_loan_2').drawn), where: 'IN' },
 	level: debt(caseOf('interest_only').drawn),
 	bnpl: debt(ownOf('bnpl_1').drawn),
+	/** One of a known size, a third of it repaid. */
+	letter: debt(caseOf('payoff_sooner').drawn),
 	car: debt(ownOf('car').drawn),
 	clear: { ...debt(caseOf('closed').drawn), kind: 'car_loan' },
 	open: { ...unmeasured, draw: { ...unmeasured.draw, read: '2026-08-01' } },

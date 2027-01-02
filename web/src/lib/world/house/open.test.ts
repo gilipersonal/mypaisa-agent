@@ -160,12 +160,15 @@ describe('asked of the browser', () => {
 		const createElement = (tag: string): FakeNode => Object.assign(new FakeNode(tag), { getContext: () => context });
 		Object.assign(document, { createElement });
 	}
-	it('MA-504: no WebGL 2, or data saved: the flat one, for good', () => {
+	it('MA-504: no WebGL 2, or data saved: the flat one, for good', async () => {
 		for (const [webgl, saves, prefers] of [
 			[false, false, false],
 			[true, true, false],
 			[true, false, true]
 		] as const) {
+			// the graphics are asked once: each of these is another browser
+			vi.resetModules();
+			({ openHouse } = await import('./open.ts'));
 			browser(webgl, saves, prefers);
 			expect(open({}).real).toBe(false);
 			expect(tags()).toEqual(['svg']);

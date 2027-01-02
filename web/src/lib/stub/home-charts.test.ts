@@ -239,7 +239,7 @@ describe('What we own and owe, as the board draws it', () => {
 			'1 home',
 			'2 pensions',
 			'1 fund or share',
-			'1 fixed term',
+			'1 deposit',
 			'1 account or pot'
 		]);
 		expect(kindOf({ ...base, kind: 'cash' })).toBe('cash');

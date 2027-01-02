@@ -16,31 +16,44 @@ const KEYS: Record<Role, readonly string[]> = {
 	due: ['due', 'next', 'later'],
 	gate: ['end', 'open', 'handover', 'access', 'unlock', 'back', 'days', 'cover', 'rate']
 };
+/** Where a record pays its interest out, `paid` is not what was paid in: it is the coins that came, and those to come. */
+const PAYING: typeof KEYS = {
+	...KEYS,
+	in: KEYS.in.filter((key) => key !== 'paid'),
+	grew: [...KEYS.grew, 'paid', 'month'],
+	due: [...KEYS.due, 'come']
+};
 const ROLES = Object.keys(KEYS) as Role[];
+const keysOf = ({ payouts }: Pick<Tale, 'payouts'>): typeof KEYS => (payouts ? PAYING : KEYS);
 
-/** What a key of the api's is on the island; null for what has no part of its own. */
-export function roleOf(key: string): Role | null {
+/** What a key of the api's is on a record's island; null for what has no part of its own. */
+export function roleOf(key: string, tale: Pick<Tale, 'payouts'>): Role | null {
 	if (key.startsWith('owner:')) return 'own';
-	return ROLES.find((role) => KEYS[role].includes(key)) ?? null;
+	const keys = keysOf(tale);
+	return ROLES.find((role) => keys[role].includes(key)) ?? null;
 }
 
 /** Everything a part answers to: itself, and the whole it is part of. */
-const WITH: Record<Role, readonly string[]> = {
-	whole: [...KEYS.whole, ...KEYS.own, ...KEYS.in, ...KEYS.grew],
-	own: [...KEYS.own, ...KEYS.whole],
-	owed: [...KEYS.owed, ...KEYS.whole],
-	in: [...KEYS.in, ...KEYS.whole],
-	grew: [...KEYS.grew, ...KEYS.whole],
-	due: KEYS.due,
-	gate: KEYS.gate
-};
+const withWhole = (keys: typeof KEYS): typeof KEYS => ({
+	whole: [...keys.whole, ...keys.own, ...keys.in, ...keys.grew],
+	own: [...keys.own, ...keys.whole],
+	owed: [...keys.owed, ...keys.whole],
+	in: [...keys.in, ...keys.whole],
+	grew: [...keys.grew, ...keys.whole],
+	due: keys.due,
+	gate: keys.gate
+});
 
 /** Money for a term stands in the thing that keeps it, so that is its gate; where it has no coins of its own, all of the
  * record is in it. Anywhere else the day it opens lights the whole thing. */
-function withOf({ family, coins }: Tale): Record<Role, readonly string[]> {
-	if (family === 'term') return coins ? WITH : { ...WITH, gate: [...WITH.gate, ...WITH.whole] };
-	const too = (role: Role): readonly string[] => [...WITH[role], ...KEYS.gate];
-	return { ...WITH, whole: too('whole'), own: too('own'), owed: too('owed'), in: too('in'), grew: too('grew') };
+function withOf(tale: Tale): Record<Role, readonly string[]> {
+	const keys = keysOf(tale);
+	const all = withWhole(keys);
+	// what was put in to be paid out of stands in the thing itself: its coins are what came of it
+	if (tale.payouts) return { ...all, gate: [...all.gate, ...keys.in, ...keys.whole] };
+	if (tale.family === 'term') return tale.coins ? all : { ...all, gate: [...all.gate, ...all.whole] };
+	const too = (role: Role): readonly string[] => [...all[role], ...keys.gate];
+	return { ...all, whole: too('whole'), own: too('own'), owed: too('owed'), in: too('in'), grew: too('grew') };
 }
 
 /** How each part is lit. A key the island has no part for dims nothing: then all of it stays as it is. */
@@ -52,7 +65,7 @@ export class Lamps {
 
 	constructor(tale: Tale) {
 		this.#with = withOf(tale);
-		this.#asked = [...Object.values(KEYS).flat(), ...tale.stops.map(({ id }) => id)];
+		this.#asked = [...Object.values(keysOf(tale)).flat(), ...tale.stops.map(({ id }) => id)];
 	}
 	/** Before a frame. */
 	set(pose: Pose): void {
@@ -74,6 +87,7 @@ export function nameOf(role: Role, tale: Tale): string {
 	const said = new Set(
 		tale.stops.flatMap(({ lights = [], pairs = [] }) => [...lights, ...pairs.map(({ key }) => key)])
 	);
-	const names = role === 'gate' ? [...KEYS.gate, ...KEYS.whole, ...KEYS.in] : KEYS[role];
+	const keys = keysOf(tale);
+	const names = role === 'gate' ? [...keys.gate, ...keys.whole, ...keys.in] : keys[role];
 	return names.find((name) => said.has(name)) ?? names[0] ?? role;
 }

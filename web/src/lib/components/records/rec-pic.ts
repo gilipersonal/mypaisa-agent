@@ -2,7 +2,7 @@
  * brings its lengths; a row of a list has them in its small picture's own parts (MA-469). Neither ever says an amount.
  * No framework. */
 import { thingOf } from '#lib/components/isles/islands.ts';
-import { countryFor, lookOf } from '#lib/pictures/tone.ts';
+import { countryFor, isWhat, lookOf } from '#lib/pictures/tone.ts';
 import type { Look } from '#lib/pictures/types.ts';
 import type { IsleThing } from '#lib/wealth/isles.ts';
 import type { ListRow } from '#lib/wealth/records.ts';
@@ -14,10 +14,12 @@ export interface RecPicture {
 	look: Look;
 }
 
-/** A record on its island; nothing where the api has not said what it is. */
+/** A record on its island; nothing where the api has not said what it is, or says a word with no picture here yet, and the
+ * list draws the small one it has always had. */
 export function ofThing(thing: IsleThing, hidden: boolean): RecPicture | undefined {
 	if (!thing.what) return undefined;
-	return { what: thing.built === false ? 'building' : thing.what, look: lookOf(thingOf(thing), hidden) };
+	const what = thing.built === false ? 'building' : thing.what;
+	return isWhat(what) ? { what, look: lookOf(thingOf(thing), hidden) } : undefined;
 }
 
 /** What was paid and what it is worth now, on one scale. */
@@ -38,9 +40,9 @@ function wentOf(pic: RowPic): Look {
 const fullOf = ({ kind, share }: RowPic): Look =>
 	share !== undefined && (kind === 'steps' || kind === 'months' || kind === 'floors') ? { full: share } : {};
 
-/** A row of a list; nothing where the api has not said what it is. */
+/** A row of a list; nothing where there is no picture of what it is. */
 export function ofRow({ id, what, where, form, pic }: ListRow, hidden: boolean): RecPicture | undefined {
-	if (!what) return undefined;
+	if (!what || !isWhat(what)) return undefined;
 	return {
 		what,
 		look: {

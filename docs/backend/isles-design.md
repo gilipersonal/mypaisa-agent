@@ -1,9 +1,8 @@
 # The turning islands, from the api (MA-497)
 
-Assets draws what is owned as five islands (Home did too until MA-504), with its records standing on them, and what is owed as stones
-(`docs/design/reviews/MA-497/build-plan.md`, option 3a). The door draws; the api works out every figure, share and length. Every name and figure here is made up.
+Assets draws what is owned as five islands, with its records standing on them (Home did too until MA-504, with what is owed as stones). It is option 3a of `docs/design/reviews/MA-497/build-plan.md`. The door draws; the api works out every figure, share and length. Every name and figure here is made up.
 
-**Since MA-504 the browser draws them on Assets alone.** Home has a picture of its own, the home being paid for; its document still carries `isles`, and a loan's sheet there reads `repaid` from its stone.
+**Since MA-504 the browser draws them on Assets alone.** Home has a picture of its own, the home being paid for; its document still carries `isles`, and a loan's sheet there reads `repaid` from its stone. Taking it off is MA-409's.
 
 **Status: built beside today's page.** The door draws the islands when a document has `isles`, and today's page when it has none. The shapes are `domain/isles.py` and the web's
 `web/src/lib/wealth/isles.ts`, which win where this page differs.
@@ -26,6 +25,7 @@ A length is 0 to 1, sent to four places.
 
 | Field | What it is | A part of |
 | --- | --- | --- |
+| `today` | the household's day, "YYYY-MM-DD" (MA-502). It is no amount, so a viewer is sent it too. The search's This year goes by it, never by the device's clock | |
 | `kinds[]` | property, pensions, investments, deposits, cash, in that order; a kind whose records come to nothing is left out | |
 | `kinds[].part`, `stones[].part` | one scale for both: its amount | the largest amount among the islands and the stones sent, in the document's currency |
 | `kinds[].pct` | Assets' `shareText` and what it is of: "55.6% of what we own" | what the view owns |
@@ -35,6 +35,7 @@ A length is 0 to 1, sent to four places.
 | `things[].part` | a record at the view's share of it; every record is there, the largest first, and one worth nothing is 0 | the largest on its island |
 | `things[].up`, `down` | what the record's own change says it rose or fell by, held to 1; the other of the two is 0 | what it is worth now |
 | `things[].gone` | the days from the day it opened to today | the days from the day it opened to the day it pays |
+| `things[].drawn` | how much of its loan is drawn, on a home being built alone: the length its row's `floors` picture has. The door builds the walls that far | its loan |
 | `things[].short` | what a small label can say (section 3) | |
 | `stones[].repaid` | Debts' own share repaid | what was borrowed |
 | `members[]`, `places[]` | a member's or a country's part of everything; `count` is their records, "41 records" | `share`: the largest of its list; `pct`: everything |
@@ -43,7 +44,7 @@ A length is 0 to 1, sent to four places.
 A stone hangs under Property when the loan is a mortgage or a home loan, from the record's kind and never its name, and only while there is a Property island. At a month ahead its area is its `part` times that
 month's `left[].share`.
 
-**Left out when it is not known:** `up` and `down` with no change on record; `gone` with no opening day; `repaid` with no amount borrowed; `alt` where the record is kept in the page's currency; `built` on
+**Left out when it is not known:** `up` and `down` with no change on record; `gone` with no opening day; `repaid` with no amount borrowed; `drawn` on anything but a home being built (with no loan or no limit on record it is 0, as its row's picture has it, and the door draws a frame with no walls); `alt` where the record is kept in the page's currency; `built` on
 anything but a home being built, where it is `false`; `locked` on anything that is not.
 
 **Whose:** the same rule as today's picks. A member's split across the islands is sent only to a reader who has that member's tab, and an island's `who` only to one who has every member's, or the one left out could be
@@ -67,7 +68,7 @@ worked out from the rest. In a member's own view there are no `members`.
 | every `part` 1 | a length over the largest gives an amount away beside one they know; a debt they do know. A record worth nothing is the same size as the rest, or its size would say so |
 | every `share` of a list 0 | as a kind's `split` is today: there is no bar |
 | `share` and `ofIsle` of a member's or a country's island 1 where they have some of it and 0 where they have none | the island stays or goes; their "0%" says as much today |
-| no `up`, no `down`, no `repaid` | parts of a hidden amount |
+| no `up`, no `down`, no `repaid`, no `drawn` | parts of a hidden amount |
 | `gone`, `pays`, `built`, `locked`, the tags, the names | days and words |
 | `pct` and the changes' per cent | as Assets sends them today: one hidden amount over another |
 
@@ -99,7 +100,8 @@ Arun picked these designs on 1 Jan 2027. On the islands every field is an additi
 | `things[].handover` | a home being built | "2029" or "2029-06"; left out where the record says it any other way |
 | `kinds[].types[]` | an island | `{what, count, fig}` for each finer type on it, the largest first; they add up to the island |
 | `house` | Home's `page` | `{wide, loans: [{id, tall}]}`: the cloth's width against the house, never under 0.24, and each loan's height on it today. At a month ahead a loan stands at `tall` times its `left[].share`. Left out when nothing is owned |
-| `outgoing` | Home's `page` | what is paid each month, as steps from the month each begins, and all the interest left. Today's are the figures at the head of Debts |
+| `outgoing` | Home's `page` | what is paid each month, as steps from the month each begins, and all the interest left. Today's are the figures at the head of Debts. Where nothing is paid and money is still owed, a step's figure is 0 and its `none` is false: `none` is true only when nothing is owed either, and the page says in words that no monthly payment is on record for what is left |
+| `payouts.rest` | Home's `page` | every payout after `items`, in order, in the same shape; `more` is how many. `items` is the first five and every other one that pays on the fifth's day, so a day is never split |
 | `of`, `ready`, `side`, `pays`, `partPct`, `whose` | Home's slices, payouts, largest and loans | a pick's part of a kind; what is ready to spend once a day's payouts are in; a width against the largest, by square root; a loan's part of today's payments and of what is owed, and whose it is |
 
-**What a viewer is sent of them.** `what`, `where`, `form`, `held` and `handover` are facts and stay. `types` comes in `What`'s own order, with every amount 0: largest first would say which is worth more. `house` is `{wide: 1, loans: [], even: true}`; `of`, `side`, `pays` and `partPct` are left out.
+**What a viewer is sent of them.** `what`, `where`, `form`, `held` and `handover` are facts and stay. `types` comes in `What`'s own order, with every amount 0: largest first would say which is worth more. `house` is `{wide: 1, loans: [], even: true}`; `of`, `side`, `pays` and `partPct` are left out. `rest` is masked as `items` is: every row, no amount.

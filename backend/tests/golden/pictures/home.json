@@ -453,9 +453,6 @@
 						},
 						{
 							"text": "."
-						},
-						{
-							"text": " What was owed on it then is not on record."
 						}
 					],
 					"at": 0.0,
@@ -506,7 +503,7 @@
 							}
 						},
 						{
-							"text": " is yours."
+							"text": " is owned."
 						}
 					],
 					"quiet": [
@@ -535,7 +532,7 @@
 					"pairs": [
 						{
 							"key": "own",
-							"label": "Yours",
+							"label": "Owned",
 							"fig": {
 								"amount": "191920",
 								"currency": "GBP"

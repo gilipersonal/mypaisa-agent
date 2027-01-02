@@ -146,7 +146,13 @@
 					"note": "autopay, in this week’s digest",
 					"fig": {"amount": "191", "currency": "GBP"}
 				},
-				{"id": "first", "icon": "flag", "title": "First payment · Fri 14 Jun 2024", "note": "5 years at 5.5%", "fig": {"amount": "10000", "currency": "GBP"}}
+				{
+					"id": "first",
+					"icon": "flag",
+					"title": "Borrowed · first payment Fri 14 Jun 2024",
+					"note": "5 years at 5.5%",
+					"fig": {"amount": "10000", "currency": "GBP"}
+				}
 			],
 			"history": {
 				"open": "Show all 31 payments",

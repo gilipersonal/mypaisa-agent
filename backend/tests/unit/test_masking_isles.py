@@ -2,6 +2,7 @@
 taken out, the words and the days kept, and nothing that moves however much there is (lesson 71). That every new length
 is decided on, and that the whole of Home and Assets stands still, `test_masking_pictures.py` holds with the rest."""
 
+import copy
 from collections.abc import Iterator
 from decimal import Decimal
 from typing import cast
@@ -11,9 +12,11 @@ from pydantic import ValidationError
 
 from mypaisa_agent.domain.bits import Bit
 from mypaisa_agent.domain.isles import Isles
+from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.services.masking import mask_assets, mask_isles
-from tests.isles_docs import full_isles
+from tests.isles_docs import TODAY, full_isles
+from tests.seedkit import PORTFOLIO
 from tests.unit.test_assets_service import full_page
 from tests.unit.test_masking import DOTS, PLANTED, figs, said_anything, strings
 from tests.unit.test_masking_pictures import HOME, HOUSEHOLDS, MONEY, ONE_ROUNDING, PAGE, UNITS, field, read, sent
@@ -54,6 +57,7 @@ def numbers(isles: Doc) -> dict[str, set[float]]:
 def test_ma497_what_gives_an_amount_away_goes_and_what_does_not_stays() -> None:
     whole, seen = full_isles(), mask_isles(full_isles())
     assert (whole.even, seen.even) == (False, True)
+    assert seen.today == whole.today == TODAY
     assert {f.amount for f in figs(seen).values()} == {Decimal(0)}
     [isle], [was] = seen.kinds, whole.kinds
     assert (isle.part, isle.brief, isle.pct, isle.count) == (1, "", was.pct, was.count)
@@ -61,7 +65,7 @@ def test_ma497_what_gives_an_amount_away_goes_and_what_does_not_stays() -> None:
         (p.id, p.label, 0, p.count) for p in (*was.who, *was.where, *was.soon)
     ]
     for thing, before in zip(isle.things, was.things, strict=True):
-        assert (thing.part, thing.up, thing.down) == (1, None, None)
+        assert (thing.part, thing.up, thing.down, thing.drawn) == (1, None, None, None)
         kept = ("id", "name", "short", "href", "note", "built", "pays", "gone", "locked", "tags", "who", "where")
         assert {n: getattr(thing, n) for n in kept} == {n: getattr(before, n) for n in kept}
     assert seen.stones is not None
@@ -95,6 +99,15 @@ def test_ma497_an_amount_somebody_typed_in_a_name_is_hidden_on_an_island_too() -
 
 
 # ---------- of every household there is ----------
+
+
+@pytest.mark.parametrize("path", [HOME, PAGE])
+@pytest.mark.parametrize("name", HOUSEHOLDS)
+def test_ma502_qa_s10_a_viewer_is_sent_the_households_day_which_is_no_amount(name: str, path: str) -> None:
+    mine, theirs = isles_in(sent(name, "akash"), path), isles_in(sent(name, GUEST), path)
+    assert mine is not None
+    assert theirs is not None
+    assert theirs["today"] == mine["today"] == worlds()[name].clock.now().date().isoformat()
 
 
 def test_ma497_every_number_left_is_the_same_for_all_a_count_or_time() -> None:
@@ -146,6 +159,37 @@ def test_ma497_nor_when_one_record_alone_is_worth_more(record_id: str) -> None:
     for path in (HOME, PAGE):
         found = moved(isles_in(sent("v5"), path), isles_in(after, path), ONE_ROUNDING)
         assert {field(p) for p in found} <= said
+
+
+FLAT = "property_under_construction_1"
+
+
+def more_drawn(world: World, by: int) -> World:
+    """The loan on the flat drawn `by` times as far, its limit as it was."""
+    store = copy.deepcopy(world.store)
+    held = store.of(PORTFOLIO)
+    (loan,) = [r for r, x in held.records.items() if (held.states[r].attrs | x.attrs).get("linked") == FLAT]
+    was = held.states[loan].value
+    more = Money(amount=was.amount * by, currency=was.currency)
+    held.states[loan] = held.states[loan].model_copy(update={"value": more})
+    return World(world.name, store, copy.deepcopy(world.clock))
+
+
+@pytest.mark.parametrize("path", [HOME, PAGE])
+def test_ma504_r1_f404_a_viewers_home_being_built_says_nothing_of_how_much_is_drawn(path: str) -> None:
+    """Three times as much drawn lifts a member's walls and no viewer's: theirs are not sent at all."""
+    more = more_drawn(worlds()["v5"], 3)
+
+    def flat(docs: dict[str, Doc]) -> Doc:
+        kinds = cast("list[Doc]", cast("Doc", isles_in(docs, path))["kinds"])
+        (found,) = [t for k in kinds for t in cast("list[Doc]", k["things"]) if t["id"] == FLAT]
+        return found
+
+    before, after = flat(sent("v5", "akash")), flat(read(more, "akash"))
+    assert 0 < cast("float", before["drawn"]) < cast("float", after["drawn"])
+    seen, then = flat(sent("v5")), flat(read(more, GUEST))
+    assert "drawn" not in seen
+    assert seen == then
 
 
 def test_ma497_the_per_cents_are_the_ones_assets_sends_a_viewer_already() -> None:

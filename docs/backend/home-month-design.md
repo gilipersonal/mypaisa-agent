@@ -7,6 +7,10 @@ Arun, 24 Dec 2026, picked **1a, Pick a month** (`docs/design/reviews/MA-477/deci
 The api works out every figure and share, and the sentences about the loans; the door words some card titles and the lines
 that follow the month. The api also gives every place on the line. The door adds nothing up.
 
+**Since MA-504 the browser draws this document as the home being paid for** (`ARCHITECTURE.md` §8.4), and the page below,
+its five calendar leaves and its tap on a kind that narrows the cards included, only where the house's picture cannot be
+fetched. The read, its figures and its rules stand. The fields MA-503 and MA-504 added are in `isles-design.md` §6.
+
 ## 1. The read
 
 `GET /v1/home?view=<household or a member's id>&currency=<GBP|INR|USD|EUR>` answers `Home`. It takes the same query, gives
@@ -27,6 +31,8 @@ for as the household's, as `GET /v1/overview` does. `/v1/overview` and `/v1/own-
 
 Python names here; camelCase on the wire. `Fig` is `domain/overview.py`'s, a whole amount in the currency asked for. A
 share or a place is 0 to 1. An index (`at_month`) points into `months`. Optional fields are left out, never null.
+The fields MA-503 and MA-504 added (`house`, `outgoing`, and those on a loan, a payout, a slice and a largest row) are in
+`isles-design.md` §6, with what a viewer is sent of them.
 
 ```
 Home
@@ -89,7 +95,7 @@ Loan
   payment: Fig?                    post " a month"
   stays: str?                      said in place of a payment: "Stays as it is", or "No payment on record" for a loan
                                    that clears with no payment on record
-  ends: str                        "Ends Oct 2045", or "No end date on record"; "Paid off Mar 2027" when its payment clears
+  ends: str                        "Ends Oct 2045", or "No end date on record"; "Clears Mar 2027" when its payment clears
                                    it before the end on record, and "Was due to end Jun 2026" for an end gone by
   end_label: str?                  "Oct 2045", for a loan that clears
   at_month: int?                   the month it is paid off, for a loan that clears
@@ -102,9 +108,10 @@ Loan
   part: share?                     its part of what is owed today, 0 to 1; left out of a viewer's copy (MA-484)
 
 Payouts
-  items: Payout[]                  the five soonest
-  total: Fig                       the five together
-  more: int                        how many come after them
+  items: Payout[]                  the first five, and every other one that pays on the fifth's day, so no day is split
+  rest: Payout[]                   every later one the reader could open, in order, in the same shape (MA-504)
+  total: Fig                       what `items` come to
+  more: int                        how many come later in all; for a viewer it can be more than `rest` holds
   together: Together[]?            { on, gets, story }: a day two or more of the listed ones share, added up from the figures
                                    shown; only when each is a sum of what was put in and what it earned (MA-483)
 Payout
@@ -119,9 +126,9 @@ Payout
   wait: str                        how soon, in words: "in 11 weeks", "tomorrow", "today", "was due"
   place: str                       the part of the name that leads: after its first " · ", without the digits at its end;
                                    the whole name when it has no dot
-  what: str?                       the part before the dot: "1 yr deposit"
+  term: str?                       the part before the dot: "1 yr deposit" (`what` until MA-503, which now names its picture)
   digits: str?                     the account's last figures, as the name ends: "…2041"
-  share: num?                      of the listed ones together, to four places; left out of a viewer's copy (MA-481)
+  share: num?                      of `items` together, to four places; none on a `rest` one; left out of a viewer's copy (MA-481)
   story: Story?                    how it came to be (MA-483)
 Story
   rate: str?                       "6.6%", a year; left out when the record holds none
@@ -134,7 +141,8 @@ Pick
   id: "all" | "kind:<class>" | "member:<id>" | "country:<code>"
   own:     { title, fig, note: "at today's values", href, link, kinds: Slice[] }
   whose:   { sub, sub_fig?, members: Bar[], countries: Bar[] }
-  largest: { title, rows: Row[] }  seven at most; the door shows five on a phone
+  largest: { title, rows: Row[] }  seven at most; the door shows five on a phone; a home being built also has `drawn`, as
+                                   its record on an island has (isles-design.md, section 2), and a viewer's copy has none
 Slice  id, label, tone (c1..c5), fig, share, pct
 Bar    id, label, fig, share, pct
 Row    id, name, tone, note, fig, href
@@ -171,8 +179,10 @@ with no `Pick` is a plain row (§3, rule 9).
 8. **Payouts** are every asset with a maturity day, the soonest first, as the Overview's Maturing next lists them: its
    `at_maturity`, else its sum assured, else its value today, at the view's share. Each says how soon it is (days under
    two weeks ahead, weeks under 90 days, then months, a year and years, rounded: the day itself stands beside it), its
-   name in its parts and its share of the listed ones, which sizes its amount and its part of the strip. A viewer's copy
-   has no share, so their card has one size of amount and no strip (MA-481).
+   name in its parts and its share of `items`, which sizes its amount and its part of the strip. `items` never ends part way
+   through a day, and `rest` holds every later one, so the sheet of every payout needs no other document (MA-504). A viewer's `rest`
+   holds only what they could open (`reads_asset` in `domain/access.py`, the rule `GET /v1/assets` keeps), while `more`
+   counts them all, so the sheet can say how many are not shown. A viewer's copy has no share, so their card has one size of amount and no strip (MA-481).
    A payout's story (MA-483) is a sum only for a deposit one sum goes into and one comes out of (a fixed deposit, a KVP,
    a fixed saver) whose principal and maturity value are on record: `put` is the principal at the view's share, rounded as
    `gets` is, and `earned` is `gets` less `put`, so the two add up to what is shown. For any other, `says` tells why: a
@@ -199,7 +209,9 @@ with no `Pick` is a plain row (§3, rule 9).
     on the line and the shares of one side (of what is owned, or of one loan today) stay, so the line is still drawn. What is
     owed against what is owned is left out (`owed_share`, `owed_pct`, `ours_pct`): Debts tells a viewer what is owed (Arun,
     20 Dec 2026), so the share of the two would tell them the total. Every share is sent to four places: one sent whole
-    gives both its figures back. The Overview and What we own and owe keep the same two rules since MA-479
+    gives both its figures back. `rest` is masked as `items` is, so a
+    viewer sees every payout's row with no amount. What a viewer is sent of the fields MA-503 and MA-504 added is in
+    `isles-design.md` §6. The Overview and What we own and owe keep the same two rules since MA-479
     (`backend/tests/api/test_viewer_shares.py` holds all three documents to them). No sentence in the document holds an
     amount.
 
@@ -214,7 +226,8 @@ with no `Pick` is a plain row (§3, rule 9).
   Largest assets leave Home: this page says what each said. Their files stay for the empty Home; `count.ts` and
   `charts/line.ts` are shared with the record pages. The cards still waiting for a backend (this month's cash flow, what moved
   net worth and where the saving went, MA-95; invested against owed, MA-359; what's due, MA-205) are on no page now: the old
-  cards are drawn by `HomeEmpty.svelte` alone, and the story that lands one adds it to `components/home/month/`. A figure is
+  cards are drawn by `HomeEmpty.svelte` alone, and the story that lands one adds it to
+  `components/home/house/` (and `month/`'s cards, which stand in for it when the picture cannot be fetched). A figure is
   corrected in place on any screen, but Home in the browser (MA-477), whose rows open the record (Arun, 25 Dec 2026: "No
   pencils on Home").
 - **The stub** has no such page: its `home()` refuses with one sentence. The door always reads it from the api, and its tests
@@ -228,7 +241,9 @@ with no `Pick` is a plain row (§3, rule 9).
   flat and named.
 - **AC3** Picking a month by slide, click, key, arrow, loan or date moves owed, net worth, every loan and the payouts; Back
   to today returns.
-- **AC4** Tapping a kind, a member or a country shows only that part in the three cards, and every split adds up.
+- **AC4** Tapping a kind, a member or a country shows only that part in the three cards, and every split adds up. (Since
+  MA-504 this is the page drawn where the house cannot be: on the house a kind opens its records on Assets, and a member or a
+  country makes the picture, the kinds and the largest theirs.)
 - **AC5** Hide amounts and a viewer's copy hide every amount, the spoken ones too.
 - **AC6** Reading, could not be read, no records, nothing owed, nothing that ends, one member's view, long names and each
   currency are drawn.

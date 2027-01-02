@@ -38,7 +38,8 @@ export function leaveBy(node: Element, from: Frame, tone: Doorway['tone'], open:
 		{ duration: GROW_MS, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'both' }
 	);
 	setTimeout(() => {
-		open();
+		// gone another way meanwhile, by Back or a tab: the page that was pressed for is no longer wanted
+		if (node.isConnected) open();
 		const until = performance.now() + MOST_MS;
 		const look = (): void => {
 			if (node.isConnected && performance.now() < until) {

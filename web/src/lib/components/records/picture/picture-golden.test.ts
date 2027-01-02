@@ -28,6 +28,11 @@ const NAMES = readdirSync(`${DIR}pictures`)
 const HIDDEN = read('pictures/viewer.json') as Record<string, Drawn['picture']>;
 const KINDS = ['flat', 'home', 'slice', 'steps', 'payouts', 'term', 'holding', 'plan'];
 
+/** What the record comes to: as on Assets, the figure of its latest date. */
+const valued = ({ time }: Drawn['picture']): Partial<Wire> => {
+	const fig = time?.stops[time.here]?.fig;
+	return fig ? { value: fig } : {};
+};
 /** As an api from before MA-501 sends it: no dates of its own. */
 const undated = <P extends Drawn['picture']>({ time: _, ...picture }: P): Omit<P, 'time'> => picture;
 /** A record with nothing of its own but its head, so whatever else the page draws is the picture's. */
@@ -76,12 +81,29 @@ describe('MA-489: every drawing the api makes is drawn', () => {
 			const drawn = drawnOf(name);
 			const { time } = drawn.picture;
 			if (!time) throw new Error(`${name} has no dates`);
-			const h = text(page(drawn));
+			const h = text(page({ ...drawn, ...valued(drawn.picture) }));
 			expect(h).not.toMatch(BROKEN);
 			for (const words of saidIn(time.stops[time.here]?.text ?? [])) expect(h).toContain(text(words));
 			for (const fact of drawn.picture.facts ?? []) expect(h).toContain(text(fact.label));
 			expect(h.includes(`data-testid="${ThroughIDs.ruler}"`)).toBe(time.stops.length > 1);
 			expect(h.match(/aria-live=/g)).toHaveLength(1);
+		}
+	);
+
+	it.each(NAMES)(
+		'MA-501 R1-f309, MA-501 R1-b1: %s has no graph, and a list of what each year adds only if it is sent one',
+		(name) => {
+			const drawn = drawnOf(name);
+			const h = text(page({ ...drawn, ...valued(drawn.picture) }));
+			// the owner picked two: a pension's and an investment account's
+			expect(h).not.toContain('data-draw="graph"');
+			const title = { steps: 'What each year adds', payouts: 'What each year pays' }[name];
+			expect(/What each year (?:adds|pays)/.exec(h)?.[0]).toBe(title);
+			if (title === undefined) return;
+			const years = drawn.picture.says?.filter(({ key }) => key.startsWith('year:')) ?? [];
+			expect(years.length).toBeGreaterThan(1);
+			const list = h.slice(h.indexOf(`${title}</h3>`));
+			for (const words of saidIn(years[0]?.text ?? [])) expect(list).toContain(text(words));
 		}
 	);
 

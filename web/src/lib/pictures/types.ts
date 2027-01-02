@@ -30,13 +30,14 @@ export interface Look {
 	lock?: boolean | undefined;
 	/** It pays within the month. */
 	soon?: boolean | undefined;
-	/** How many things it holds. */
-	n?: number | undefined;
 	hidden?: boolean | undefined;
 	/** Its moment of arriving, 0 to 1: a coin drops, a tag swings. 1, at rest, when left out. */
 	t?: number | undefined;
 	/** Without its smallest parts, for a street of twenty. */
 	plain?: boolean | undefined;
+	/** It stands on an island and not in a box it must fit: its size says its amount, so a frame or a flag goes over it and
+	 * the thing itself is never made smaller to leave them room. */
+	free?: boolean | undefined;
 }
 
 /** What a 3D maker is told besides. */

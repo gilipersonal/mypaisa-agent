@@ -22,18 +22,18 @@
 	import Ruler from '#lib/components/through/Ruler.svelte';
 	import Scene from '#lib/components/through/Scene.svelte';
 	import ShareBar from '#lib/components/through/ShareBar.svelte';
+	import { measured } from '#lib/components/through/sizes.ts';
 	import Sky from '#lib/components/through/Sky.svelte';
-	import { ThroughIDs } from '#lib/components/through/ids.ts';
 	import { skyHour } from '#lib/components/through/sky.ts';
 	import type { PartPlate, Through } from '#lib/components/through/types.ts';
-	import { formatMoney } from '#lib/formatting/money.ts';
 	import { toneFor } from '#lib/pictures/tone.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
-	import type { Picture, TimePair } from '#lib/wealth/picture.ts';
+	import type { PicFact, Picture, TimePair } from '#lib/wealth/picture.ts';
 	import type { FileRow, KeyDetail, RecordEdit, RecordSheet } from '#lib/wealth/records.ts';
 	import type { Box } from '#lib/world/types.ts';
 	import '#lib/styles/isles.css';
 	import '#lib/styles/pic-through.css';
+	import '#lib/styles/pic-graph.css';
 	import { fieldsOf, firstOf, tabOf, type LedgerTab } from '../accounts.ts';
 	import Bits from '../Bits.svelte';
 	import type { Island, islandOf } from '../island/isle.ts';
@@ -53,32 +53,17 @@
 	import Opened from '../picture/Opened.svelte';
 	import Pop from '../picture/Pop.svelte';
 	import RecChip from '../RecChip.svelte';
-	import SourceMark from '../SourceMark.svelte';
 	import TagChip from '../tags/TagChip.svelte';
 	import XirrChip from '../XirrChip.svelte';
 	import Columns from './Columns.svelte';
+	import { BACK, focusOn, LOWERED, placesOf } from './focus.ts';
 	import { IDS } from './ids.ts';
 	import Pairs from './Pairs.svelte';
-	import {
-		dateOf,
-		hourOf,
-		litOf,
-		marksOf,
-		ofWhat,
-		repeats,
-		saidAt,
-		saidNear,
-		saidTry,
-		seasonsAt,
-		shortOf,
-		stepWords,
-		stopAt,
-		thingOf,
-		timelineOf,
-		titleOf
-	} from './press.ts';
-	import { figureOf, groundOf, padOf, roomOf, type Way } from './room.ts';
+	import { hourOf, marksOf, ofWhat, seasonsAt, shortOf, stepWords, thingOf, timelineOf, titleOf } from './press.ts';
+	import { ENDS, figuresOf, groundOf, isSmall, padOf, roomOf, type Way } from './room.ts';
+	import { Standing } from './standing.svelte.ts';
 	import Strip from './Strip.svelte';
+	import Under from './Under.svelte';
 	import Words from './Words.svelte';
 
 	let {
@@ -152,138 +137,55 @@
 			...(sheet.where ? { where: sheet.where } : {})
 		})
 	);
-	let through = $state.raw<Through | null>(null);
 
 	/* ---------- where it stands ---------- */
 
-	let place = $state(untrack(() => time.here));
-	let rested = $state(true);
-	/** Something was pressed or turned: from then on what comes to stand there is read out. */
-	let turned = $state(false);
-	let near = $state<string | null>(null);
-	/** Where the picture's own sun is, which the sky's goes by; a finger moves it where there is one date alone. */
-	let sun = $state<number | undefined>();
-	let tried = $state<number | undefined>();
+	const stand = new Standing(() => ({ time, picture: shown, value: sheet.value, hidden: privacy.on, whatIf }));
+	const i = $derived(stand.i);
+	const stop = $derived(stand.stop);
+	const said = $derived(stand.said);
 
-	const i = $derived(stopAt(time, place));
-	const stop = $derived(time.stops[i]);
-	const resting = $derived(near === null && tried === undefined && i === time.here);
-	const trying = $derived(tried === undefined ? undefined : whatIf?.stops[tried]);
-	const said = $derived.by(() => {
-		const about = near === null ? undefined : saidNear({ picture: shown, stop, key: near, hidden: privacy.on });
-		if (about) return about;
-		if (whatIf && trying) return saidTry(whatIf.label, trying);
-		return saidAt({ time, i, value: sheet.value, hidden: privacy.on });
-	});
-	const lit = $derived(litOf(stop, near));
-	const home = $derived(
-		near !== null
-			? { text: 'All of it', label: 'Back to all of it' }
-			: tried !== undefined
-				? { text: 'The record', label: 'Back to the record' }
-				: i !== time.here
-					? { text: 'Latest', label: 'Back to the latest figure on record' }
-					: undefined
-	);
-
-	function ready(made: Through | null) {
-		through = made;
-		sun = made?.hour;
-		made?.on('frame', () => {
-			sun = made.hour;
-		});
-		made?.on('move', (at) => {
-			place = at;
-			rested = false;
-			if (tried !== undefined && stopAt(time, at) !== time.here) attempt(undefined);
-		});
-		made?.on('stop', (at) => {
-			place = at;
-			rested = true;
-		});
-		made?.on('part', (key) => {
-			if (key === null || key === near) near = null;
-			else look(key);
-		});
-		made?.on('grab', () => {
-			turned = true;
-		});
-	}
-	function go(to: number, ms = 560) {
-		const at = stopAt(time, to);
-		turned = true;
-		near = null;
-		attempt(undefined);
-		if (through) void through.go(at, ms);
-		else place = at;
-	}
-	/** Near to a part, where the record says something of it. */
-	function look(key: string) {
-		if (!saidNear({ picture: shown, stop, key, hidden: privacy.on })) return;
-		turned = true;
-		attempt(undefined);
-		near = key;
-		if (phone) at = 'low';
-	}
-	function attempt(to: number | undefined) {
-		if (to === tried) return;
-		tried = to;
-		const at = to === undefined ? undefined : whatIf?.stops[to];
-		island?.try(at ? { ...at.time, ...(at.steps ? { steps: at.steps.map((s) => s.y) } : {}) } : null);
-		through?.redraw(260);
-		if (to === undefined) return;
-		turned = true;
-		near = null;
-		if (i !== time.here) void through?.go(time.here, 420);
-	}
-	/** Puts the focus on the first of these that is there, where what was pressed has just gone. */
-	function refocus(ids: readonly string[]) {
-		void tick().then(() => {
-			if (
-				document.activeElement &&
-				document.activeElement !== document.body &&
-				!document.activeElement.closest('[inert]')
-			)
-				return;
-			for (const id of ids) {
-				const to = root?.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-				if (!to) continue;
-				to.focus({ preventScroll: true });
-				return;
-			}
-		});
-	}
-	function goHome() {
-		if (near !== null) near = null;
-		else if (tried !== undefined) attempt(undefined);
-		else go(time.here);
-		refocus([ThroughIDs.ruler, IDS.ask]);
-	}
-	// with amounts hidden there is no What if, so nothing stays tried
+	// gone near to a part, from its label or from the picture itself: a phone's sheet goes low, so that it is in sight
 	$effect(() => {
-		if (!whatIf)
-			untrack(() => {
-				attempt(undefined);
-			});
+		if (stand.near !== null && phone) at = 'low';
+	});
+	function show(key: string) {
+		if (!stand.look(key)) return;
+		// the label that was pressed has gone: the way back is the next thing to press
+		void tick().then(() => {
+			focusOn(document, [BACK]);
+		});
+	}
+	/** The way back is going, and the keyboard's place goes on from it. */
+	function regain() {
+		if (!document.activeElement?.matches(BACK)) return;
+		void tick().then(() => {
+			focusOn(document, placesOf({ left: stand.left, one, phone }));
+		});
+	}
+	// whichever way it goes: pressed, by Escape, or as the picture is turned back by hand
+	$effect.pre(() => {
+		if (!stand.home) untrack(regain);
 	});
 
+	/** A card narrower than this has little room between the picture and the words beside it. */
+	const NARROW = 1000;
 	const PARTS: readonly TimePair['tone'][] = ['own', 'owed', 'in', 'grew'];
 	const plates = $derived<PartPlate[]>(
-		trying
+		stand.trying
 			? []
 			: said.pairs
 					.filter((p) => PARTS.includes(p.tone))
 					.map((p) => ({
 						id: p.key,
 						part: p.key,
-						text: phone ? shortOf(p.label) : p.label,
+						text: phone || size.width < NARROW ? shortOf(p.label) : p.label,
 						// what is still in it is in the thing itself, which stands to the left of what came out
 						side: p.key === 'back' ? 'left' : 'right',
+						above: true,
 						say: `${p.label}. Go near`,
 						go: () => {
-							look(p.key);
-							// the label that was pressed has gone: the way back is the next thing to press
-							refocus([IDS.back]);
+							show(p.key);
 						}
 					}))
 	);
@@ -312,16 +214,18 @@
 	/** On a small phone, or with the sheet up, only the figure and its name have room over the picture: the sentence is the
 	 * sheet's first line. */
 	const short = $derived(room.short);
+	const small = $derived(isSmall(way, size.view));
 
-	const texts = $derived(
-		[sheet.value, ...time.stops.map((s) => s.fig)].flatMap((f) =>
-			f
-				? [`${f.pre ?? ''}${formatMoney(f.amount, f.currency, { whole: !/\.\d*[1-9]/.test(f.amount) })}${f.post ?? ''}`]
-				: []
-		)
-	);
 	const figure = $derived(
-		figureOf({ way, width: size.width, up: phone && at !== 'low', texts, less: sheet.valueEdit ? 46 : 0 })
+		figuresOf({
+			way,
+			width: size.width,
+			up: phone && (small || at !== 'low'),
+			figs: [sheet.value, ...time.stops.map((s) => s.fig)],
+			// on a small phone the round way back stands on the figure's own line
+			pencil: small || sheet.valueEdit !== undefined,
+			hidden: privacy.on
+		})
 	);
 
 	/** The same box on the sky, which begins higher up than the picture does. */
@@ -352,12 +256,7 @@
 	$effect(() => {
 		const scroller = main();
 		if (!stage || !scroller) return;
-		const seen = new ResizeObserver(measure);
-		for (const box of [scroller, stage, tell, scroller.querySelector('.mp-pagehead')]) if (box) seen.observe(box);
-		measure();
-		return () => {
-			seen.disconnect();
-		};
+		return measured([scroller, stage, tell, scroller.querySelector('.mp-pagehead')], measure);
 	});
 	// another sentence may be as high as the last and longer
 	$effect(() => {
@@ -376,8 +275,13 @@
 	});
 	/** Brings the picture into sight again, from a row under it. */
 	function up() {
-		if (phone) at = 'low';
-		else stage?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
+		if (phone) {
+			at = 'low';
+			// with the row that was pressed under the sheet's edge, the keyboard's place goes on to what is in sight
+			void tick().then(() => {
+				focusOn(document, LOWERED);
+			});
+		} else stage?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
 	}
 
 	/* ---------- over the page ---------- */
@@ -427,40 +331,26 @@
 	};
 	const chips = $derived(headChips(sheet));
 
-	const presses = (f: (typeof parts.facts)[number]): boolean => {
-		if (!f.lights?.length) return false;
-		const day = dateOf(f, time);
-		return day === undefined || !one;
-	};
-	function press(f: (typeof parts.facts)[number]) {
-		const day = one ? undefined : dateOf(f, time);
-		const key = f.lights?.[0];
-		if (day !== undefined) go(day, 480);
-		else if (key === near) near = null;
-		else if (key) look(key);
+	function press(f: PicFact) {
+		stand.press(f);
 		up();
 	}
-	const seasons = $derived(seasonsAt(time, place, picture.today));
+	const seasons = $derived(seasonsAt(time, stand.place, picture.today));
 </script>
 
 <svelte:window
 	onkeydown={(e: KeyboardEvent) => {
-		if (e.key === 'Escape' && !e.defaultPrevented && near === null && tried !== undefined && !over && !correcting)
-			attempt(undefined);
+		if (e.key !== 'Escape' || e.defaultPrevented || over || correcting) return;
+		if (stand.near === null && stand.tried !== undefined) stand.back();
 	}}
 />
 
 {#snippet name()}<h2 id="{uid}-t">{sheet.title}</h2>{/snippet}
 
 {#snippet under()}
-	{@const note = repeats(sheet.valueNote, stop) ? undefined : sheet.valueNote}
-	{#if sheet.alt ?? note ?? sheet.valueSource}
-		<p class="ap-under">
-			{#if sheet.alt}<Money fig={sheet.alt} />{/if}{#if sheet.alt && note}&nbsp;·&nbsp;{/if}{note ?? ''}
-			{#if sheet.valueSource}<SourceMark source={sheet.valueSource} day="The amount" />{/if}
-		</p>
-	{/if}
-	<div class="ap-keep">{@render after(own)}</div>
+	<Under {sheet} {stop} resting={stand.resting} beside={stand.beside}>
+		{#snippet kept()}{@render after(own)}{/snippet}
+	</Under>
 {/snippet}
 
 {#snippet tags()}
@@ -505,12 +395,11 @@
 {#snippet rest()}
 	<Strip
 		facts={parts.facts}
-		lit={trying ? [] : lit}
+		{stand}
 		title={sheet.title}
 		{uid}
 		{editing}
 		claimed={own}
-		{presses}
 		onPress={press}
 		onEdit={correct}
 	/>
@@ -521,18 +410,21 @@
 		{parts}
 		{tiles}
 		{time}
-		here={near === null && tried === undefined ? i : undefined}
-		{tried}
+		here={stand.near === null && stand.tried === undefined ? i : undefined}
+		tried={stand.tried}
+		near={stand.near}
 		{uid}
 		{editing}
 		claimed={above}
 		{copy}
 		bind:tab
 		onGo={(to: number) => {
-			go(to);
+			stand.go(to);
 			up();
 		}}
-		onTry={attempt}
+		onTry={(to: number | undefined) => {
+			stand.attempt(to);
+		}}
 		onOpen={(to: Over, from: HTMLElement) => {
 			opener = from;
 			over = to;
@@ -553,7 +445,7 @@
 		aria-disabled={to === undefined}
 		data-testid={by < 0 ? IDS.before : IDS.next}
 		onclick={() => {
-			if (to) go(i + by, 420);
+			if (to) stand.go(i + by, 420);
 		}}
 	>
 		{#if by < 0}<ChevronLeft class="lc" aria-hidden="true" />{:else}<ChevronRight class="lc" aria-hidden="true" />{/if}
@@ -562,8 +454,9 @@
 
 <div
 	class="ap isl-{tone} {way}"
-	class:near={near !== null}
+	class:near={stand.near !== null}
 	class:short
+	class:small
 	style:--fig="{figure}px"
 	data-testid={TestIDs.picture}
 	bind:this={root}
@@ -572,11 +465,11 @@
 		<div class="ap-frame" style:height="{room.height}px">
 			<div class="ap-air" style:top="{-lead}px">
 				<Sky
-					hour={sun === undefined ? hourOf(time, place) : skyHour(sun)}
+					hour={stand.sun === undefined ? hourOf(time, stand.place) : skyHour(stand.sun)}
 					season={seasons.season}
 					next={seasons.next}
 					turned={seasons.turned}
-					along={last > 0 ? place / last : 0}
+					along={last > 0 ? stand.place / last : 0}
 					{ground}
 					beside={way === 'beside'}
 					{lead}
@@ -588,11 +481,18 @@
 							label="The picture of {sheet.title}"
 							hidden={privacy.on}
 							pad={{ ...pad, top: (pad.top ?? 0) + lead }}
-							lit={near === null ? null : [near]}
-							bind:near
-							onready={ready}
+							lit={stand.near === null ? null : [stand.near]}
+							bind:near={stand.near}
+							onready={(made: Through | null) => {
+								stand.ready(made, island);
+							}}
 						>
-							<Plates items={plates} {through} keep={() => [lower(size.words)]} hide={near !== null || short} />
+							<Plates
+								items={plates}
+								through={stand.through}
+								keep={() => [lower(size.words)]}
+								hide={stand.near !== null || short}
+							/>
 						</Scene>
 					{/if}
 				</Sky>
@@ -614,7 +514,7 @@
 				{:else}
 					<Ruler
 						max={last}
-						at={place}
+						at={stand.place}
 						today={time.today}
 						marks={marksOf(time, phone)}
 						scale={time.stops.map((s) => s.at)}
@@ -626,15 +526,11 @@
 							const s = time.stops[to];
 							return s ? titleOf(s) : '';
 						}}
-						pad={phone ? 66 : 96}
+						pad={ENDS[way]}
 						roomy={!phone}
 						onmove={(to: number, ms: number) => {
-							turned = true;
-							if (ms > 0 || !through) go(to, ms);
-							else {
-								near = null;
-								through.track(to);
-							}
+							if (ms > 0) stand.go(to, ms);
+							else stand.track(to);
 						}}
 					/>
 					{@render step(-1)}{@render step(1)}
@@ -655,20 +551,23 @@
 				<div class="ap-words" use:moves={sheet.value.amount}>
 					<Words
 						{said}
-						edit={resting ? sheet.valueEdit : undefined}
+						edit={stand.resting ? sheet.valueEdit : undefined}
 						{uid}
 						title={sheet.title}
 						{editing}
-						{rested}
-						back={home}
+						rested={stand.rested}
+						back={stand.home}
 						{short}
 						onEdit={correct}
-						onBack={goHome}
+						onBack={() => {
+							stand.back();
+							regain();
+						}}
 					/>
 				</div>
 				{#if !phone}
-					<Pairs pairs={said.pairs} />
-					{#if resting}{@render under()}{/if}
+					<Pairs pairs={said.pairs} {time} />
+					{@render under()}
 					{@render tags()}
 					{@render acts()}
 				{/if}
@@ -677,7 +576,7 @@
 	</div>
 
 	<p class="sr-only" aria-live="polite">
-		{#if turned && rested}{said.name}. {#if said.fig}<Money fig={said.fig} />.{/if}
+		{#if stand.aloud}{said.name}. {#if said.fig}<Money fig={said.fig} />.{/if}
 			<Bits bits={said.text} />{/if}
 		{copy.said}
 	</p>
@@ -692,11 +591,11 @@
 				cover = px;
 			}}
 			onswipe={(by: number) => {
-				go(i + by, 420);
+				stand.go(i + by, 420);
 			}}
 		>
 			{#snippet head()}
-				<div class="ap-head" class:low={at === 'low'}>
+				<div class="ap-head" class:low={at === 'low'} class:small>
 					{@render name()}
 					<b>{@render value()}</b>
 					{#if sheet.sub}<span>{sheet.sub}</span>{/if}
@@ -705,7 +604,7 @@
 			{#snippet body()}
 				<div class="ap-body adp">
 					{#if (short || cut) && said.text.length > 0}<p><Bits bits={said.text} /></p>{/if}
-					<Pairs pairs={said.pairs} />
+					<Pairs pairs={said.pairs} {time} />
 					{@render under()}
 					{@render acts()}
 					{@render tags()}

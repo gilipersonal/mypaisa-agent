@@ -4,6 +4,7 @@ import type { Bit } from '#lib/wealth/curve.ts';
 import type { DebtThing } from '#lib/wealth/debt-drawn.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import { goneBy, recordSays } from '../bits/ends.ts';
+import { knownOf, type Known } from '../known.ts';
 import type { MonthNo } from '../parts.ts';
 import { dayWords, monthWords, rowAt, type LoanDrawn, type Walk } from './walk.ts';
 
@@ -21,12 +22,18 @@ const nothing = (fig: Fig | undefined) => fig === undefined || Number(fig.amount
 const BOUGHT: Partial<Record<DebtThing, string>> = { mortgage: 'The home', home_loan: 'The home', car_loan: 'The car' };
 
 /** What stands for the loan, and what it says of itself under its name. */
-export function thingOf(drawn: LoanDrawn, walk: Walk, at: MonthNo): { name: string; say: string } {
+export function thingOf(
+	drawn: LoanDrawn,
+	walk: Walk,
+	at: MonthNo,
+	{ over }: Known = knownOf({ drawn })
+): { name: string; say: string } {
 	const { draw, end, on, kind } = drawn;
 	const ends = end.label ?? (walk.end === null ? '' : monthWords(walk.end));
 	// a record does not say what a personal loan was for, so nothing it bought is promised
 	const bought = on ?? BOUGHT[kind];
 	const name = bought ?? drawn.title;
+	if (over === 'left') return { name, say: 'closed, with a balance still on its record' };
 	if (draw.way === 'clear') {
 		// walked back to a day before that, its island is on its chain again; closed or paid off, nothing is owed on it
 		const year = String(Math.floor(walk.now / 12));

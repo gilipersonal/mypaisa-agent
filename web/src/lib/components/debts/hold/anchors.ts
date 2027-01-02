@@ -53,9 +53,8 @@ export function anchorOf({ held, build }: Model, part: HoldPart, pose: Pose): An
 		case 'undrawn':
 			return there < 1 && pose.free < 0.5 ? band(low, foot, 3.1, 0.1) : null;
 		case 'pay':
-			return held.post(Math.round(pose.pos))
-				? { at: [0, 0.34 + up, RING], tip: [0, 0.9 + up, RING], r: 1.3, up: 0.3 }
-				: null;
+			// a payment always stands at the front of the wheel, so the camera keeps its place while the wheel turns to one
+			return held.wheel ? { at: [0, 0.34 + up, RING], tip: [0, 0.9 + up, RING], r: 1.3, up: 0.3 } : null;
 		case 'ring':
 			return held.wheel ? { at: [0, 0.3 + up, RING], tip: [-4.5, 0.35 + up, 1.1], r: 2 } : null;
 		case 'thing':

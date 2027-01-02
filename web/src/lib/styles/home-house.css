@@ -184,7 +184,8 @@
 .hh-fg {
 	display: block;
 	font: 800 21px/27px var(--mp-font-round);
-	font-size: min(21px, calc(98px / (var(--n) * 0.56)));
+	/* as wide as Safari's round digits, which are wider than Chrome's */
+	font-size: min(21px, calc(98px / (var(--n) * 0.61)));
 	letter-spacing: -0.02em;
 	white-space: nowrap;
 }
@@ -570,13 +571,48 @@
 	box-sizing: border-box;
 	grid-template-columns: 30px minmax(0, 1fr) auto auto;
 	align-items: center;
-	gap: 0 7px;
+	gap: 0 6px;
 	padding: 0 10px 0 4px;
 	border-radius: 5px;
 	background: var(--f);
 	color: var(--on);
 	font: 600 15px/19px var(--mp-font);
 	transition: transform 200ms var(--mp-ease-sheet);
+}
+/* under its name how many records, and under its amount what they gained or lost; its picture stands beside both lines */
+.hh-floor:has(> .hh-no) {
+	align-content: center;
+}
+.hh-floor:has(> .hh-no) > :is(.hh-pic, .lc) {
+	grid-row: 1 / span 2;
+}
+.hh-floor > .hh-pc {
+	grid-column: 3;
+}
+.hh-floor > b {
+	grid-column: 4;
+}
+.hh-floor > .lc {
+	grid-column: 5;
+}
+.hh-floor > .hh-no {
+	min-width: 0;
+	grid-area: 2 / 2 / auto / span 2;
+	font: 400 13px/17px var(--mp-font);
+}
+/* with nothing gained or lost beside it, it has the whole line */
+.hh-floor:not(:has(> .lit)) > .hh-no {
+	grid-column: 2 / span 3;
+}
+.hh-floor > .lit {
+	--lit-fs: 13px;
+	--lit-h: 18px;
+	--lit-px: 4px;
+	--lit-r: 5px;
+	grid-area: 2 / 4;
+	justify-self: end;
+	letter-spacing: -0.03em;
+	box-shadow: 0 0 0 1px var(--on);
 }
 .hh-floor:first-child {
 	border-radius: 12px 12px 5px 5px;
@@ -605,6 +641,8 @@
 	min-width: 70px;
 	font: 800 16px/20px var(--mp-font-round);
 	font-variant-numeric: tabular-nums;
+	/* Safari's round digits are wider, and the count under the name needs the room */
+	letter-spacing: -0.03em;
 	text-align: right;
 }
 .hh-floor.none {
@@ -622,21 +660,23 @@
 	box-shadow: inset 0 0 0 2px var(--f);
 }
 
-/* ready to spend: leaves of a calendar */
+/* ready to spend: leaves of a calendar. Whose it is stands beside the leaf and the amount under both; in a narrow card all
+   three are one under the other, so that no amount runs under the next leaf and no name is cut */
+.hh-ready {
+	container: hh-ready / inline-size;
+}
 .hh-leaves {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, auto));
-	justify-content: space-between;
-	gap: 4px;
-	margin-top: 8px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	margin-top: 6px;
 }
 .hh-pay {
 	display: grid;
-	min-height: 46px;
-	grid-template-columns: 36px minmax(0, auto);
-	grid-template-rows: auto auto;
-	align-content: center;
-	gap: 0 5px;
+	min-height: 44px;
+	grid-template: 'leaf by' auto 'fig fig' auto / 36px minmax(0, 1fr);
+	align-content: start;
+	gap: 2px 6px;
 	font: 400 14px/17px var(--mp-font);
 	text-align: left;
 	cursor: pointer;
@@ -645,7 +685,7 @@
 	position: relative;
 	width: 36px;
 	height: 42px;
-	grid-row: 1 / span 2;
+	grid-area: leaf;
 	transition: transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
 	transform-style: preserve-3d;
 }
@@ -678,6 +718,25 @@
 .hh-front b {
 	font: 800 18px/25px var(--mp-font-round);
 }
+/* another year is on the leaf, under its day, and the leaves beside it are as large */
+.dated .hh-pay {
+	grid-template-columns: 42px minmax(0, 1fr);
+}
+.dated .hh-leaf {
+	width: 42px;
+	height: 50px;
+}
+.dated .hh-front b {
+	line-height: 19px;
+}
+.hh-front small {
+	color: var(--mp-ink-2);
+	font: 600 13px/13px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.dated .hh-front b:last-child {
+	line-height: 33px;
+}
 .hh-back-of {
 	justify-content: center;
 	background: var(--mp-lit-up);
@@ -706,25 +765,48 @@
 	transform: rotateX(180deg) scale(0.94);
 }
 .hh-pay > b {
-	align-self: end;
-	font: 800 15px/19px var(--mp-font-round);
+	grid-area: fig;
+	font: 800 16px/20px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
 	letter-spacing: -0.03em;
 }
-.hh-who {
-	align-self: start;
-	overflow: hidden;
+.hh-by {
+	min-width: 0;
+	align-self: center;
+	grid-area: by;
 	color: var(--mp-ink-2);
-	text-overflow: ellipsis;
-	white-space: nowrap;
+}
+.hh-by > span {
+	display: block;
+	overflow-wrap: anywhere;
+}
+/* the sheet says a longer name whole */
+.hh-by > .hh-who {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+@container hh-ready (max-width: 285px) {
+	.hh-pay,
+	.dated .hh-pay {
+		grid-template: 'leaf' auto 'fig' auto 'by' auto / minmax(0, 1fr);
+	}
+	.hh-by {
+		align-self: start;
+	}
 }
 .hh-two {
 	display: flex;
-	gap: 14px;
-	margin-top: 9px;
-	padding-top: 8px;
+	flex-wrap: wrap;
+	gap: 6px 14px;
+	margin-top: 7px;
+	padding-top: 6px;
 	border-top: 1px solid var(--mp-line);
 }
 .hh-two > div {
+	min-width: max-content;
 	flex: 1;
 }
 .hh-two dt {
@@ -791,8 +873,8 @@
 }
 .hh-cloths {
 	display: flex;
-	min-height: 30px;
-	flex: 1 1 30px;
+	min-height: 24px;
+	flex: 1 1 24px;
 	gap: 3px;
 	padding-top: 2px;
 }
@@ -829,6 +911,7 @@
 
 /* whose and where */
 .hh-whose {
+	container: hh-whose / inline-size;
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 0 18px;
@@ -853,9 +936,7 @@ button.hh-of {
 	cursor: pointer;
 }
 .hh-of .hh-nm {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 .hh-of b {
 	font: 800 15px/18px var(--mp-font-round);
@@ -885,6 +966,19 @@ button.hh-of {
 .hh-of.on {
 	font-weight: 700;
 }
+/* no room for a name and its amount on one line: the name would be cut to "M…" */
+@container hh-whose (max-width: 275px) {
+	.hh-of:not(:has(> .hh-pc)) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1px;
+	}
+}
+@container hh-whose (max-width: 290px) {
+	.hh-body .hh-of:not(:has(> .hh-pc)) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1px;
+	}
+}
 .hh-of.on .hh-bar {
 	transform: scaleY(1.7);
 }
@@ -895,13 +989,15 @@ button.hh-of {
 /* the largest: crates on a shelf */
 .hh-shelf {
 	display: grid;
-	align-items: end;
+	/* a column is never less wide than its crate's front or the longest word under it */
+	grid-template-columns: repeat(var(--many), minmax(min-content, 1fr));
+	grid-template-rows: repeat(3, auto);
 	gap: 0 6px;
 }
 .hh-crate {
-	display: flex;
-	min-width: 0;
-	flex-direction: column;
+	display: grid;
+	grid-row: 1 / span 3;
+	grid-template-rows: subgrid;
 	color: var(--mp-ink);
 	font: 400 14px/17px var(--mp-font);
 }
@@ -927,11 +1023,17 @@ button.hh-of {
 }
 .hh-crate .hh-nm {
 	display: -webkit-box;
-	min-height: 34px;
 	overflow: hidden;
 	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+.hh-crate .hh-no {
+	display: block;
+	color: var(--mp-ink-2);
+}
+.hh-crate .long {
+	overflow-wrap: anywhere;
 }
 .hh-crate b {
 	font: 800 16px/20px var(--mp-font-round);
@@ -990,7 +1092,7 @@ button.hh-of {
 }
 [data-size='full'] .hh-floors {
 	flex: 1;
-	grid-auto-rows: minmax(37px, 1fr);
+	grid-auto-rows: minmax(38px, 1fr);
 }
 /* nothing is owned, so what there is stands at the right edge */
 .bare[data-size='full'] .hh-a {
@@ -1115,16 +1217,16 @@ button.hh-of {
 	overflow-wrap: anywhere;
 }
 [data-size='low'] .hh-fg {
-	font-size: min(18px, calc(84px / (var(--n) * 0.56)));
+	font-size: min(18px, calc(84px / (var(--n) * 0.61)));
 	line-height: 23px;
 }
 [data-size='low'] .hh-ch {
 	padding: 0 7px 7px;
 }
 [data-size='low'] .hh-ch .lit[data-size] {
-	--lit-fs: 14px;
+	--lit-fs: 13px;
 	--lit-h: 22px;
-	--lit-px: 4px;
+	--lit-px: 3px;
 }
 [data-size='low'] .hh-plate {
 	padding: 5px 4px 5px 18px;
@@ -1132,12 +1234,90 @@ button.hh-of {
 [data-size='low'] .hh-plate::before {
 	left: 6px;
 }
+[data-size='low'] .hh-plate b {
+	font-size: min(16px, calc(76px / (var(--n) * 0.61)));
+}
 [data-size='low'] .hh-paid {
 	gap: 4px;
 	padding: 6px 10px 6px 7px;
 	border-radius: 10px;
 	font-size: 14px;
 	line-height: 18px;
+}
+
+/* a phone on its side, or a short window: the head is one line, the total stands under it at the left, and the house
+   beside the total (`padOf`), for under it there is only the sheet */
+@media (max-height: 500px) and (min-width: 560px) {
+	@container page (max-width: 759px) {
+		.mp-pagepad.hh-page {
+			min-height: 100%;
+			padding-top: 10px;
+			gap: 8px;
+		}
+		.hh-page > .mp-pagehead:has(> .vbar) {
+			flex-flow: row nowrap;
+			align-items: center;
+			column-gap: 8px;
+		}
+		/* the Ask gives way first, as it does in any head too short for its pills (header.css) */
+		.hh-page > .mp-pagehead:has(> .vbar) > :first-child:not(.vbar, .askp) {
+			min-width: 0;
+			flex: none;
+		}
+		.hh-page > .mp-pagehead:has(> .vbar) > .vbar {
+			flex: 0 1 auto;
+			gap: 6px;
+			margin-left: auto;
+		}
+		.hh-page .vsep {
+			display: none;
+		}
+	}
+	[data-size='low'] .hh-top {
+		--hh-wide: 270px;
+		width: max-content;
+		margin-top: 0;
+	}
+	[data-size='low'] .hh-lab {
+		justify-content: flex-start;
+	}
+	.sht-stand .sht.hh-sheet > .sht-in {
+		padding-top: 11px;
+	}
+	.sht.hh-sheet .hh-now {
+		min-height: 44px;
+		margin-bottom: 0;
+	}
+	.sht.hh-sheet .hh-track {
+		height: 46px;
+	}
+	.hh-sheet .hh-flag svg {
+		width: 53px;
+		height: 45px;
+	}
+}
+/* A phone on its side: the sheet may stand at half of it, which is not enough for the month over its line, so they stand
+   side by side. The month has one width, or the line would move under the finger that slides it. */
+@media (max-height: 445px) and (min-width: 600px) {
+	.hh-sheet .hh-strip {
+		display: flex;
+		align-items: center;
+		gap: 26px;
+	}
+	.sht.hh-sheet .hh-now {
+		width: 312px;
+		flex: none;
+	}
+	.hh-sheet .hh-when {
+		flex: 1;
+	}
+	.sht.hh-sheet .hh-next {
+		max-width: 166px;
+	}
+	.hh-sheet .hh-line {
+		min-width: 0;
+		flex: 1;
+	}
 }
 
 /* the sheet: the months on the navy, the rest of Home on the page's own paper */
@@ -1232,19 +1412,28 @@ button.hh-of {
 	font-size: 18px;
 }
 .hh-body .hh-leaves {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
 	margin-top: 12px;
 }
 .hh-body .hh-pay {
 	min-height: 92px;
-	grid-template-columns: minmax(0, 1fr);
-	grid-template-rows: auto auto auto;
+	grid-template: 'leaf' auto 'fig' auto 'by' auto / minmax(0, 1fr);
+}
+.hh-body .hh-by {
+	align-self: start;
 }
 .hh-body .hh-leaf {
 	width: 46px;
 	height: 50px;
-	grid-row: auto;
-	margin-bottom: 5px;
+	margin-bottom: 3px;
+}
+.hh-body .dated .hh-leaf {
+	height: 62px;
+}
+.hh-body .dated .hh-front b {
+	line-height: 26px;
+}
+.hh-body .dated .hh-front b:last-child {
+	line-height: 42px;
 }
 .hh-body .hh-front i {
 	font-size: 14px;
@@ -1282,15 +1471,22 @@ button.hh-of {
 	font-size: 15px;
 	line-height: 19px;
 }
-.hh-body .hh-crate .hh-nm {
-	min-height: 38px;
-}
 .hh-body .hh-crate b {
 	font-size: 17px;
 	line-height: 21px;
 }
 .hh-body .hh-foot {
 	padding: 2px 2px 0;
+}
+/* beside the longest of their names the amounts keep clear */
+@media (max-width: 389px) {
+	.hh-body .hh-floor {
+		font-size: 16px;
+	}
+	.hh-body .hh-floor b {
+		min-width: 74px;
+		font-size: 17px;
+	}
 }
 @media (max-width: 349px) {
 	[data-size='low'] :is(.hh-board, .hh-plate) {
@@ -1299,6 +1495,12 @@ button.hh-of {
 	[data-size='low'] .hh-board > :is(a, button),
 	[data-size='low'] .hh-ch {
 		padding-inline: 5px;
+	}
+	[data-size='low'] .hh-fg {
+		font-size: min(18px, calc(82px / (var(--n) * 0.61)));
+	}
+	[data-size='low'] .hh-plate b {
+		font-size: min(16px, calc(70px / (var(--n) * 0.61)));
 	}
 	.hh-sheet .hh-next {
 		max-width: 156px;
@@ -1321,6 +1523,22 @@ button.hh-of {
 	.hh-body .hh-floor .hh-nm {
 		align-self: end;
 	}
+	/* the amount has the first line, what it gained the one beside its part, and how many records a line of their own */
+	.hh-body .hh-floor:has(> .hh-no) {
+		padding-block: 5px;
+	}
+	.hh-body .hh-floor:has(> .hh-no) > :is(.hh-pic, .lc) {
+		grid-row: 1 / span 3;
+	}
+	.hh-body .hh-floor:has(> .hh-no) > b {
+		grid-row: 1;
+	}
+	.hh-body .hh-floor > .hh-no {
+		grid-area: 3 / 2 / auto / span 2;
+	}
+	.hh-body .hh-floor > .lit {
+		grid-area: 2 / 3;
+	}
 	.hh-body .hh-floor .hh-pc {
 		grid-area: 2 / 2;
 		align-self: start;
@@ -1337,10 +1555,6 @@ button.hh-of {
 	}
 	.hh-whose {
 		gap: 0 12px;
-	}
-	.hh-body .hh-of {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1px;
 	}
 	.hh-body .hh-crate b {
 		letter-spacing: -0.045em;

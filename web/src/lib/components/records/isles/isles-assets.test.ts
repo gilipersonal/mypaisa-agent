@@ -82,6 +82,20 @@ describe('MA-497: Assets as the turning islands', () => {
 		}
 	});
 
+	it('MA-502 R1-f706 QA-s4: there is a field to look in wherever there is a record, one included, and none with none', () => {
+		const few = (n: number): IslesPage => {
+			const kinds = page.isles.kinds.slice(0, 1).map((k) => ({ ...k, things: k.things.slice(0, n) }));
+			return { ...page, isles: { ...page.isles, kinds } };
+		};
+		for (const [drawn, id] of [
+			[draw, TestIDs.findOpen],
+			[wide, TestIDs.findInput]
+		] as const) {
+			expect([page, few(2), few(1)].map((p) => count(drawn({}, p), `data-testid="${id}"`))).toEqual([1, 1, 1]);
+			expect(count(drawn({}, few(0)), `data-testid="${id}"`)).toBe(0);
+		}
+	});
+
 	it('MA-497: the arrows name what they go to', () => {
 		const h = wide();
 		expect(h).toContain('aria-label="Back to Cash"');

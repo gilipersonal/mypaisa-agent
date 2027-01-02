@@ -1,6 +1,6 @@
 /** Look-ups by id over the two debt documents (MA-496): a fact is read where the api wrote it, and never
  * repeated in `drawn`. No sum of money is made here, and no figure or date is read out of words. */
-import type { DebtOnPage, DebtsDrawn, MonthEnds } from '#lib/wealth/debt-drawn.ts';
+import type { DebtDrawn, DebtOnPage, DebtsDrawn, MonthEnds } from '#lib/wealth/debt-drawn.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { DatedRow, DebtsPage, ListRow, RecordSheet, Stat } from '#lib/wealth/records.ts';
 
@@ -40,7 +40,7 @@ export function comingOf(page: DebtsPage, id: string): DatedRow | undefined {
 	return page.comingUp.find((r) => r.id === id);
 }
 
-export function statOf(sheet: RecordSheet, id: string): Stat | undefined {
+export function statOf(sheet: Pick<RecordSheet, 'sections'>, id: string): Stat | undefined {
 	for (const s of sheet.sections) if (s.kind === 'stats') return s.stats.find((x) => x.id === id);
 	return undefined;
 }
@@ -48,6 +48,11 @@ export function statOf(sheet: RecordSheet, id: string): Stat | undefined {
 export function eventOf(sheet: RecordSheet, id: string): DatedRow | undefined {
 	for (const s of sheet.sections) if (s.kind === 'events') return s.rows.find((x) => x.id === id);
 	return undefined;
+}
+
+/** What a loan is on, and the page that has it: none where the api names no record for it, and then no link is drawn. */
+export function homeOf({ on, onId }: DebtDrawn): { name: string; id: string } | undefined {
+	return on !== undefined && onId !== undefined ? { name: on, id: onId } : undefined;
 }
 
 /** The next month a loan ends in, after the one being read. */

@@ -47,7 +47,7 @@ function shopsOf(s: Stuff, things: readonly WorldThing[], hidden: boolean): Shop
 	let last = -1;
 	return sorted.map((thing, i): Shop => {
 		const what = whatOf('cash', thing);
-		const look: ThingLook = lookOf(thing, hidden);
+		const look: ThingLook = { ...lookOf(thing, hidden), ...grain(i, things.length) };
 		if (what === 'savings_account') {
 			const own = i ? Math.floor(s.dice(thing.id)() * FRONTS.length) : 0;
 			last = own === last ? (own + 1) % FRONTS.length : own;
@@ -501,15 +501,14 @@ export const cash: KindMaker = (s, { things: records, r, tone, seed = 'cash', hi
 		const [mx, mz] = [(-(made.x0 + made.x1) / 2) * scale, (-(made.z0 + made.z1) / 2) * scale];
 		const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
 		const [dx, dz] = [cos * mx + sin * mz, cos * mz - sin * mx];
-		const built = { ...look, ...grain(i, count) };
 		const model = { at, h: h * unit, r: (w / 2) * unit };
 		if (crowd && i >= OWN) {
-			pour(s, bed, what, built, { at: [at[0] + dx, at[1], at[2] + dz], turn, scale });
+			pour(s, bed, what, look, { at: [at[0] + dx, at[1], at[2] + dz], turn, scale });
 			things[thing.id] = { ...model, node: null };
 			return;
 		}
 		const heaps = count > 6 ? leanHeaps(s) : heapsOf(s);
-		pour(s, heaps, what, built, { at: [dx, 0, dz], turn, scale });
+		pour(s, heaps, what, look, { at: [dx, 0, dz], turn, scale });
 		const own = pouredOut(s, heaps, thing.id);
 		own.position.set(...at);
 		node.add(own);

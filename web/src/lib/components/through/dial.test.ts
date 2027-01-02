@@ -65,6 +65,20 @@ describe('the way from place to place', () => {
 		expect(most).toBeGreaterThan(0.02);
 		expect(most).toBeLessThan(0.3);
 	});
+	it('MA-501 R1-a6: under Reduce Motion nothing leans, not even while a finger turns it', () => {
+		const { dial, pull, run } = turned({}, { calm: true });
+		pull(-160, 90);
+		expect(dial.x).not.toBe(3);
+		expect(dial.pose.sway).toBe(0);
+		dial.drop(2000);
+		run(200, () => {
+			expect(dial.pose.sway).toBe(0);
+		});
+		// the same pull leans where things may move
+		const moving = turned();
+		moving.pull(-160, 90);
+		expect(Math.abs(moving.dial.pose.sway)).toBeGreaterThan(0.01);
+	});
 	it('MA-505: a long way is a glide that never goes past its end', () => {
 		const { dial, run, stops } = turned({ dial: MONTHS });
 		void dial.go(290);
@@ -265,6 +279,15 @@ describe('the arrival', () => {
 		await coming;
 		expect([dial.x, dial.pose.come]).toEqual([3, 1]);
 		expect(stops()).toEqual([3]);
+	});
+	it('MA-501 R1-f204: under Reduce Motion it is there at once, and says nothing of the way', async () => {
+		for (const over of [{}, { dial: { last: 0, now: 0, step: 1, rest: 'stops' as const } }]) {
+			const { dial, said } = turned(over, { calm: true });
+			const opened = dial.x;
+			await dial.arrive();
+			expect([dial.x, dial.live, dial.pose.come]).toEqual([opened, false, 1]);
+			expect(said).toEqual([]);
+		}
 	});
 	it('MA-501: where it opens at its first place only the camera comes', () => {
 		const { dial, run } = turned({}, { place: 0 });
