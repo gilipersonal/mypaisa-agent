@@ -25,3 +25,13 @@ reason = "minimatch 8.0.7, 9.0.9 and 10.2.6, glob-pattern denial of service (5.4
 id = "GHSA-c6wh-w8c3-cv3g"
 ignoreUntil = 2027-02-03
 reason = "glob 7.2.3, 10.5.0 and 13.0.6, an absolute ignore pattern is bypassed when the root or cwd path contains braces (medium, published 4 Dec 2026): only in test-exclude under babel-plugin-istanbul (glob 7 and 10) and Jest 30's reporters, config and runtime (glob 13), the iOS shell's dev tests on a developer's machine or CI, never shipped; they walk only our own repo, whose paths hold no braces. The fix exists only in glob 14, and Jest 29 and 30 and test-exclude 6 and 7 pin the older majors, so it cannot be forced on them; a Jest release on glob 14 clears it, and Dependabot proposes it (MA-385, Tue 8 Dec 2026)."
+
+[[IgnoredVulns]]
+id = "GHSA-ph72-6qx5-m2gq"
+ignoreUntil = 2027-02-03
+reason = "glob 10.5.0 and 13.0.6, with includeChildMatches off an ignored folder's odd name can leak its children or hide its siblings (6.3 medium, no data at risk, published 30 Dec 2026): only in test-exclude under babel-plugin-istanbul (glob 10) and Jest 30's reporters, config and runtime (glob 13), the iOS shell's dev tests on a developer's machine or CI, never shipped; none of them sets includeChildMatches, and they walk only our own repo. The fix exists only in glob 15, and Jest 30 and test-exclude 7 pin the older majors, so it cannot be forced on them; a Jest release on a fixed glob clears it, and Dependabot proposes it (MA-501, Sat 2 Jan 2027)."
+
+[[IgnoredVulns]]
+id = "GHSA-w4g8-mp59-hhc3"
+ignoreUntil = 2027-02-03
+reason = "glob 9.3.5, 10.5.0 and 13.0.6, an ignored folder is still read when a pattern names it as a literal prefix (3.7 low, no data at risk, published 31 Dec 2026): only in babel-plugin-module-resolver (glob 9), test-exclude under babel-plugin-istanbul (glob 10) and Jest 30's reporters, config and runtime (glob 13), the iOS shell's dev tooling on a developer's machine or CI, never shipped, and they read only our own repo. The fix exists only in glob 15, which those pin below, so it cannot be forced on them; a Jest and a React Native release on a fixed glob clear it, and Dependabot proposes it (MA-501, Sat 2 Jan 2027)."
