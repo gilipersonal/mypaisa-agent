@@ -38,7 +38,9 @@ const falling = pages.flatMap(({ name, page }) => (page.line ? [{ name, page, li
 
 const written = (fig: Fig) => formatMoney(fig.amount, fig.currency, { whole: true });
 const at = (page: HomeMonths, props: { month?: number; reading?: number; hidden?: boolean } = {}) =>
-	render(PanelCase, { props: { page, ...props } }).body.replace(/<!--[^>]*-->/g, '');
+	render(PanelCase, { props: { page, ...props } })
+		.body.split(/<!--[^>]*-->/)
+		.join('');
 /** What an element with this test id holds, as it is read. */
 const all = (h: string, id: string) =>
 	[...h.matchAll(new RegExp(`<(\\w+)[^>]*data-testid="mp\\.home\\.${id}"[^>]*>([\\s\\S]*?)</\\1>`, 'g'))].map((m) => ({

@@ -467,8 +467,12 @@ function leavesOf(h: string): { front: string; seen: string; heard: string }[] {
 		.map((rest) => {
 			const button = rest.slice(rest.indexOf('>') + 1, rest.indexOf('</button>'));
 			const front = /class="hh-front">(.*?)<\/span>/s.exec(button)?.[1] ?? '';
-			const seen = button.replace(/<span class="sr-only">.*?<\/span>/gs, '');
-			const heard = button.replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>.*?<\/\1>/gs, '');
+			const seen = button.split(/<span class="sr-only">.*?<\/span>/s).join('');
+			// split keeps the tag's own name between the pieces: every second one
+			const heard = button
+				.split(/<(\w+)[^>]*aria-hidden="true"[^>]*>.*?<\/\1>/s)
+				.filter((_, i) => i % 2 === 0)
+				.join('');
 			return { front: words(front).trim(), seen: words(seen).trim(), heard: words(heard).trim() };
 		});
 }

@@ -13,7 +13,8 @@ import Ways from './Ways.svelte';
 /** The page's words, with its markup gone. */
 const words = (html: string) =>
 	html
-		.replace(/<!--[\s\S]*?-->/g, '')
+		.split(/<!--[\s\S]*?-->/)
+		.join('')
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim();

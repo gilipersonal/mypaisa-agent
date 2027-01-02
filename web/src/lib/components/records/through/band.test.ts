@@ -11,7 +11,7 @@ import Under from './Under.svelte';
 /** A part of the page, drawn inside the shell's privacy. */
 const draw = <P extends object>(part: Component<P>, of: P, masked = false): string =>
 	drawn(render(PartCase as unknown as Component<object>, { props: { part, of, masked } }).body);
-const drawn = (html: string) => html.replace(/<!--[^>]*-->/g, '');
+const drawn = (html: string) => html.split(/<!--[^>]*-->/).join('');
 const words = (html: string) =>
 	drawn(html)
 		.replace(/<[^>]+>/g, ' ')

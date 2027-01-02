@@ -142,7 +142,7 @@ const LINE = rangeFrom(
 );
 const PLOT = { width: 600, height: 316 };
 
-const clean = (html: string) => html.replace(/<!--[^>]*-->/g, '');
+const clean = (html: string) => html.split(/<!--[^>]*-->/).join('');
 const html = (props: Record<string, unknown>) => clean(render(GrewCases, { props }).body);
 const words = (h: string) =>
 	h

@@ -108,7 +108,11 @@ describe('MA-484: the lifted part’s name, and a press on the bar', () => {
 	it('the chosen part is out of the bar with its outline left and its name, figure and share under it', () => {
 		const { body } = render(PartsCases, { props: { parts: chart(CROSS), chosen: 'funds' } });
 		expect(body.match(/pc-slot(?=[ "])/g)).toHaveLength(1);
-		const said = /<div class="pc-say[^>]*>(.*?)<\/div>/s.exec(body)?.[1]?.replace(/<[^>]+>/g, '') ?? '';
+		const said =
+			/<div class="pc-say[^>]*>(.*?)<\/div>/s
+				.exec(body)?.[1]
+				?.split(/<[^>]+>/)
+				.join('') ?? '';
 		expect(said).toContain('The funds');
 		expect(said).toContain('£300');
 		expect(said).toContain('30%');
