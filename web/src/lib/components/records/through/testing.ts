@@ -132,11 +132,12 @@ class PageFragment extends PageNode {
 }
 
 const VOID = new Set(['br', 'hr', 'img', 'input', 'link', 'meta']);
-/** What Svelte's compiler writes into a template: whole tags, quoted or bare attributes, comments and text. */
+/** What Svelte's compiler writes into a template: whole tags, quoted or bare attributes, comments and text. A bare value holds
+ * no quote, so that a tag can be read in one way only. */
 function readInto(root: PageNode, html: string): void {
 	let at = root;
 	for (const [piece, close, open, given = '', end] of html.matchAll(
-		/<!--.*?-->|<\/([\w-]+)>|<([\w-]+)((?:\s+[^\s=>/]+(?:="[^"]*"|=[^\s>]*)?)*)\s*(\/?)>|[^<]+/gs
+		/<!--.*?-->|<\/([\w-]+)>|<([\w-]+)((?:\s+[^\s"=>/]+(?:="[^"]*"|=[^\s">]*)?)*)\s*(\/?)>|[^<]+/gs
 	)) {
 		if (piece.startsWith('<!--')) at.append(new PageComment(piece.slice(4, -3)));
 		else if (close !== undefined) at = at.parentNode ?? root;
